@@ -1,0 +1,50 @@
+# Binaries & build outputs
+/bin/
+/dist/
+usdhook
+usdhook.exe
+
+# Local data & SQLite files
+/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Environment files
+.env
+.env.*
+!.env.example
+examples/cloudflare-worker/.dev.vars
+
+# Wrangler cache
+.wrangler/
+examples/cloudflare-worker/.wrangler/
+
+# Brand source kit (local design assets, keep out of public repo)
+usdhook-brand-kit/
+
+# Temp logs, test binaries & Python cache
+*.log
+*.test
+*.out
+__pycache__/
+
+# Frontend
+web/node_modules/
+web/dist/
+docs-site/node_modules/
+docs-site/dist/
+
+# Foundry sandbox build artifacts
+sandbox/out/
+sandbox/cache/
+
+# Local Go workspace files (never commit)
+go.work
+go.work.sum
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

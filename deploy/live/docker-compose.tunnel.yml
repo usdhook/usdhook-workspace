@@ -1,0 +1,60 @@
+name: usdhook-live
+
+# Zero-port-conflict, zero-local-build mainnet stack for 1C1G VPS (can co-host with usdhook-demo).
+# Exposes NO host ports (80/443 untouched); routes traffic securely via Cloudflare Tunnel.
+
+services:
+  usdhook:
+    image: ${USDHOOK_IMAGE:-ghcr.io/usdhook/usdhook-workspace:latest}
+    env_file:
+      - .env
+    environment:
+      - DEPLOYMENT_MODE=self_hosted
+      - DEMO_MODE=false
+      - HTTP_ADDR=:8080
+      - APP_BASE_URL=https://${APP_DOMAIN}
+      - DB_DRIVER=sqlite
+      - DB_DSN=/data/usdhook.db
+      - TRUSTED_PROXY=true
+      - SESSION_COOKIE_SECURE=true
+    volumes:
+      - live_data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 128m
+    networks:
+      - live_internal
+    healthcheck:
+      test: ["CMD", "/usdhook", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  cloudflared:
+    image: ${CLOUDFLARED_IMAGE:-cloudflare/cloudflared:2025.11.1}
+    depends_on:
+      - usdhook
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    command: ["tunnel", "--no-autoupdate", "run"]
+    restart: unless-stopped
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - live_internal
+
+networks:
+  live_internal:
+    driver: bridge
+
+volumes:
+  live_data:

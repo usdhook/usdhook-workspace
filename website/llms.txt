@@ -1,0 +1,34 @@
+# USDHook
+
+> Open-source, self-hosted, 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway with 0% transaction fees, zero stored private keys, and 1-command Docker deployment.
+
+## Overview
+- **Category**: Open-Source Cryptocurrency / Stablecoin Payment Gateway
+- **Custody Model**: 100% non-custodial (watch-only public addresses; funds move directly from payer wallet to merchant wallet)
+- **Fees**: 0% platform / transaction fees
+- **License**: AGPL-3.0 (integrating via HTTP API, Webhook, or EasyPay does not trigger AGPL copyleft on merchant applications)
+- **Runtime**: Single pure-Go static binary (`CGO_ENABLED=0`) + SQLite WAL + embedded Vite React SPA (runs smoothly on a 1C1G VPS)
+
+## Supported Chains & Assets
+- Tron: TRC20 USDT
+- Solana: SPL USDC, USDT
+- BNB Smart Chain (BSC): BEP20 USDT, USDC
+- Base: USDC
+- Ethereum: ERC20 USDT, USDC
+- Polygon: USDC, USDT0
+- Arbitrum: USDC, USDT0
+
+## Key Pages & Documentation
+- [Live Interactive Sandbox Demo](https://demo.usdhook.com)
+- [Managed Cloud Console](https://console.usdhook.com)
+- [Demo Hub & Scenario Launcher (English)](https://usdhook.com/demo/)
+- [Demo Hub & Scenario Launcher (中文)](https://usdhook.com/zh/demo/)
+- [Official Website (English)](https://usdhook.com/)
+- [Official Website (简体中文)](https://usdhook.com/zh/)
+- [Full Technical Specification for LLMs](https://usdhook.com/llms-full.txt)
+- [GitHub Repository](https://github.com/usdhook/usdhook-workspace)
+- [REST API & Webhook Reference](https://github.com/usdhook/usdhook-workspace/blob/main/docs/API.md)
+- [Production Deployment Guide (EN)](https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT.md)
+- [Production Deployment Guide (ZH)](https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT_ZH.md)
+- [EasyPay Integration Guide](https://github.com/usdhook/usdhook-workspace/blob/main/docs/EASYPAY.md)
+- [Zero-Dependency SDK Examples](https://github.com/usdhook/usdhook-workspace/tree/main/examples)

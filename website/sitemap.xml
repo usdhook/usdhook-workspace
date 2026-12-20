@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset
+  xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://usdhook.com/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/zh/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/demo/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/demo/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/demo/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/demo/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/zh/demo/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/demo/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/demo/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/demo/" />
+  </url>
+</urlset>
