@@ -1,5 +1,7 @@
 # Stage 1: Build pure-Go static faucet binary
-FROM golang:1.23-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.23-alpine AS builder
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
 ARG GOPROXY=https://proxy.golang.org,direct
 ENV GOPROXY=${GOPROXY}
 WORKDIR /src
@@ -7,7 +9,7 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY internal/ internal/
 COPY cmd/faucet/ cmd/faucet/
-RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/faucet ./cmd/faucet
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build -trimpath -ldflags="-s -w" -o /out/faucet ./cmd/faucet
 
 # Stage 2: Minimal non-root runtime image (< 15 MB)
 FROM gcr.io/distroless/static-debian12:nonroot
