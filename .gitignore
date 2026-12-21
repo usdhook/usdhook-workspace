@@ -14,6 +14,7 @@ usdhook.exe
 .env
 .env.*
 !.env.example
+!.env.deploy.example
 examples/cloudflare-worker/.dev.vars
 
 # Wrangler cache
