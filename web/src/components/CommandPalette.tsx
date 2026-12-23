@@ -47,7 +47,6 @@ export function CommandPalette({
           return hay.includes(q);
         });
 
-    // Context-aware intent: if user pasted an order ID, tx hash, or wallet address, surface a direct lookup action at top.
     const raw = query.trim();
     const smart: CommandItem[] = [];
     if (raw && onSearchOrder) {
@@ -134,7 +133,7 @@ export function CommandPalette({
         </div>
         <div className="cmdk-list">
           {grouped.length === 0 ? (
-            <div style={{ padding: '24px 12px', textAlign: 'center', fontSize: 13, color: 'var(--muted)' }}>
+            <div className="cmdk-empty">
               {lang === 'zh' ? '没有匹配的指令' : 'No matching commands'}
             </div>
           ) : (
@@ -151,13 +150,13 @@ export function CommandPalette({
                   >
                     <span className="cmdk-item-left">
                       {it.icon}
-                      <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                      <span className="cmdk-item-text">
                         <span>{it.label}</span>
                         {it.subtitle && <span className="cmdk-item-sub">{it.subtitle}</span>}
                       </span>
                     </span>
                     {it.shortcut && (
-                      <span style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>
+                      <span className="kbd-group">
                         {it.shortcut.split(' ').map((k, idx) => (
                           <span className="kbd" key={idx}>
                             {k}
@@ -209,11 +208,11 @@ export function ShortcutsModal({ open, lang, onClose }: { open: boolean; lang: U
 
   return (
     <Modal title={lang === 'zh' ? '键盘快捷键' : 'Keyboard Shortcuts'} onClose={onClose}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="stack-10">
         {rows.map((r, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, fontSize: 13 }}>
-            <span style={{ color: 'var(--text-secondary)' }}>{r.desc}</span>
-            <span style={{ display: 'inline-flex', gap: 4, flexShrink: 0 }}>
+          <div key={i} className="shortcut-row">
+            <span className="text-secondary">{r.desc}</span>
+            <span className="kbd-group">
               {r.keys.map((k, j) => (
                 <span className="kbd" key={j}>
                   {k}

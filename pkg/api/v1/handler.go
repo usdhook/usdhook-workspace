@@ -106,6 +106,7 @@ func (h *Handler) Routes() chi.Router {
 		})
 		r.Group(func(r chi.Router) {
 			r.Use(h.hmacAuthMiddleware)
+			r.Get("/project", h.getProject)
 			r.Post("/orders", h.createOrder)
 			r.Get("/orders/{order_id}", h.getOrder)
 		})
@@ -238,6 +239,16 @@ func (h *Handler) createOrder(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httputil.WriteJSON(w, http.StatusCreated, h.formatOrderResponse(r.Context(), proj, o))
+}
+
+func (h *Handler) getProject(w http.ResponseWriter, r *http.Request) {
+	proj := r.Context().Value(projectCtxKey).(*domain.Project)
+	httputil.WriteJSON(w, http.StatusOK, map[string]any{
+		"project_id":         proj.ID,
+		"project_name":       proj.Name,
+		"checkout_base_url":  h.resolveCheckoutBaseURL(r.Context(), proj),
+		"available_channels": h.listAvailableChannels(r.Context(), proj.TenantID, proj.ID),
+	})
 }
 
 func (h *Handler) getOrder(w http.ResponseWriter, r *http.Request) {
@@ -539,9 +550,11 @@ func (h *Handler) resolveCheckoutBaseURL(ctx context.Context, proj *domain.Proje
 
 func (h *Handler) formatOrderResponse(ctx context.Context, proj *domain.Project, o *domain.Order) map[string]any {
 	return map[string]any{
-		"order_id": o.ID, "checkout_token": o.CheckoutToken,
+		"order_id": o.ID, "merchant_order_id": o.MerchantOrderID,
+		"checkout_token": o.CheckoutToken,
 		"checkout_url": h.resolveCheckoutBaseURL(ctx, proj) + "/checkout/" + o.CheckoutToken,
-		"status": string(o.Status), "chain": o.Chain, "asset": o.Asset,
+		"status": string(o.Status), "fiat_currency": o.FiatCurrency, "fiat_amount": o.FiatAmount.String(),
+		"chain": o.Chain, "asset": o.Asset,
 		"receive_address": o.ReceiveAddress, "expected_amount": o.ExpectedAmount.String(),
 		"paid_amount": o.PaidAmount.String(), "expires_at": o.ExpiresAt,
 	}

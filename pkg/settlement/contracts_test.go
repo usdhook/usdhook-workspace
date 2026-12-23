@@ -2,6 +2,7 @@ package settlement
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"path/filepath"
 	"testing"
@@ -145,10 +146,24 @@ func TestSettlement_PerEventIsolation_StructuredAlerts_PostSettledHook_EventFilt
 		t.Fatalf("ExpireOrders: %v", err)
 	}
 	deliveries, _ := st.ListWebhookDeliveries(ctx, "t1", 50)
+	foundGoodPaid := false
 	for _, d := range deliveries {
 		if d.EventType == "order.expired" {
 			t.Fatalf("expected order.expired webhook to be filtered out by Project.WebhookEvents")
 		}
+		if d.OrderID == "ord_good" && d.EventType == "order.paid" {
+			foundGoodPaid = true
+			var env webhookEnvelope
+			if err := json.Unmarshal([]byte(d.Payload), &env); err != nil {
+				t.Fatalf("unmarshal webhook payload: %v", err)
+			}
+			if env.Data.FiatCurrency != "USD" || env.Data.FiatAmount != "20" {
+				t.Fatalf("expected fiat_currency=USD and fiat_amount=20 in webhook payload, got %+v", env.Data)
+			}
+		}
+	}
+	if !foundGoodPaid {
+		t.Fatalf("expected order.paid webhook delivery for ord_good")
 	}
 }
 

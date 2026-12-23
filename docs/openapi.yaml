@@ -60,6 +60,40 @@ paths:
                     type: string
                     example: 0.1.0
 
+  /v1/project:
+    get:
+      tags: [Orders]
+      summary: Verify project credentials and list enabled payment channels
+      operationId: getProject
+      security:
+        - ApiKeyHeader: []
+          TimestampHeader: []
+          SignatureHeader: []
+      responses:
+        "200":
+          description: Project identity and available payment channels
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [project_id, project_name, checkout_base_url, available_channels]
+                properties:
+                  project_id:
+                    type: string
+                  project_name:
+                    type: string
+                  checkout_base_url:
+                    type: string
+                    format: uri
+                  available_channels:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/CheckoutChannel"
+        "401":
+          $ref: "#/components/responses/ErrorResponse"
+        "403":
+          $ref: "#/components/responses/ErrorResponse"
+
   /v1/orders:
     post:
       tags: [Orders]
@@ -359,6 +393,9 @@ components:
         order_id:
           type: string
           example: ord_019412ab3c4d
+        merchant_order_id:
+          type: string
+          example: ORD-2026-1001
         checkout_token:
           type: string
           example: chk_9a8b7c6d5e4f
@@ -368,6 +405,12 @@ components:
           example: https://pay.yourdomain.com/checkout/chk_9a8b7c6d5e4f
         status:
           $ref: "#/components/schemas/OrderStatus"
+        fiat_currency:
+          type: string
+          example: USD
+        fiat_amount:
+          type: string
+          example: "19.99"
         chain:
           type: string
           example: base
@@ -504,6 +547,12 @@ components:
               type: string
             status:
               $ref: "#/components/schemas/OrderStatus"
+            fiat_currency:
+              type: string
+              example: USD
+            fiat_amount:
+              type: string
+              example: "19.99"
             chain:
               type: string
             asset:

@@ -2,10 +2,8 @@ import React from 'react';
 import { EmptyState } from '../../lib/ui';
 import { ChainDot, IconCheck } from '../../icons';
 import type { AdminStrings } from '../i18n';
-import type { Lang } from '../types';
 
 type OrphansTabProps = {
-  lang: Lang;
   t: AdminStrings;
   orphans: any[];
   orders: any[];
@@ -16,7 +14,6 @@ type OrphansTabProps = {
 };
 
 export function OrphansTab({
-  lang,
   t,
   orphans,
   orders,
@@ -30,17 +27,18 @@ export function OrphansTab({
       <div className="panel-header">
         <div>
           <h3 className="panel-title">{t.titleOrphans} ({orphans.length})</h3>
-          <div className="panel-subtitle">
-            {lang === 'zh'
-              ? '系统已按同链同币与金额最接近程度智能排序候选订单'
-              : 'Candidate orders are auto-ranked by chain, asset, and closest amount'}
-          </div>
+          <div className="panel-subtitle">{t.orphansSub}</div>
         </div>
       </div>
       <div className="table-wrap">
         <table className="data-table">
           <thead>
-            <tr><th>TxHash</th><th>Chain / Asset</th><th>Amount</th><th>Bind to Order</th></tr>
+            <tr>
+              <th>{t.thTxHash}</th>
+              <th>{t.thChainAsset}</th>
+              <th>{t.thAmount}</th>
+              <th>{t.thBindOrder}</th>
+            </tr>
           </thead>
           <tbody>
             {orphans.map((tx) => {
@@ -63,30 +61,29 @@ export function OrphansTab({
 
               return (
                 <tr key={tx.ID}>
-                  <td className="mono" style={{ fontSize: 12, maxWidth: 260, overflow: 'hidden', textOverflow: 'ellipsis' }} title={tx.TxHash}>
+                  <td className="mono cell-truncate-260" title={tx.TxHash}>
                     {tx.TxHash}
                   </td>
                   <td>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span className="inline-flex-gap-6">
                       <ChainDot chain={tx.Chain} /> {tx.Chain.toUpperCase()} / {tx.Asset}
                     </span>
                   </td>
-                  <td className="mono" style={{ fontWeight: 600 }}>{tx.Amount}</td>
+                  <td className="mono font-semibold">{tx.Amount}</td>
                   <td>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                    <div className="orphan-bind-row">
                       {candidates.length > 0 && (
                         <select
-                          className="select"
-                          style={{ height: 32, maxWidth: 260, fontSize: 12 }}
+                          className="select compact-field orphan-select"
                           value={candidates.some((c) => c.order.ID === bindOrderIDs[tx.ID]) ? bindOrderIDs[tx.ID] : ''}
                           onChange={(e) => setBindOrderIDs({ ...bindOrderIDs, [tx.ID]: e.target.value })}
                         >
-                          <option value="">{lang === 'zh' ? '选择智能推荐订单...' : 'Pick smart-ranked order...'}</option>
+                          <option value="">{t.orphansPickOrder}</option>
                           {candidates.map(({ order: c, diff }, idx) => {
                             const diffStr = `${diff >= 0 ? '+' : ''}${diff.toFixed(4)}`;
                             return (
                               <option key={c.ID} value={c.ID}>
-                                {idx === 0 ? (lang === 'zh' ? '★ 推荐 · ' : '★ Best · ') : ''}
+                                {idx === 0 ? t.orphansBestTag : ''}
                                 {c.MerchantOrderID} ({c.ExpectedAmount || c.FiatAmount} · Δ{diffStr})
                               </option>
                             );
@@ -94,8 +91,7 @@ export function OrphansTab({
                         </select>
                       )}
                       <input
-                        className="input mono"
-                        style={{ height: 32, width: 170 }}
+                        className="input mono orphan-input"
                         placeholder="ord_..."
                         value={bindOrderIDs[tx.ID] || ''}
                         onChange={(e) => setBindOrderIDs({ ...bindOrderIDs, [tx.ID]: e.target.value })}
@@ -117,8 +113,8 @@ export function OrphansTab({
                 <td colSpan={4}>
                   <EmptyState
                     icon={<IconCheck size={20} />}
-                    title={lang === 'zh' ? '暂无待核销的孤儿入账' : 'All Clear — No Unmatched Transfers'}
-                    description={lang === 'zh' ? '所有链上入账均已精准自动匹配。若将来出现少付或超时入账，会自动留痕在此供一键补单。' : 'All on-chain transfers matched cleanly. Any underpaid or late transfers will appear here for 1-click reconciliation.'}
+                    title={t.orphansEmptyTitle}
+                    description={t.orphansEmptyDesc}
                   />
                 </td>
               </tr>

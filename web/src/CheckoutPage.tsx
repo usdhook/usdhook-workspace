@@ -12,10 +12,17 @@ import {
   IconRefresh,
   IconSun,
 } from './icons';
-import { CHECKOUT_I18N } from './checkout/i18n';
+import {
+  CHECKOUT_I18N,
+  detectCheckoutLang,
+  getCheckoutHtmlLang,
+  saveCheckoutLang,
+  toDemoLang,
+} from './checkout/i18n';
+import { LanguageSelect } from './checkout/LanguageSelect';
 import { PaymentStage } from './checkout/PaymentStage';
 import { ConfirmingPanel, PaidPanel, TerminalAlertPanels } from './checkout/StatusPanels';
-import type { CheckoutChannel, CheckoutState, Lang, PayMode } from './checkout/types';
+import type { CheckoutChannel, CheckoutLang, CheckoutState, PayMode } from './checkout/types';
 import { executeBrowserWalletTransfer } from './checkout/wallet';
 
 export type { CheckoutChannel, CheckoutState };
@@ -40,31 +47,19 @@ export default function CheckoutPage({
   theme,
   onToggleTheme,
   demoMode = false,
-  lang: controlledLang,
-  onToggleLang,
+  onSyncDemoLang,
 }: {
   token: string;
   theme: 'light' | 'dark';
   onToggleTheme: () => void;
   demoMode?: boolean;
-  lang?: Lang;
-  onToggleLang?: () => void;
+  onSyncDemoLang?: (lang: 'zh' | 'en') => void;
 }) {
-  const [internalLang, setInternalLang] = useState<Lang>(() => {
-    const saved = localStorage.getItem('usdhook_lang') || localStorage.getItem('usdhook_admin_lang');
-    if (saved === 'zh' || saved === 'en') return saved;
-    return navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en';
-  });
-  const lang: Lang = controlledLang ?? internalLang;
-  const toggleLang = () => {
-    if (onToggleLang) {
-      onToggleLang();
-      return;
-    }
-    const next: Lang = lang === 'zh' ? 'en' : 'zh';
-    setInternalLang(next);
-    localStorage.setItem('usdhook_lang', next);
-    localStorage.setItem('usdhook_admin_lang', next);
+  const [lang, setLang] = useState<CheckoutLang>(() => detectCheckoutLang());
+  const handleLangChange = (next: CheckoutLang) => {
+    setLang(next);
+    saveCheckoutLang(next);
+    onSyncDemoLang?.(toDemoLang(next));
   };
 
   const [payMode, setPayMode] = useState<PayMode>('transfer');
@@ -85,6 +80,14 @@ export default function CheckoutPage({
   const hasEVMWallet = typeof window !== 'undefined' && Boolean((window as any).ethereum);
   const hasTronWallet = typeof window !== 'undefined' && Boolean((window as any).tronWeb || (window as any).tronLink);
   const t = CHECKOUT_I18N[lang];
+  const tRef = useRef(t);
+  tRef.current = t;
+
+  useEffect(() => {
+    document.documentElement.lang = getCheckoutHtmlLang(lang);
+    const titlePrefix = state?.project_name || 'USDHook';
+    document.title = `${titlePrefix} · ${t.checkout}`;
+  }, [lang, state?.project_name, t.checkout]);
 
   useEffect(() => {
     let es: EventSource | null = null;
@@ -111,14 +114,14 @@ export default function CheckoutPage({
       if (terminalRef.current) return;
       try {
         const res = await fetch(`/v1/checkout/${token}/state`);
-        if (!res.ok) throw new Error('Order not found');
+        if (!res.ok) throw new Error(tRef.current.orderNotFound);
         applyState((await res.json()) as CheckoutState);
         setConnMode((cur) => (cur === 'offline' ? 'polling' : cur));
       } catch (e: any) {
         if (!terminalRef.current) {
           setConnMode('offline');
         }
-        setError(e.message || 'Failed to load checkout');
+        setError(e.message || tRef.current.checkoutError);
       }
     };
 
@@ -174,7 +177,7 @@ export default function CheckoutPage({
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Failed to select network');
+        setError(data.error || t.selectNetworkFailed);
         return;
       }
       setState(data);
@@ -182,7 +185,7 @@ export default function CheckoutPage({
       setLastUsedChannel(key);
       localStorage.setItem('usdhook_last_channel', key);
     } catch (e: any) {
-      setError(e?.message || 'Network error while switching channel');
+      setError(e?.message || t.networkError);
     } finally {
       setOptimisticChannel(null);
       setSelectingChannel(false);
@@ -210,13 +213,10 @@ export default function CheckoutPage({
     setWalletErr('');
     setWalletBusy(true);
     try {
-      const txHash = await executeBrowserWalletTransfer(state, lang, {
-        evm: t.noEVMWallet,
-        tron: t.noTronWallet,
-      });
+      const txHash = await executeBrowserWalletTransfer(state, t);
       setWalletTxHash(txHash);
     } catch (e: any) {
-      setWalletErr(e?.message || 'Transaction cancelled or failed');
+      setWalletErr(e?.message || t.walletTxFailed);
     } finally {
       setWalletBusy(false);
     }
@@ -226,12 +226,12 @@ export default function CheckoutPage({
     return (
       <div className="checkout-canvas">
         <div className="checkout-shell">
-          <div className="checkout-card" style={{ padding: 28, textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-            <div style={{ width: 42, height: 42, borderRadius: 12, background: 'var(--danger-soft)', color: 'var(--danger)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="checkout-card checkout-error-card">
+            <div className="checkout-error-icon">
               <IconAlert size={20} />
             </div>
-            <h3 style={{ margin: 0 }}>Checkout Error</h3>
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: 13.5 }}>{error}</p>
+            <h3 className="checkout-error-title">{t.checkoutError}</h3>
+            <p className="checkout-error-desc">{error}</p>
             <button
               className="btn btn-secondary btn-sm"
               onClick={() => {
@@ -295,22 +295,20 @@ export default function CheckoutPage({
               ) : (
                 <IconLogo size={34} />
               )}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 600, fontSize: 14.5, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{merchantTitle}</div>
-                <div className="mono" style={{ fontSize: 11.5, color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{state.order_id}</div>
+              <div className="min-w-0">
+                <div className="checkout-merchant-name">{merchantTitle}</div>
+                <div className="mono checkout-order-id">{state.order_id}</div>
               </div>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+            <div className="checkout-header-tools">
               {isPayable && (
                 <span className="badge badge-neutral mono">
                   <IconClock size={12} />
                   <CountdownText expiresAt={state.expires_at} fallbackSeconds={state.remaining_seconds} active={isPayable} />
                 </span>
               )}
-              <button className="btn btn-ghost btn-sm" onClick={toggleLang} style={{ padding: '0 8px' }}>
-                {lang === 'zh' ? 'EN' : '中文'}
-              </button>
-              <button className="btn btn-ghost btn-sm" onClick={onToggleTheme} aria-label="Toggle theme" style={{ padding: '0 7px' }}>
+              <LanguageSelect lang={lang} onChange={handleLangChange} ariaLabel={t.switchLanguage} />
+              <button className="btn btn-ghost btn-sm btn-icon-compact" onClick={onToggleTheme} aria-label="Toggle theme">
                 {theme === 'light' ? <IconMoon size={14} /> : <IconSun size={14} />}
               </button>
             </div>
@@ -318,22 +316,17 @@ export default function CheckoutPage({
 
           {/* Amount Banner */}
           <div className="checkout-amount-banner">
-            <div style={{ minWidth: 0 }}>
+            <div className="min-w-0">
               <div className="checkout-fiat">
                 {t.fiatLabel} · {state.fiat_amount} {state.fiat_currency}
               </div>
               {state.expected_amount && state.asset ? (
-                <>
-                  <div className="checkout-crypto mono">
-                    {renderAmountWithTail(state.expected_amount)}
-                    <span className="checkout-crypto-unit">{state.asset}</span>
-                  </div>
-                  {isPayable && (
-                    <div style={{ fontSize: 11.5, color: 'var(--muted)', marginTop: 4 }}>{t.exactTailHint}</div>
-                  )}
-                </>
+                <div className="checkout-crypto mono" dir="ltr">
+                  {renderAmountWithTail(state.expected_amount)}
+                  <span className="checkout-crypto-unit">{state.asset}</span>
+                </div>
               ) : (
-                <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--muted)', marginTop: 4 }}>
+                <div className="checkout-amount-placeholder">
                   {selectingChannel ? t.switchingNet : t.selectNet}
                 </div>
               )}
@@ -343,6 +336,12 @@ export default function CheckoutPage({
                 {copied === 'amount' ? <IconCheck size={14} /> : <IconCopy size={14} />}
                 {copied === 'amount' ? t.copied : t.copyAmount}
               </button>
+            )}
+            {isPayable && state.expected_amount && (
+              <div className="checkout-amount-tip">
+                <IconAlert size={13} />
+                <span>{t.amountQuickTip}</span>
+              </div>
             )}
           </div>
 
@@ -367,7 +366,7 @@ export default function CheckoutPage({
 
             {isPayable && (
               <div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 8 }}>{t.selectNet}</div>
+                <div className="checkout-section-label">{t.selectNet}</div>
                 {channels.length > 0 ? (
                   <div className="channel-pills">
                     {channels.map((c) => {
@@ -385,7 +384,7 @@ export default function CheckoutPage({
                           <ChainDot chain={c.chain} />
                           <span>{c.label}</span>
                           {isLastUsed && !active && (
-                            <span style={{ fontSize: 10, opacity: 0.72 }}>· {t.lastUsed}</span>
+                            <span className="channel-last-used">· {t.lastUsed}</span>
                           )}
                         </button>
                       );
@@ -411,7 +410,6 @@ export default function CheckoutPage({
               <PaymentStage
                 state={state}
                 t={t}
-                lang={lang}
                 merchantTitle={merchantTitle}
                 networkDisplay={networkDisplay}
                 contractTail={contractTail}
@@ -445,7 +443,7 @@ export default function CheckoutPage({
 
         {demoMode && (
           <Suspense fallback={null}>
-            <DemoCheckoutPanel orderId={state.order_id} checkoutToken={token} orderStatus={state.status} lang={lang} />
+            <DemoCheckoutPanel orderId={state.order_id} checkoutToken={token} orderStatus={state.status} lang={toDemoLang(lang)} />
           </Suspense>
         )}
 

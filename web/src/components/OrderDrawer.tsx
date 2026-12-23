@@ -40,7 +40,7 @@ export function OrderDrawer({
   return (
     <Drawer
       title={
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <span className="inline-flex-gap-8">
           <span>{isZh ? '订单详情' : 'Order Inspector'}</span>
           <StatusBadge status={order.Status} lang={lang} />
         </span>
@@ -49,7 +49,7 @@ export function OrderDrawer({
       onClose={onClose}
       footer={
         <>
-          <a href={checkoutPath} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm" style={{ textDecoration: 'none' }}>
+          <a href={checkoutPath} target="_blank" rel="noreferrer" className="btn btn-secondary btn-sm btn-no-underline">
             {isZh ? '打开收银台' : 'Open Checkout'} <IconExternal size={12} />
           </a>
           <button className="btn btn-secondary btn-sm" onClick={() => onCopy(`chk-${order.ID}`, checkoutFullUrl)}>
@@ -98,12 +98,12 @@ export function OrderDrawer({
           <div className="kv-label">{isZh ? '链与币种' : 'Chain / Asset'}</div>
           <div className="kv-value">
             {order.Chain ? (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span className="inline-flex-gap-6">
                 <ChainDot chain={order.Chain} />
                 {order.Chain.toUpperCase()} / {order.Asset}
               </span>
             ) : (
-              <span style={{ color: 'var(--muted)' }}>{isZh ? '待买家选择' : 'Awaiting selection'}</span>
+              <span className="text-muted">{isZh ? '待买家选择' : 'Awaiting selection'}</span>
             )}
           </div>
         </div>
@@ -119,11 +119,9 @@ export function OrderDrawer({
 
       {order.ReceiveAddress && (
         <div className="copy-field">
-          <div style={{ minWidth: 0 }}>
+          <div className="min-w-0">
             <div className="copy-field-label">{isZh ? '收款地址' : 'Deposit Address'}</div>
-            <div className="copy-field-val mono" style={{ fontSize: 12 }}>
-              {order.ReceiveAddress}
-            </div>
+            <div className="copy-field-val mono text-sm">{order.ReceiveAddress}</div>
           </div>
           <button className="btn btn-secondary btn-sm" onClick={() => onCopy(`addr-${order.ID}`, order.ReceiveAddress)}>
             {copiedKey === `addr-${order.ID}` ? <IconCheck size={13} /> : <IconCopy size={13} />}
@@ -133,18 +131,16 @@ export function OrderDrawer({
 
       {order.TxHash && (
         <div className="copy-field">
-          <div style={{ minWidth: 0 }}>
+          <div className="min-w-0">
             <div className="copy-field-label">
               {isZh ? '链上交易哈希 (TxHash)' : 'Transaction Hash'}
               {typeof order.Confirmations === 'number' && order.RequiredConfirmations ? (
-                <span className="mono" style={{ marginLeft: 8 }}>
+                <span className="mono ml-8">
                   ({order.Confirmations}/{order.RequiredConfirmations} confs)
                 </span>
               ) : null}
             </div>
-            <div className="copy-field-val mono" style={{ fontSize: 11.5 }}>
-              {order.TxHash}
-            </div>
+            <div className="copy-field-val mono text-xs">{order.TxHash}</div>
           </div>
           <button className="btn btn-secondary btn-sm" onClick={() => onCopy(`tx-${order.ID}`, order.TxHash)}>
             {copiedKey === `tx-${order.ID}` ? <IconCheck size={13} /> : <IconCopy size={13} />}
@@ -152,40 +148,25 @@ export function OrderDrawer({
         </div>
       )}
 
-      {/* Related Webhooks (Intent Hub) */}
       <div>
-        <div style={{ fontSize: 12.5, fontWeight: 600, marginBottom: 8, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="drawer-section-head">
           <span>{isZh ? `关联回调记录 (${relatedWebhooks.length})` : `Related Webhooks (${relatedWebhooks.length})`}</span>
         </div>
         {relatedWebhooks.length === 0 ? (
-          <div style={{ fontSize: 12.5, color: 'var(--muted)', padding: '12px', background: 'var(--bg)', borderRadius: 8, border: '1px solid var(--border)' }}>
+          <div className="drawer-empty-box">
             {isZh ? '暂无回调投递记录（订单确认支付后将自动触发）。' : 'No webhook deliveries yet (dispatched automatically once paid).'}
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="stack-8">
             {relatedWebhooks.map((w) => (
-              <div
-                key={w.ID}
-                style={{
-                  border: '1px solid var(--border)',
-                  borderRadius: 8,
-                  padding: '10px 12px',
-                  background: 'var(--bg)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                    <span className="mono" style={{ fontSize: 12, fontWeight: 600 }}>
-                      {w.EventType}
-                    </span>
+              <div key={w.ID} className="drawer-webhook-card">
+                <div className="drawer-webhook-head">
+                  <div className="inline-wrap-6">
+                    <span className="mono text-sm font-semibold">{w.EventType}</span>
                     <StatusBadge status={w.Status} lang={lang} suffix={w.LastHTTPStatus ? `· ${w.LastHTTPStatus}` : undefined} />
                   </div>
                   <button
-                    className="btn btn-secondary btn-sm"
-                    style={{ height: 26, fontSize: 11.5 }}
+                    className="btn btn-secondary btn-sm btn-xs"
                     disabled={demoMode || pendingIds.has(`wh-${w.ID}`)}
                     onClick={() => onResendWebhook(w.ID)}
                   >
@@ -193,12 +174,8 @@ export function OrderDrawer({
                     {isZh ? '重发' : 'Resend'}
                   </button>
                 </div>
-                <div className="mono" style={{ fontSize: 11.5, color: 'var(--muted)', wordBreak: 'break-all' }}>
-                  {w.TargetURL}
-                </div>
-                {w.LastError && (
-                  <div style={{ fontSize: 11.5, color: 'var(--danger)', wordBreak: 'break-word' }}>{w.LastError}</div>
-                )}
+                <div className="mono drawer-webhook-url">{w.TargetURL}</div>
+                {w.LastError && <div className="drawer-webhook-err">{w.LastError}</div>}
               </div>
             ))}
           </div>
@@ -230,7 +207,7 @@ export function WebhookDrawer({
   return (
     <Drawer
       title={
-        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+        <span className="inline-flex-gap-8">
           <span>{isZh ? '回调投递详情' : 'Webhook Delivery'}</span>
           <StatusBadge status={webhook.Status} lang={lang} suffix={webhook.LastHTTPStatus ? `· ${webhook.LastHTTPStatus}` : undefined} />
         </span>
@@ -275,16 +252,12 @@ export function WebhookDrawer({
       </div>
       <div className="kv-item">
         <div className="kv-label">{isZh ? '目标回调 URL' : 'Target URL'}</div>
-        <div className="kv-value mono" style={{ fontSize: 12 }}>
-          {webhook.TargetURL}
-        </div>
+        <div className="kv-value mono text-sm">{webhook.TargetURL}</div>
       </div>
       {webhook.LastError && (
-        <div className="callout callout-danger" style={{ flexDirection: 'column', gap: 4 }}>
+        <div className="callout callout-danger callout-col-sm">
           <strong>{isZh ? '最近一次错误' : 'Last Error'}</strong>
-          <span className="mono" style={{ fontSize: 12, wordBreak: 'break-word' }}>
-            {webhook.LastError}
-          </span>
+          <span className="mono text-sm break-word">{webhook.LastError}</span>
         </div>
       )}
     </Drawer>

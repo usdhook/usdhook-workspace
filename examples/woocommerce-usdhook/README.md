@@ -1,4 +1,6 @@
-# USDHook for WooCommerce
+# USDHook for WooCommerce (Legacy Single-File Prototype)
+
+> **Deprecated Prototype**: Use the production **USDHook for WooCommerce** plugin in [`../../plugins/usdhook-woocommerce/`](../../plugins/usdhook-woocommerce/) instead (licensed under `GPL-2.0-or-later`, with full WooCommerce Checkout Blocks, HPOS compatibility, one-click connection test, expired checkout retry, and fiat-verified webhooks).
 
 Drop-in WordPress / WooCommerce payment gateway plugin for accepting **100% non-custodial multi-chain USDT & USDC** payments with **0% transaction fees**.
 

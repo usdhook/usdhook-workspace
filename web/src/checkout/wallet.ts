@@ -1,4 +1,5 @@
-import type { CheckoutState, Lang } from './types';
+import { formatI18n, type CheckoutStrings } from './i18n';
+import type { CheckoutState } from './types';
 
 export function decimalToRawBigInt(amountStr: string, decimals: number): bigint {
   const clean = amountStr.trim();
@@ -118,11 +119,10 @@ export function getMobileWalletLinks(state: CheckoutState, pageUrl: string, merc
 
 export async function executeBrowserWalletTransfer(
   state: CheckoutState,
-  lang: Lang,
-  noWalletMessages: { evm: string; tron: string }
+  t: CheckoutStrings
 ): Promise<string> {
   if (!state.contract_address || !state.receive_address) {
-    throw new Error('Missing contract or receive address');
+    throw new Error(t.walletMissingAddr);
   }
   const decimals = state.decimals ?? 6;
   const rawAmount = decimalToRawBigInt(state.expected_amount, decimals);
@@ -134,7 +134,7 @@ export async function executeBrowserWalletTransfer(
     }
     const tronWeb = win.tronWeb || win.tronLink?.tronWeb;
     if (!tronWeb || !tronWeb.ready) {
-      throw new Error(noWalletMessages.tron);
+      throw new Error(t.noTronWallet);
     }
     const contract = await tronWeb.contract().at(state.contract_address);
     const txId = await contract.transfer(state.receive_address, rawAmount.toString()).send();
@@ -143,11 +143,11 @@ export async function executeBrowserWalletTransfer(
 
   const eth = (window as any).ethereum;
   if (!eth) {
-    throw new Error(noWalletMessages.evm);
+    throw new Error(t.noEVMWallet);
   }
   const accounts: string[] = await eth.request({ method: 'eth_requestAccounts' });
   if (!accounts?.length) {
-    throw new Error('No wallet account authorized');
+    throw new Error(t.walletNoAccount);
   }
   if (state.evm_chain_id && state.evm_chain_id > 0) {
     const targetHex = '0x' + state.evm_chain_id.toString(16);
@@ -169,9 +169,10 @@ export async function executeBrowserWalletTransfer(
             });
           } else {
             throw new Error(
-              lang === 'zh'
-                ? `请先在钱包中添加 ${state.chain_name || state.chain} 网络 (Chain ID: ${state.evm_chain_id}) 后重试`
-                : `Please add ${state.chain_name || state.chain} (Chain ID: ${state.evm_chain_id}) to your wallet first`
+              formatI18n(t.walletAddNetworkFirst, {
+                chain: state.chain_name || state.chain,
+                chainId: state.evm_chain_id,
+              })
             );
           }
         } else {

@@ -97,3 +97,32 @@ Before committing or tagging a release:
 2. Verify `CGO_ENABLED=0 go build ./cmd/server` succeeds cleanly.
 3. If `web/` was modified, run `cd web && npm run build` and verify zero TypeScript/Vite errors.
 4. Never commit `.env`, `*.db*`, `go.work`, `go.work.sum`, or any private keys/tokens.
+
+
+## UI/UX & Frontend Engineering Invariants
+
+All frontend, console, and checkout UI changes across `usdhook-workspace` and `usdhook-cloud` MUST obey these non-negotiable rules:
+
+1. **Unified Visual Baseline**
+   - Default to a light-first Stripe/Linear aesthetic: `--bg: #f6f8fa`, `--surface: #ffffff`, `--primary: #4f46e5`.
+   - Dark mode MUST use neutral zinc surfaces (`#09090b` / `#111114`).
+   - NEVER introduce navy-blue dark palettes (`#0b1020`, `#111829`).
+
+2. **Design Token Parity**
+   - Both `usdhook-workspace` and `usdhook-cloud` MUST define and consume identical CSS custom property names:
+     `--bg`, `--bg-subtle`, `--surface`, `--surface-hover`, `--border`, `--border-strong`, `--text`, `--text-secondary`, `--muted`, `--primary`, `--success`, `--warn`, `--danger`.
+   - Do NOT introduce ad-hoc hex colors or repo-specific token aliases when a canonical token exists.
+
+3. **No Inline Style Drift**
+   - Zero new inline `style={{...}}` in TSX. Sole exception: truly dynamic runtime values (e.g., progress bar `width: ${pct}%`).
+   - NEVER attach global margins to bare `input`, `select`, or `button` tags.
+
+4. **Information Architecture & Subtraction Rules**
+   - NEVER render create, bind, or edit forms inline above data tables; route all mutations into a Modal or right-hand Drawer.
+   - NEVER nest bordered cards inside bordered cards (max 1 border layer per visual group).
+   - One-time secrets (`api_secret`, `webhook_secret`, `easypay_secret`) MUST be displayed in a dedicated Modal with individual copy buttons and `.env` snippet export — NEVER in a transient banner or toast.
+   - Checkout pages MUST highlight exact decimal fingerprint tail digits and render explicit, actionable status panels for `underpaid`, `expired`, and `cancelled` states (NEVER blank panels).
+
+5. **Modularity & Build Verification**
+   - Keep React page and component files under ~300 lines; split subcomponents or hooks before exceeding this limit.
+   - After any UI change, MUST run `npm run build` (and `go test ./...` whenever Go embedded assets or HTML templates are touched) and verify zero TypeScript or build errors.

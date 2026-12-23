@@ -693,6 +693,8 @@ type webhookOrderData struct {
 	OrderID         string     `json:"order_id"`
 	MerchantOrderID string     `json:"merchant_order_id"`
 	Status          string     `json:"status"`
+	FiatCurrency    string     `json:"fiat_currency"`
+	FiatAmount      string     `json:"fiat_amount"`
 	Chain           string     `json:"chain"`
 	Asset           string     `json:"asset"`
 	ExpectedAmount  string     `json:"expected_amount"`
@@ -735,6 +737,7 @@ func (s *Service) enqueueOrderWebhook(ctx context.Context, tx domain.TxStore, o 
 		Timestamp: now.Unix(),
 		Data: webhookOrderData{
 			OrderID: o.ID, MerchantOrderID: o.MerchantOrderID, Status: string(o.Status),
+			FiatCurrency: o.FiatCurrency, FiatAmount: o.FiatAmount.String(),
 			Chain: o.Chain, Asset: o.Asset, ExpectedAmount: o.ExpectedAmount.String(),
 			PaidAmount: o.PaidAmount.String(), TxHash: latestTxHash, TxHashes: txHashes, PaidAt: o.PaidAt,
 		},

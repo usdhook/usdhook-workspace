@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { IconAlert, IconCheck, IconChevronDown, IconChevronRight, IconClose, IconUndo } from '../icons';
+import { IconAlert, IconCheck, IconChevronDown, IconChevronRight, IconClose, IconMore, IconUndo } from '../icons';
 
 export type UILang = 'zh' | 'en';
 
@@ -320,13 +320,9 @@ export function Drawer({
     <div className="drawer-backdrop anim-fade-in" onClick={onClose} role="dialog" aria-modal="true">
       <aside className="drawer-panel anim-slide-in-right" onClick={(e) => e.stopPropagation()}>
         <div className="drawer-header">
-          <div style={{ minWidth: 0 }}>
-            <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 600 }}>{title}</h3>
-            {subtitle && (
-              <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {subtitle}
-              </div>
-            )}
+          <div className="min-w-0">
+            <h3 className="drawer-title">{title}</h3>
+            {subtitle && <div className="drawer-subtitle">{subtitle}</div>}
           </div>
           <button className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close" title="Esc">
             <IconClose size={16} />
@@ -382,12 +378,12 @@ export function ConfirmDialog({
         </>
       }
     >
-      <p style={{ margin: 0, fontSize: 13.5, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{description}</p>
+      <p className="confirm-desc">{description}</p>
       {consequences && consequences.length > 0 && (
-        <div className={`callout ${danger ? 'callout-danger' : 'callout-warn'}`} style={{ flexDirection: 'column', gap: 6 }}>
+        <div className={`callout ${danger ? 'callout-danger' : 'callout-warn'} callout-col`}>
           {consequences.map((item, idx) => (
-            <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: 7 }}>
-              <span style={{ flexShrink: 0, marginTop: 2, display: 'inline-flex' }}>
+            <div key={idx} className="confirm-consequence-row">
+              <span className="confirm-consequence-icon">
                 <IconAlert size={14} />
               </span>
               <span>{item}</span>
@@ -485,7 +481,7 @@ export function ToastItem({ toast, onDismiss }: { toast: ToastMessage; onDismiss
     >
       <div className="toast-content">
         {toast.kind === 'error' ? <IconAlert size={15} /> : isUndo ? <IconUndo size={15} /> : <IconCheck size={15} />}
-        <span style={{ flex: 1 }}>{toast.text}</span>
+        <span className="flex-1">{toast.text}</span>
         {isUndo && (
           <button
             type="button"
@@ -520,9 +516,9 @@ export function CheckoutSkeleton() {
       <div className="checkout-shell">
         <div className="checkout-card">
           <div className="checkout-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div className="skel-row-gap-10">
               <Skeleton width={34} height={34} radius={10} />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div className="skel-col-gap-6">
                 <Skeleton width={110} height={14} />
                 <Skeleton width={150} height={11} />
               </div>
@@ -530,7 +526,7 @@ export function CheckoutSkeleton() {
             <Skeleton width={76} height={24} radius={999} />
           </div>
           <div className="checkout-amount-banner">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className="skel-col-gap-8">
               <Skeleton width={120} height={12} />
               <Skeleton width={170} height={28} />
             </div>
@@ -542,14 +538,14 @@ export function CheckoutSkeleton() {
               <Skeleton height={16} />
               <Skeleton height={16} />
             </div>
-            <div style={{ display: 'flex', gap: 8 }}>
+            <div className="skel-row-gap-8">
               <Skeleton width={108} height={32} radius={999} />
               <Skeleton width={108} height={32} radius={999} />
               <Skeleton width={108} height={32} radius={999} />
             </div>
             <div className="qr-stage">
               <Skeleton width={196} height={196} radius={14} />
-              <div style={{ marginTop: 12, width: '75%' }}>
+              <div className="skel-qr-caption">
                 <Skeleton height={12} />
               </div>
             </div>
@@ -564,8 +560,8 @@ export function CheckoutSkeleton() {
 export function AdminBootSkeleton() {
   return (
     <div className="auth-page">
-      <div className="auth-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div className="auth-card skel-stack-16">
+        <div className="skel-between">
           <Skeleton width={140} height={24} />
           <Skeleton width={68} height={24} />
         </div>
@@ -584,19 +580,84 @@ export function DashboardSkeleton() {
     <>
       <div className="kpi-grid">
         {[0, 1, 2, 3].map((i) => (
-          <div className="kpi-card" key={i} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="kpi-card skel-stack-10" key={i}>
             <Skeleton width="45%" height={12} />
             <Skeleton width="65%" height={26} />
             <Skeleton width="80%" height={11} />
           </div>
         ))}
       </div>
-      <div className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div className="panel skel-panel">
         <Skeleton width="30%" height={16} />
         <Skeleton height={44} radius={8} />
         <Skeleton height={44} radius={8} />
         <Skeleton height={44} radius={8} />
       </div>
     </>
+  );
+}
+
+/** Lightweight overflow menu for secondary / high-risk table row actions. */
+export type RowActionItem = {
+  id: string;
+  label: string;
+  danger?: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+};
+
+export function RowActionMenu({ items, ariaLabel = 'More actions' }: { items: RowActionItem[]; ariaLabel?: string }) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDocClick = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', onDocClick);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDocClick);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  if (items.length === 0) return null;
+
+  return (
+    <div className="row-menu" ref={wrapRef}>
+      <button
+        type="button"
+        className="btn btn-ghost btn-sm btn-icon-compact"
+        aria-label={ariaLabel}
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <IconMore size={15} />
+      </button>
+      {open && (
+        <div className="row-menu-popover anim-scale-in" role="menu">
+          {items.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              role="menuitem"
+              className={`row-menu-item${item.danger ? ' row-menu-item-danger' : ''}`}
+              disabled={item.disabled}
+              onClick={() => {
+                setOpen(false);
+                item.onClick();
+              }}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

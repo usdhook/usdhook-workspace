@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>USDHook — 0% Fee Non-Custodial USDT/USDC Payment Gateway</title>
   <meta name="description" content="USDHook is an open-source, self-hosted, 100% non-custodial multi-chain stablecoin (USDT &amp; USDC) payment gateway. 0% transaction fees, zero private keys stored, single Go binary + SQLite, 1-command Docker deployment across Tron, Solana, BSC, Base, Ethereum, Polygon, and Arbitrum." />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -246,7 +246,28 @@
       </nav>
 
       <div class="header-actions">
-        <a class="lang-switch" href="./zh/" hreflang="zh-CN" title="Switch to Simplified Chinese">中文</a>
+        <div class="lang-dropdown">
+          <button class="lang-switch" type="button" aria-label="Switch language" aria-haspopup="menu" aria-expanded="false" title="Switch language">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>EN</span>
+            <svg class="lang-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="lang-menu" role="menu" aria-label="Switch language">
+            <a class="lang-option active" href="./" hreflang="en" role="menuitem" aria-current="page">
+              <span>English</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            </a>
+            <a class="lang-option" href="./zh/" hreflang="zh-CN" role="menuitem">
+              <span>简体中文</span>
+            </a>
+          </div>
+        </div>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
           <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />

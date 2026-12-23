@@ -47,8 +47,7 @@ export default function App() {
           theme={theme}
           onToggleTheme={toggleTheme}
           demoMode={demoMode}
-          lang={lang}
-          onToggleLang={toggleLang}
+          onSyncDemoLang={setLang}
         />
       </Suspense>
     );

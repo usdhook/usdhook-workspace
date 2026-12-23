@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="126" height="26" viewBox="0 0 126 26" role="img" aria-label="USDT and USDC via USDHook">
+  <rect x="0.5" y="0.5" width="125" height="25" rx="6" fill="#0F172A" stroke="#334155"/>
+  <circle cx="15" cy="13" r="7" fill="#26A17B"/>
+  <path d="M11.6 10.2h6.8v1.5h-2.6v4.6h-1.6v-4.6h-2.6v-1.5z" fill="#FFFFFF"/>
+  <circle cx="29" cy="13" r="7" fill="#2775CA"/>
+  <text x="29" y="16.2" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="9.5" font-weight="700" fill="#FFFFFF">$</text>
+  <text x="43" y="16.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#F8FAFC">USDT / USDC</text>
+</svg>

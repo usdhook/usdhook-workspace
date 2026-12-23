@@ -20,19 +20,67 @@
     });
   }
 
+  /* Language dropdown */
+  var langDropdowns = document.querySelectorAll('.lang-dropdown');
+  if (langDropdowns.length) {
+    function closeAllLangDropdowns() {
+      langDropdowns.forEach(function (dd) {
+        dd.classList.remove('open');
+        var btn = dd.querySelector('.lang-switch');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+    langDropdowns.forEach(function (dd) {
+      var btn = dd.querySelector('.lang-switch');
+      if (!btn) return;
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var willOpen = !dd.classList.contains('open');
+        closeAllLangDropdowns();
+        if (willOpen) {
+          dd.classList.add('open');
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+    document.addEventListener('click', function (e) {
+      langDropdowns.forEach(function (dd) {
+        if (dd.classList.contains('open') && !dd.contains(e.target)) {
+          dd.classList.remove('open');
+          var btn = dd.querySelector('.lang-switch');
+          if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAllLangDropdowns();
+    });
+  }
+
   /* Mobile navigation */
   var menuBtn = document.getElementById('mobile-menu-btn');
   var navLinks = document.getElementById('nav-links');
   if (menuBtn && navLinks) {
+    function closeMobileNav() {
+      navLinks.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
     menuBtn.addEventListener('click', function () {
       var open = navLinks.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     navLinks.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () {
-        navLinks.classList.remove('open');
-        menuBtn.setAttribute('aria-expanded', 'false');
-      });
+      a.addEventListener('click', closeMobileNav);
+    });
+    document.addEventListener('click', function (e) {
+      if (navLinks.classList.contains('open') && !navLinks.contains(e.target) && !menuBtn.contains(e.target)) {
+        closeMobileNav();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && navLinks.classList.contains('open')) {
+        closeMobileNav();
+      }
     });
   }
 

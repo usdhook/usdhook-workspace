@@ -45,14 +45,12 @@ export function AdminAuthView({
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 22 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--primary)' }}>
+        <div className="auth-header">
+          <div className="auth-brand">
             <IconLogo size={26} />
-            <span style={{ fontSize: 17, fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.02em' }}>
-              USDHook
-            </span>
+            <span className="auth-brand-name">USDHook</span>
           </div>
-          <div style={{ display: 'flex', gap: 6 }}>
+          <div className="flex-gap-6">
             <button className="btn btn-ghost btn-sm" onClick={onToggleLang}>
               {lang === 'zh' ? 'EN' : '中文'}
             </button>
@@ -62,14 +60,10 @@ export function AdminAuthView({
           </div>
         </div>
 
-        <h2 style={{ margin: '0 0 6px', fontSize: 19, fontWeight: 700 }}>
-          {needSetup ? t.setupTitle : t.loginTitle}
-        </h2>
-        <p style={{ margin: '0 0 22px', fontSize: 13, color: 'var(--muted)', lineHeight: 1.5 }}>
-          {needSetup ? t.setupDesc : t.loginDesc}
-        </p>
+        <h2 className="auth-title">{needSetup ? t.setupTitle : t.loginTitle}</h2>
+        <p className="auth-desc">{needSetup ? t.setupDesc : t.loginDesc}</p>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="stack-14">
           <div className="field">
             <label>{t.username}</label>
             <input className="input" value={username} onChange={(e) => setUsername(e.target.value)} placeholder="admin" />
@@ -108,27 +102,22 @@ export function AdminAuthView({
           )}
 
           <button
-            className="btn btn-primary btn-lg"
-            style={{ width: '100%', marginTop: 4 }}
+            className="btn btn-primary btn-lg btn-full auth-submit-btn"
             onClick={() => onSubmit(needSetup ? '/admin/api/setup' : '/admin/api/login')}
           >
             {needSetup ? t.setupBtn : t.loginBtn}
           </button>
 
           {demoMode && (
-            <button
-              className="btn btn-ghost btn-lg"
-              style={{ width: '100%', borderColor: 'var(--primary)', color: 'var(--primary)' }}
-              onClick={onDemoLogin}
-            >
-              {lang === 'zh' ? '🛡️ 一键免密进入只读演示后台' : '🛡️ One-Click Read-Only Demo Login'}
+            <button className="btn btn-ghost btn-lg btn-full auth-demo-btn" onClick={onDemoLogin}>
+              {t.demoLoginBtn}
             </button>
           )}
         </div>
 
-        <div style={{ marginTop: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, color: 'var(--muted)' }}>
+        <div className="auth-footer">
           <IconShield size={13} />
-          <span>Zero Private Keys · Non-Custodial</span>
+          <span>{t.authFooterTrust}</span>
         </div>
       </div>
     </div>

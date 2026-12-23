@@ -32,17 +32,21 @@ export function WebhooksTab({
       <div className="panel-header">
         <div>
           <h3 className="panel-title">{t.titleWebhooks} ({webhooks.length})</h3>
-          <div className="panel-subtitle">
-            {lang === 'zh'
-              ? '点击任意行查看完整投递错误与关联订单 · 指数退避重试'
-              : 'Click any row to inspect full error details · Exponential backoff outbox'}
-          </div>
+          <div className="panel-subtitle">{t.webhooksSub}</div>
         </div>
       </div>
       <div className="table-wrap">
         <table className="data-table">
           <thead>
-            <tr><th>Event</th><th>Order ID</th><th>Target URL</th><th>Status / HTTP</th><th>Tries</th><th>Error</th><th>Actions</th></tr>
+            <tr>
+              <th>{t.thEvent}</th>
+              <th>{t.thOrderId}</th>
+              <th>{t.thTargetUrl}</th>
+              <th>{t.thStatusHttp}</th>
+              <th>{t.thTries}</th>
+              <th>{t.thError}</th>
+              <th>{t.thActions}</th>
+            </tr>
           </thead>
           <tbody>
             {webhooks.map((w, idx) => (
@@ -54,16 +58,14 @@ export function WebhooksTab({
                   setInspectedWebhook(w);
                 }}
               >
-                <td className="mono" style={{ fontSize: 12 }}>{w.EventType}</td>
-                <td className="mono" style={{ fontSize: 12 }}>{w.OrderID}</td>
-                <td className="mono" style={{ fontSize: 12, maxWidth: 240, overflow: 'hidden', textOverflow: 'ellipsis' }}>{w.TargetURL}</td>
+                <td className="mono text-sm">{w.EventType}</td>
+                <td className="mono text-sm">{w.OrderID}</td>
+                <td className="mono cell-truncate-240">{w.TargetURL}</td>
                 <td>
                   <StatusBadge status={w.Status} lang={lang} suffix={w.LastHTTPStatus ? `· ${w.LastHTTPStatus}` : undefined} />
                 </td>
                 <td className="mono">{w.AttemptCount}</td>
-                <td style={{ fontSize: 12, color: 'var(--muted)', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                  {w.LastError || '-'}
-                </td>
+                <td className="cell-truncate-220 text-muted text-sm">{w.LastError || '-'}</td>
                 <td onClick={(e) => e.stopPropagation()}>
                   <button
                     className="btn btn-secondary btn-sm"
@@ -81,8 +83,8 @@ export function WebhooksTab({
                 <td colSpan={7}>
                   <EmptyState
                     icon={<IconWebhook size={20} />}
-                    title={lang === 'zh' ? '暂无回调投递日志' : 'No Webhook Deliveries Yet'}
-                    description={lang === 'zh' ? '当订单完成支付时，系统将自动发送 HMAC-SHA256 或 EasyPay 回调并记录在此。' : 'HMAC-SHA256 and EasyPay deliveries will appear here as orders are paid.'}
+                    title={t.webhooksEmptyTitle}
+                    description={t.webhooksEmptyDesc}
                   />
                 </td>
               </tr>

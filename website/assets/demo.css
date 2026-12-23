@@ -41,6 +41,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  max-width: 100%;
   padding: 7px 13px;
   border-radius: 999px;
   font-size: 0.84rem;
@@ -326,6 +327,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
+}
+
+.demo-disclosure-details summary > span:last-child {
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .demo-disclosure-details summary::-webkit-details-marker {
@@ -347,6 +354,19 @@
   background: var(--bg-subtle);
   border: 1px solid var(--border);
   font-size: 0.84rem;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.demo-spec-box .quick-cmd {
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.demo-spec-box .quick-cmd code {
+  min-width: 0;
+  overflow-x: auto;
 }
 
 .demo-spec-box h3 {
@@ -474,10 +494,30 @@
 
 @media (max-width: 900px) {
   .demo-hub-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .demo-disclosure-content {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .demo-hero {
+    padding: 36px 0 26px;
+  }
+  .demo-card {
+    padding: 16px;
+  }
+  .demo-amt-input,
+  .demo-palette-input {
+    font-size: 16px;
+  }
+  .demo-status-pill {
+    border-radius: 12px;
+    font-size: 0.8rem;
+  }
+  .demo-toast {
+    bottom: calc(16px + env(safe-area-inset-bottom));
   }
 }
 
@@ -487,6 +527,48 @@
   }
   .demo-kbd {
     display: none;
+  }
+  .demo-launch-row {
+    flex-direction: column;
+  }
+  .demo-launch-row .btn {
+    width: 100%;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.35;
+    padding: 11px 14px;
+  }
+  .demo-amount-bar {
+    gap: 6px;
+  }
+  .demo-amt-pill {
+    min-height: 34px;
+    padding: 7px 12px;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .demo-amt-input {
+    width: 100%;
+  }
+  .demo-disclosure-details summary {
+    padding: 13px 14px;
+    gap: 10px;
+    font-size: 0.86rem;
+  }
+  .demo-disclosure-content {
+    padding: 14px;
+  }
+  .demo-palette-backdrop {
+    padding: 8vh 12px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  #demo-open-palette {
+    padding: 0 9px;
+    font-size: 12px;
   }
 }
 

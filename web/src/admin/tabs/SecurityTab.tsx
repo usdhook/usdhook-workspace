@@ -45,7 +45,7 @@ export function SecurityTab({
   disableTOTP,
 }: SecurityTabProps) {
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(340px, 100%), 1fr))', gap: 18 }}>
+    <div className="security-grid">
       <div className="panel">
         <div className="panel-header">
           <div>
@@ -53,7 +53,7 @@ export function SecurityTab({
             <div className="panel-subtitle">{t.secChangePassSub}</div>
           </div>
         </div>
-        <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="panel-body-stack">
           <div className="field">
             <label>{t.curPassword}</label>
             <input className="input" type="password" value={curPass} onChange={(e) => setCurPass(e.target.value)} />
@@ -78,7 +78,7 @@ export function SecurityTab({
             {totpEnabled ? t.totpEnabledBadge : t.totpDisabledBadge}
           </span>
         </div>
-        <div style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="panel-body-stack">
           {!totpEnabled && !totpSetup && (
             <div>
               <button className="btn btn-primary" disabled={demoMode} onClick={startTOTPSetup}>{t.setupTotpBtn}</button>
@@ -87,13 +87,13 @@ export function SecurityTab({
 
           {!totpEnabled && totpSetup && (
             <>
-              <div style={{ display: 'flex', justifyContent: 'center', padding: 14, background: '#fff', borderRadius: 10, width: 'fit-content' }}>
+              <div className="totp-qr-box">
                 <QRCodeSVG value={totpSetup.otpauth_uri} size={160} />
               </div>
               <div className="copy-field">
-                <div style={{ minWidth: 0 }}>
-                  <div className="copy-field-label">Manual Secret</div>
-                  <div className="copy-field-val mono" style={{ fontSize: 12 }}>{totpSetup.secret}</div>
+                <div className="min-w-0">
+                  <div className="copy-field-label">{t.manualSecretLabel}</div>
+                  <div className="copy-field-val mono text-sm">{totpSetup.secret}</div>
                 </div>
                 <button className="btn btn-secondary btn-sm" onClick={() => copyVal('totp', totpSetup.secret)}>
                   {copiedKey === 'totp' ? <IconCheck size={13} /> : <IconCopy size={13} />}

@@ -43,6 +43,31 @@ const sig = crypto
 
 ## 2. Endpoints
 
+### `GET /v1/project` — Verify Credentials & Available Channels
+
+HMAC-authenticated self-check endpoint used by e-commerce plugins (WooCommerce, WHMCS, etc.) to verify `X-API-Key` / `X-Signature` validity and fetch the project's currently enabled payment channels.
+
+**Response (`200 OK`)**
+
+```json
+{
+  "project_id": "prj_01j...",
+  "project_name": "My Store",
+  "checkout_base_url": "https://pay.yourdomain.com",
+  "available_channels": [
+    {
+      "chain": "base",
+      "chain_name": "Base",
+      "token_standard": "ERC-20",
+      "asset": "USDC",
+      "contract_address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "explorer_token_url": "https://basescan.org/token/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      "label": "Base (USDC)"
+    }
+  ]
+}
+```
+
 ### `POST /v1/orders` — Create Payment Order
 
 Creates a new order and returns a hosted `checkout_url`. If `chain` and `asset` are omitted, the payer can select any active wallet configured under the project on the checkout page.

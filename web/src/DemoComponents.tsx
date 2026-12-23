@@ -522,16 +522,16 @@ export function DemoLandingPage({
       <div className="demo-landing-card demo-landing-wide">
         {/* Top bar */}
         <div className="demo-landing-top">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+          <div className="demo-brand-group">
             <IconLogo size={30} />
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span style={{ fontWeight: 700, fontSize: 18 }}>USDHook Live Sandbox</span>
+              <div className="demo-title-row">
+                <span className="demo-brand-title">USDHook Live Sandbox</span>
                 <span className="badge badge-success">
                   {isZh ? '真实 Anvil EVM 链' : 'Real Anvil EVM'}
                 </span>
               </div>
-              <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+              <div className="demo-brand-sub">
                 {isZh
                   ? '免钱包 · 免登录 · 每笔操作均在私有链产生真实 ERC-20 哈希与 HMAC 回调'
                   : 'Zero-wallet · Zero-login · Real ERC-20 hashes & signed webhooks on private Anvil'}
@@ -539,7 +539,7 @@ export function DemoLandingPage({
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div className="demo-header-tools">
             <button
               type="button"
               className="btn btn-ghost btn-sm demo-cmd-trigger"
@@ -550,7 +550,7 @@ export function DemoLandingPage({
               <span>{isZh ? '指令' : 'Commands'}</span>
               <kbd className="demo-kbd">⌘K</kbd>
             </button>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={onToggleLang} style={{ padding: '0 8px' }}>
+            <button type="button" className="btn btn-ghost btn-sm btn-icon-compact" onClick={onToggleLang}>
               {isZh ? 'EN' : '中文'}
             </button>
             <button type="button" className="btn btn-ghost btn-sm" onClick={onToggleTheme} aria-label="Toggle theme">
@@ -560,7 +560,7 @@ export function DemoLandingPage({
         </div>
 
         {easyPayDone && (
-          <div className="callout callout-success" style={{ marginBottom: 16 }}>
+          <div className="callout callout-success mb-16">
             <IconCheck size={16} />
             <span>
               {isZh
@@ -594,7 +594,7 @@ export function DemoLandingPage({
               >
                 <div className="demo-intent-head">
                   <span className="demo-intent-title">{meta.title}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                  <div className="demo-intent-tags">
                     {done && (
                       <span className="demo-done-tag" title={isZh ? '本会话已体验' : 'Completed this session'}>
                         ✓
@@ -612,8 +612,8 @@ export function DemoLandingPage({
 
         {/* Amount + Primary Launch Action */}
         <div className="demo-launch-box">
-          <div className="demo-amount-row" style={{ marginBottom: 12 }}>
-            <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
+          <div className="demo-amount-row demo-amount-row-tight">
+            <span className="demo-amount-label">
               {isZh ? '订单金额 (USD):' : 'Order Amount (USD):'}
             </span>
             {['9.90', '19.90', '49.90', '99.00'].map((v) => (
@@ -663,7 +663,7 @@ export function DemoLandingPage({
           </ol>
 
           {err && (
-            <div className="callout callout-danger" style={{ marginBottom: 12 }}>
+            <div className="callout callout-danger mb-12">
               <IconAlert size={15} />
               <span>{err}</span>
             </div>
@@ -672,8 +672,7 @@ export function DemoLandingPage({
           <div className="demo-launch-actions">
             <button
               type="button"
-              className="btn btn-primary btn-lg"
-              style={{ flex: 1 }}
+              className="btn btn-primary btn-lg flex-1"
               disabled={busy !== null || cooldown > 0}
               onClick={runPrimaryIntent}
             >
@@ -737,11 +736,11 @@ export function DemoLandingPage({
             aria-expanded={showDetails}
             onClick={() => setShowDetails((v) => !v)}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span className="inline-flex-gap-6">
               {showDetails ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
               {isZh ? '沙盒技术细节、只读观察钱包与本地 Docker 启动命令' : 'Sandbox Specs, Watch-Only Wallet & Local Docker Command'}
             </span>
-            <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>{isZh ? '按需展开' : 'Optional'}</span>
+            <span className="text-xs text-muted">{isZh ? '按需展开' : 'Optional'}</span>
           </button>
 
           {showDetails && (
@@ -771,7 +770,7 @@ export function DemoLandingPage({
         </div>
 
         <div className="demo-landing-footer">
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span className="inline-flex-gap-6">
             <IconShield size={13} />
             {isZh
               ? '100% 非托管 · 纯 Go 单二进制 · 零私钥存储'
@@ -1265,19 +1264,19 @@ export function DemoCheckoutPanel({
     <div className="demo-panel demo-panel-pro">
       <div className="demo-panel-header">
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontWeight: 700, fontSize: 14.5 }}>
+          <div className="demo-title-row">
+            <span className="demo-panel-title">
               {isZh ? '🧪 Sandbox 链上交互控制台' : '🧪 Sandbox On-Chain Console'}
             </span>
             <span className="demo-intent-badge">{intents[intent].title}</span>
           </div>
-          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+          <div className="demo-panel-sub">
             {isZh
               ? '所有按钮经由受控后端代理调用内网 Foundry Anvil 执行真实 ERC-20 交易'
               : 'Actions execute real ERC-20 transactions on the private Foundry Anvil node'}
           </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div className="demo-header-tools">
           <button
             type="button"
             className="btn btn-ghost btn-sm demo-cmd-trigger"
@@ -1334,7 +1333,7 @@ export function DemoCheckoutPanel({
       {/* Context-aware action controls */}
       {isTerminal ? (
         <div className="demo-terminal-bar">
-          <div style={{ fontSize: 13, color: 'var(--text-secondary)' }}>
+          <div className="demo-terminal-text">
             {orderStatus === 'expired'
               ? isZh
                 ? '该订单已过期。你可以 1 秒再开一笔新订单继续体验。'
@@ -1343,7 +1342,7 @@ export function DemoCheckoutPanel({
                 ? '🎉 订单已完成闭环！下一步可查看下方 Webhook 验签报文，或继续体验下一个场景。'
                 : '🎉 Order lifecycle complete! Inspect verified webhooks below or jump to the next scenario.'}
           </div>
-          <div className="demo-btn-grid" style={{ marginTop: 10 }}>
+          <div className="demo-btn-grid demo-btn-grid-mt">
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -1486,7 +1485,7 @@ export function DemoCheckoutPanel({
 
       {notice && (
         <div
-          className={`callout ${
+          className={`callout demo-notice-callout ${
             notice.kind === 'error'
               ? 'callout-danger'
               : notice.kind === 'warn'
@@ -1495,7 +1494,6 @@ export function DemoCheckoutPanel({
                   ? 'callout-success'
                   : 'callout-info'
           }`}
-          style={{ marginTop: 12, alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}
         >
           <span>{notice.text}</span>
           {notice.orphanLink && (
@@ -1519,18 +1517,18 @@ export function DemoCheckoutPanel({
           aria-expanded={showWebhooks}
           onClick={() => setShowWebhooks((s) => !s)}
         >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+          <span className="demo-webhook-title">
             <IconWebhook size={14} />
             {isZh
               ? `内置商户 Webhook 实时回调与验签 (${webhooks.length})`
               : `Built-in Webhook Delivery & Verification (${webhooks.length})`}
             {webhooks.some((w) => w.verified) && (
-              <span className="badge badge-success" style={{ fontSize: 11 }}>
+              <span className="badge badge-success demo-verified-badge">
                 {isZh ? '验签通过' : 'Verified'}
               </span>
             )}
           </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <span className="inline-flex-gap-6">
             <kbd className="demo-kbd">W</kbd>
             {showWebhooks ? <IconChevronDown size={14} /> : <IconChevronRight size={14} />}
           </span>
@@ -1574,7 +1572,7 @@ export function DemoCheckoutPanel({
                         }
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <div className="demo-title-row">
                         {expanded ? <IconChevronDown size={13} /> : <IconChevronRight size={13} />}
                         <span className="badge badge-primary mono">{ev.event_type || 'webhook'}</span>
                         <span className={`badge ${ev.verified ? 'badge-success' : 'badge-danger'}`}>
@@ -1591,19 +1589,19 @@ export function DemoCheckoutPanel({
                               : '✗ Signature Invalid'}
                         </span>
                       </div>
-                      <span className="mono" style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                      <span className="mono text-xs text-muted">
                         {new Date(ev.received_at).toLocaleTimeString()}
                       </span>
                     </div>
 
                     {expanded && (
-                      <div style={{ marginTop: 8 }}>
+                      <div className="demo-webhook-body">
                         {ev.signature && (
-                          <div className="mono" style={{ fontSize: 11.5, color: 'var(--muted)', marginBottom: 6, wordBreak: 'break-all' }}>
+                          <div className="mono demo-webhook-sig">
                             {isZh ? '签名' : 'Signature'}: {ev.signature}
                           </div>
                         )}
-                        <div style={{ position: 'relative' }}>
+                        <div className="demo-pre-wrap">
                           <pre className="demo-webhook-pre">{ev.payload}</pre>
                           <button
                             type="button"

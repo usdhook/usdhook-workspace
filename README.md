@@ -56,7 +56,8 @@ Funds go **directly from the customer's wallet to your own wallet address**. USD
 * **[REST API & Webhook Reference](./docs/API.md)** · **[OpenAPI 3.1 Spec](./docs/openapi.yaml)** — HMAC-SHA256 signing, order endpoints, SSE events, Webhook verification & retry policy
 * **[EasyPay Integration Guide](./docs/EASYPAY.md)** — Drop-in setup for Dujiaoka, V2Board, XBoard, etc.
 * **[Production Deployment & Ops](./docs/DEPLOYMENT.md)** — Pre-built Docker images, Caddy/Nginx HTTPS + SSE config, RPC rate-limit tips, SQLite WAL backup
-* **[Ecosystem Plugins & SDK Examples](./examples/)** — [WooCommerce Plugin](./examples/woocommerce-usdhook/) · [Telegram Bot](./examples/telegram-bot/) · [Cloudflare Worker](./examples/cloudflare-worker/) · [Node.js](./examples/nodejs/index.mjs) · [Python](./examples/python/client.py) · [Go](./examples/go/main.go) · [PHP](./examples/php/client.php)
+* **[E-Commerce Plugins](./plugins/)** — **[WooCommerce Plugin (HPOS + Checkout Blocks, GPLv2+)](./plugins/usdhook-woocommerce/)** · **[WHMCS 8.x/9.x Gateway Module (MIT)](./plugins/usdhook-whmcs/)** — build release zips anytime via `node scripts/package-plugins.mjs`
+* **[SDK & Bot Examples](./examples/)** — [Telegram Bot](./examples/telegram-bot/) · [Cloudflare Worker](./examples/cloudflare-worker/) · [Node.js](./examples/nodejs/index.mjs) · [Python](./examples/python/client.py) · [Go](./examples/go/main.go) · [PHP](./examples/php/client.php)
 * **[Security Policy](./SECURITY.md)** · **[Contributing Guide](./CONTRIBUTING.md)** · **[Changelog](./CHANGELOG.md)**
 
 ---
@@ -231,9 +232,9 @@ USDHook natively supports **7 blockchains (12 stablecoin contracts)** out of the
 
 ## Roadmap
 
-* **`v0.1.x` (Current)**: 7 chains / 12 stablecoins, pure-Go single binary + SQLite WAL, Reorg guard, Orphan Ledger, CSV reconciliation export, Prometheus `/metrics`, OpenAPI 3.1 spec, EasyPay compatibility, WooCommerce plugin & Telegram Bot template, Foundry Anvil sandbox.
+* **`v0.1.x` (Current)**: 7 chains / 12 stablecoins, pure-Go single binary + SQLite WAL, Reorg guard, Orphan Ledger, CSV reconciliation export, Prometheus `/metrics`, OpenAPI 3.1 spec, EasyPay compatibility, production **WooCommerce** (HPOS + Checkout Blocks) & **WHMCS** plugins, Telegram Bot template, Foundry Anvil sandbox.
 * **`v0.2` (Planned)**: PostgreSQL 16+ & Redis storage backend for horizontal scaling, xPub HD address derivation.
-* **`v0.3` (Planned)**: WHMCS plugin, multi-currency invoice reporting, additional L2 / stablecoin networks.
+* **`v0.3` (Planned)**: Multi-currency invoice reporting, payment links, additional L2 / stablecoin networks.
 
 ---
 

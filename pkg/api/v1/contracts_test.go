@@ -72,7 +72,7 @@ func TestV1Handler_CacheInvalidation_TenantStatus_CheckoutURL_ErrorMapping(t *te
 		return rr
 	}
 
-	// 1. Create order with sec1 -> verifies dynamic CheckoutBaseURLResolver.
+	// 1. Create order with sec1 -> verifies dynamic CheckoutBaseURLResolver and fiat/merchant metadata.
 	rr := signedCreate(sec1, "M-1")
 	if rr.Code != http.StatusCreated {
 		t.Fatalf("expected 201, got %d %s", rr.Code, rr.Body.String())
@@ -81,6 +81,43 @@ func TestV1Handler_CacheInvalidation_TenantStatus_CheckoutURL_ErrorMapping(t *te
 	_ = json.Unmarshal(rr.Body.Bytes(), &resp)
 	if got, _ := resp["checkout_url"].(string); !bytes.HasPrefix([]byte(got), []byte("https://pay.t1.example/checkout/")) {
 		t.Fatalf("expected custom checkout_url prefix, got %q", got)
+	}
+	if resp["merchant_order_id"] != "M-1" || resp["fiat_currency"] != "USD" || resp["fiat_amount"] != "10" {
+		t.Fatalf("expected merchant_order_id/fiat_currency/fiat_amount in order response, got %+v", resp)
+	}
+
+	// 1b. GET /project -> verifies HMAC self-check and available channels.
+	if err := st.CreateWalletAddress(ctx, &domain.WalletAddress{
+		ID: "w1", TenantID: "t1", ProjectID: proj.ID,
+		Chain: "base", Asset: "USDC", Address: "0x1111111111111111111111111111111111111111",
+		IsEnabled: true, CreatedAt: now,
+	}); err != nil {
+		t.Fatalf("create wallet: %v", err)
+	}
+	tsProj := strconv.FormatInt(time.Now().Unix(), 10)
+	projReq := httptest.NewRequest(http.MethodGet, "/project", nil)
+	projReq.Header.Set("X-API-Key", proj.APIKey)
+	projReq.Header.Set("X-Timestamp", tsProj)
+	projReq.Header.Set("X-Signature", security.SignHMACSHA256([]byte(sec1), []byte(tsProj+".GET./project.")))
+	projRR := httptest.NewRecorder()
+	router.ServeHTTP(projRR, projReq)
+	if projRR.Code != http.StatusOK {
+		t.Fatalf("expected 200 on GET /project, got %d %s", projRR.Code, projRR.Body.String())
+	}
+	var projInfo struct {
+		ProjectID         string            `json:"project_id"`
+		ProjectName       string            `json:"project_name"`
+		CheckoutBaseURL   string            `json:"checkout_base_url"`
+		AvailableChannels []checkoutChannel `json:"available_channels"`
+	}
+	if err := json.Unmarshal(projRR.Body.Bytes(), &projInfo); err != nil {
+		t.Fatalf("decode /project: %v", err)
+	}
+	if projInfo.ProjectID != proj.ID || projInfo.ProjectName != proj.Name || projInfo.CheckoutBaseURL != "https://pay.t1.example" {
+		t.Fatalf("unexpected /project metadata: %+v", projInfo)
+	}
+	if len(projInfo.AvailableChannels) != 1 || projInfo.AvailableChannels[0].Chain != "base" || projInfo.AvailableChannels[0].Asset != "USDC" {
+		t.Fatalf("unexpected available_channels: %+v", projInfo.AvailableChannels)
 	}
 
 	// 2. Rotate secret in DB and invalidate cache -> old secret fails immediately, new secret succeeds.

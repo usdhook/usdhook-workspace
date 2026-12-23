@@ -36,6 +36,7 @@ export type CheckoutState = {
   available_channels?: CheckoutChannel[];
 };
 
-export type Lang = 'zh' | 'en';
+export type CheckoutLang = 'en' | 'zh' | 'zh-TW' | 'ru' | 'es' | 'pt' | 'tr' | 'vi' | 'id';
+export type Lang = CheckoutLang;
 export type PayMode = 'transfer' | 'wallet';
 export type QrMode = 'address' | 'uri';

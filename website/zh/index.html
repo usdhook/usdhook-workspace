@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>USDHook — 0% 手续费开源非托管 USDT/USDC 支付网关</title>
   <meta name="description" content="USDHook 是一款开源、自托管、100% 非托管的多链稳定币（USDT / USDC）支付网关。0% 交易抽成，永不触碰私钥，单 Go 二进制 + SQLite，支持 Tron、Solana、BSC、Base、Ethereum、Polygon、Arbitrum，原生兼容易支付（独角数卡 / V2Board / XBoard）。" />
   <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
@@ -246,7 +246,28 @@
       </nav>
 
       <div class="header-actions">
-        <a class="lang-switch" href="../" hreflang="en" title="Switch to English">EN</a>
+        <div class="lang-dropdown">
+          <button class="lang-switch" type="button" aria-label="切换语言" aria-haspopup="menu" aria-expanded="false" title="切换语言">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>简中</span>
+            <svg class="lang-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="lang-menu" role="menu" aria-label="切换语言">
+            <a class="lang-option" href="../" hreflang="en" role="menuitem">
+              <span>English</span>
+            </a>
+            <a class="lang-option active" href="./" hreflang="zh-CN" role="menuitem" aria-current="page">
+              <span>简体中文</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            </a>
+          </div>
+        </div>
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换主题">
           <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
