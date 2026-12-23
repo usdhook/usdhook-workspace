@@ -11,12 +11,14 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
 const SITE_DIR = path.join(ROOT, "website");
+const STAGE_DIR = path.join(ROOT, ".wrangler", "site-dist");
 
 const REQUIRED_ENTRIES = [
   { relPath: "index.html", type: "file" },
@@ -373,6 +375,69 @@ function verifySiteArtifacts() {
   );
 }
 
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Copy website/ into an isolated staging directory (.wrangler/site-dist),
+ * rename CSS/JS assets to <name>.<8-char-sha256>.<ext>, and rewrite HTML references.
+ * Keeps source website/ clean for local preview while enabling immutable 1-year CDN caching.
+ */
+function buildHashedStage(srcDir, stageDir) {
+  fs.rmSync(stageDir, { recursive: true, force: true });
+  fs.mkdirSync(path.dirname(stageDir), { recursive: true });
+  fs.cpSync(srcDir, stageDir, { recursive: true });
+
+  const assetsDir = path.join(stageDir, "assets");
+  const hashMap = new Map();
+
+  if (fs.existsSync(assetsDir)) {
+    const assetFiles = walkFiles(assetsDir, stageDir).filter(
+      (e) => !e.isDir && /\.(css|js)$/i.test(e.name),
+    );
+
+    for (const file of assetFiles) {
+      const content = fs.readFileSync(file.full);
+      const hash = crypto.createHash("sha256").update(content).digest("hex").slice(0, 8);
+      const ext = path.extname(file.name);
+      const base = file.name.slice(0, -ext.length);
+      const hashedName = `${base}.${hash}${ext}`;
+      const hashedFull = path.join(path.dirname(file.full), hashedName);
+      const hashedRel = path.posix.join(path.posix.dirname(file.rel), hashedName);
+
+      fs.renameSync(file.full, hashedFull);
+      hashMap.set(file.rel, hashedRel);
+    }
+  }
+
+  const htmlFiles = walkFiles(stageDir).filter(
+    (e) => !e.isDir && e.rel.endsWith(".html") && !e.name.startsWith("google"),
+  );
+
+  let rewriteCount = 0;
+  for (const htmlFile of htmlFiles) {
+    let html = fs.readFileSync(htmlFile.full, "utf8");
+    for (const [origRel, hashedRel] of hashMap.entries()) {
+      const re = new RegExp(
+        `((?:href|src)=["'][^"']*?)${escapeRegExp(origRel)}(?:\\?[^"']*)?(["'])`,
+        "g",
+      );
+      html = html.replace(re, (_, prefix, quote) => {
+        rewriteCount += 1;
+        return `${prefix}${hashedRel}${quote}`;
+      });
+    }
+    fs.writeFileSync(htmlFile.full, html, "utf8");
+  }
+
+  console.log(`==> Content-hashed ${hashMap.size} CSS/JS asset(s) in ${path.relative(ROOT, stageDir)} (${rewriteCount} HTML refs rewritten):`);
+  for (const [origRel, hashedRel] of hashMap.entries()) {
+    console.log(`    ${origRel} -> ${hashedRel}`);
+  }
+  return stageDir;
+}
+
 function deployPages({ label, dir, token, accountId, project, branch, dryRun }) {
   const effectiveProject = project || (dryRun ? "<UNSET_CF_PROJECT>" : "");
   if (!effectiveProject) {
@@ -445,9 +510,11 @@ function main() {
     verifySiteArtifacts();
   }
 
+  const uploadDir = buildHashedStage(SITE_DIR, STAGE_DIR);
+
   deployPages({
     label: cfg.label,
-    dir: SITE_DIR,
+    dir: uploadDir,
     token: cfg.token,
     accountId: cfg.accountId,
     project: cfg.project,
