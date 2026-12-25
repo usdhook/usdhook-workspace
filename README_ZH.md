@@ -12,9 +12,14 @@
 <p align="center">
   <a href="https://demo.usdhook.com"><strong>在线体验 Live Demo</strong></a> ·
   <a href="https://usdhook.com/zh/">官方网站</a> ·
+  <a href="https://console.usdhook.com">Cloud 免费公测版</a> ·
   <a href="https://usdhook.com/llms.txt">llms.txt</a> ·
   <a href="./README.md">English</a> | 简体中文
 </p>
+
+> **USDHook** 是一款采用 AGPL-3.0 协议的开源、自托管、100% 非托管多链稳定币（USDT / USDC）支付网关与 Webhook 引擎（纯 Go 单二进制 + SQLite WAL，空载仅 ~7.4 MiB 内存）。原生支持 Tron、Solana、BSC、Base、Ethereum、Polygon、Arbitrum 7 条链，零私钥存储、0% 交易抽成，内置防分叉回滚、孤儿补单、易支付兼容及官方 WooCommerce / WHMCS 插件，并同步开放限额免费公测的免服务器托管版（USDHook Cloud Beta）。
+>
+> **想免服务器先快速体验？** 可试用 **[USDHook Cloud（Free Public Beta 免费限额公测）](https://console.usdhook.com)** 搭配官方网店插件或易支付快速试跑；关键生产业务建议优先使用下方开源自托管版。
 
 ---
 
@@ -39,15 +44,24 @@
 
 资金**直接从付款人钱包进入你自己的钱包地址**。USDHook 不生成托管钱包、不保存任何私钥、不做资金归集、不收取任何比例抽成。
 
-| 特性 | USDHook（开源） | 独角支付（闭源） | NOWPayments（托管） | BTCPay Server |
-| :--- | :--- | :--- | :--- | :--- |
-| **托管模式** | 100% 非托管直达 | 非托管 | 托管（0.5%+ 抽成） | 非托管 |
-| **交易手续费** | **0%** | 0%（付费 SaaS / 自托管月付） | 0.5% – 1% | 0% |
-| **多链 USDT/USDC** | Tron、Solana、BSC、Base、Ethereum、Polygon、Arbitrum | 支持 | 支持 | 偏重 BTC/闪电网络 |
-| **部署门槛** | 单 Go 二进制 + SQLite（`1C1G VPS` 流畅运行） | 闭源付费 | 仅 SaaS | 需重型全节点 |
-| **防分叉与错转兜底** | 内置 Reorg 回滚保护 + 孤儿交易一键补单 | 部分支持 | 托管处理 | 内置（BTC） |
-| **易支付（EasyPay）兼容** | 原生支持（`/easypay/submit.php` & `mapi.php`） | 支持 | 不支持 | 不支持 |
-| **本地沙盒/水龙头** | Foundry Anvil（`:8545`）+ Web 水龙头（`:8546`） | 无 | 沙盒 API | Regtest |
+| 特性 | USDHook（开源） | EPUSDT（开源） | 独角支付（闭源） | NOWPayments（托管） | BTCPay Server |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **托管模式** | 100% 非托管直达（只读） | 非托管（只读） | 非托管 | 托管（0.5%+ 抽成） | 非托管 |
+| **交易手续费** | **0%** | 0% | 0%（付费 SaaS / 自托管月付） | 0.5% – 1% | 0% |
+| **多链 USDT/USDC** | Tron、Solana、BSC、Base、Ethereum、Polygon、Arbitrum | 以 TRC-20 USDT 为主 | 支持 | 支持 | 偏重 BTC/闪电网络 |
+| **部署门槛** | 单 Go 二进制 + SQLite（`~7.4 MiB` 空载，`1C1G VPS`） | Go + MySQL + Redis 多组件 | 闭源付费 | 仅 SaaS | 需重型全节点 |
+| **防分叉与错转兜底** | 内置 Reorg 回滚保护 + 孤儿交易一键补单 | 基础监听（无孤儿台账） | 部分支持 | 托管处理 | 内置（BTC） |
+| **网店插件与易支付** | 官方 WooCommerce v1.0.0、WHMCS v1.0.0、原生易支付 | 自有协议（需独立插件） | 易支付 | 托管插件 | WooCommerce / WHMCS（BTC） |
+| **本地沙盒/水龙头** | Foundry Anvil（`:8545`）+ Web 水龙头（`:8546`） | 无 | 无 | 沙盒 API | Regtest |
+
+### 适用边界（什么场景不适合使用 USDHook？）
+
+USDHook 专注于轻量、零私钥、直达商户钱包的多链稳定币收款。如果你的业务需要以下能力，建议选择其他方案：
+
+- **信用卡 / 借记卡或法币清算通道**：USDHook 仅监听链上 USDT / USDC 转账，不支持 Visa/Mastercard、支付宝/微信或法币银行自动结汇。
+- **比特币（BTC）或闪电网络（Lightning）**：USDHook 不支持 BTC 与闪电网络；如需原生比特币收款，推荐使用 **BTCPay Server**。
+- **托管钱包或资金自动归集**：USDHook 严格遵循只读观察原则，绝不生成托管钱包、不保存私钥，也不提供多地址自动归集功能。
+- **法币承兑、代扣税或合规牌照代理**：USDHook 是开源链上事件监听软件，商户需自行遵守所在司法辖区的财务与合规要求。
 
 ---
 
@@ -143,20 +157,38 @@ USDHook 开箱原生支持 **7 条公链（共 12 个稳定币合约）**，默�
 
 ---
 
-## 真实收款场景高频问答
+## 常见问题 FAQ
 
-* **客户从 Binance / OKX 交易所提币被扣了 1 USDT 手续费，实到金额少了一点怎么办？**
-  托管收银台会在显眼位置提示付款人**务必保证实际到账金额与页面金额（含小数尾数）完全一致**，建议优先使用自托管钱包直连转账，或从交易所提币时手动加上提币手续费。即便客户仍少转了手续费，该笔链上入账也会被系统完整捕获到后台「**孤儿交易台账**」中，管理员核对链上哈希后可一键绑定到原订单并补发回调。
-* **如果某些钱包或交易所不支持 4 位小数精度怎么办？**
-  金额指纹默认分配 4 位小数尾数（`0.0001`–`0.9999`），主流钱包（MetaMask、OKX Wallet、TronLink、Trust Wallet、Phantom）及主流交易所提币均支持。若发生截断导致金额不完全匹配，入账同样不会丢失，会自动进入孤儿交易台账供一键补单。
+### USDHook 会保存私钥或托管商户资金吗？
+
+不会。USDHook 采用 100% 非托管只读观察架构，商户只需在后台填写公开收款地址（冷钱包、硬件钱包、多签钱包或交易所充值地址）。客户支付的 USDT 与 USDC 直接在链上转入商户钱包，USDHook 仅通过多节点 RPC 读取链上转账事件并派发签名 Webhook，即便服务器遭入侵也无任何私钥可被窃取。
+
+### 同一个钱包地址同时有多个客户付款，USDHook 如何准确区分订单？
+
+USDHook 会为每个活跃订单分配唯一的 4 位随机小数金额指纹（例如 `19.9376 USDT`），并在 SQLite 数据库层通过部分唯一索引（`idx_orders_active_fingerprint`）强制杜绝同链同地址的金额冲突。无需维护复杂的 HD 派生钱包或托管助记词，单个公开地址即可稳定承载高并发收款。
+
+### 客户从交易所提币扣了手续费导致少付，或订单过期后才到账怎么办？
+
+托管收银台会醒目提醒付款人确保实际到账金额与页面金额（含小数尾数）完全一致，并建议优先使用自托管钱包直连支付。若仍出现交易所扣费少转、精度截断或宽限期迟到入账，资金绝不会丢失——系统会自动将其归入后台「孤儿交易台账」，管理员核对哈希后可一键绑定到原订单并补发回调。
+
+### 商业网站或 SaaS 通过 API、Webhook 或易支付接入 USDHook，需要开源自己的代码吗？
+
+不需要。你的商业网站、SaaS、发卡站或机器人通过 HTTP REST API（`/v1/orders`、`/v1/project`）、接收 HMAC-SHA256 Webhook 或对接 `/easypay/submit.php` 调用 USDHook，不构成衍生作品，不会触发 AGPL-3.0 传染。仅当你修改并分发或对外托管 USDHook 服务端程序本身时，才需按 AGPL-3.0 开源修改部分。
+
+### USDHook 开箱支持哪些网店插件与发卡/面板系统？
+
+USDHook v0.2.0 官方自带零依赖 PHP 插件：**WooCommerce v1.0.0**（完整兼容 Checkout Blocks 与 HPOS，GPL-2.0+）和 **WHMCS v1.0.0**（支持 8.x/9.x，MIT），可直接从 GitHub Releases 下载安装包。同时原生兼容易支付协议，零改动对接独角数卡、V2Board、XBoard，并提供 Node.js、Python、Go、PHP 与 Cloudflare Worker 示例。
+
+### 我应该选择开源自托管版，还是 USDHook Cloud 免费公测版？
+
+对于生产环境、开发者或关键营收业务，优先推荐使用 **USDHook 开源自托管版（CE）**——一条 Docker 命令即可在 1C1G VPS 上以 ~7.4 MiB 空载内存稳定运行且零平台依赖。如果你是非技术站长、想免买服务器先快速试跑官方插件或易支付对接，可使用限额免费的 **[USDHook Cloud（Free Public Beta）](https://console.usdhook.com)**。
 
 ---
 
 ## 公开路线图（Roadmap）
 
-* **`v0.1.x`（当前版本）**：7 条链 / 12 种稳定币合约、纯 Go 单二进制 + SQLite WAL、防分叉回滚、孤儿补单、CSV 财务对账导出、Prometheus `/metrics`、OpenAPI 3.1 规范、原生兼容易支付、生产级 **WooCommerce**（HPOS + Checkout Blocks）与 **WHMCS** 原生插件、Telegram Bot 模板、Foundry Anvil 本地沙盒。
-* **`v0.2`（规划中）**：支持 PostgreSQL 16+ 与 Redis 存储后端、xPub HD 独立子地址派生。
-* **`v0.3`（规划中）**：无代码收款链接（Payment Links）、多币种财务对账报表、更多 L2 与稳定币网络支持。
+* **`v0.2.0`（当前版本）**：7 条链 / 12 种稳定币合约、纯 Go 单二进制 + SQLite WAL、防分叉回滚、孤儿补单、CSV 财务对账导出、Prometheus `/metrics`、OpenAPI 3.1 规范、`GET /v1/project` 与法币核验 Webhook、原生兼容易支付、官方 **WooCommerce v1.0.0**（HPOS + Checkout Blocks）与 **WHMCS v1.0.0**（8.x/9.x）插件、Cloudflare Worker 验签工具、Telegram Bot 模板、Foundry Anvil 本地沙盒。
+* **后续规划**：无代码收款链接（Payment Links）、多币种财务对账报表、只读 xPub HD 地址派生、更多 L2 与稳定币网络支持。
 
 ---
 
