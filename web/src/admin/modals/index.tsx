@@ -56,18 +56,15 @@ export function AdminModals({ c }: { c: AdminController }) {
           t={t}
           projects={c.projects}
           chainCatalog={c.chainCatalog}
+          existingWallets={c.wallets}
           walletProjID={c.walletProjID}
           setWalletProjID={c.setWalletProjID}
           walletAddr={c.walletAddr}
           setWalletAddr={c.setWalletAddr}
           walletChain={c.walletChain}
           handleWalletChainChange={c.handleWalletChainChange}
-          walletAsset={c.walletAsset}
-          setWalletAsset={c.setWalletAsset}
-          selectedWalletChainMeta={c.selectedWalletChainMeta}
-          selectedWalletTokenMeta={c.selectedWalletTokenMeta}
           onClose={() => c.setModal(null)}
-          onSubmit={c.addWallet}
+          onSubmitBatch={c.addWalletsBatch}
         />
       )}
       {c.modal === 'create_test_order' && (

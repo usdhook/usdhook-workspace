@@ -614,19 +614,47 @@ export function useAdminController(demoMode: boolean) {
     }
   };
 
-  const addWallet = async () => {
+  const addWalletsBatch = async (targets: { chain: string; asset: string }[]) => {
     if (!walletProjID) return showToast('error', t.toastSelectProject);
-    const data = await apiMutate(
-      `/admin/api/projects/${walletProjID}/wallets`,
-      'POST',
-      { chain: walletChain, asset: walletAsset, address: walletAddr.trim() },
-      'Failed to add wallet'
-    );
-    if (!data) return;
-    setWalletAddr('');
-    setModal(null);
-    showToast('success', `${walletChain.toUpperCase()} / ${walletAsset} added`);
-    await refreshResources(['wallets']);
+    const addr = walletAddr.trim();
+    if (!addr || targets.length === 0) return;
+
+    const existingKeys = new Set<string>();
+    for (const w of wallets) {
+      const wa = String(w.Address || '');
+      const sameAddr = addr.startsWith('0x') ? wa.toLowerCase() === addr.toLowerCase() : wa === addr;
+      if (sameAddr) existingKeys.add(`${w.Chain}:${w.Asset}`);
+    }
+
+    let created = 0;
+    let skipped = 0;
+    for (const tg of targets) {
+      if (existingKeys.has(`${tg.chain}:${tg.asset}`)) {
+        skipped++;
+        continue;
+      }
+      const data = await apiMutate(
+        `/admin/api/projects/${walletProjID}/wallets`,
+        'POST',
+        { chain: tg.chain, asset: tg.asset, address: addr },
+        `Failed to add ${tg.chain.toUpperCase()} / ${tg.asset}`
+      );
+      if (data) {
+        created++;
+        existingKeys.add(`${tg.chain}:${tg.asset}`);
+      }
+    }
+    if (created > 0 || skipped > 0) {
+      setWalletAddr('');
+      setModal(null);
+      const msg = skipped > 0
+        ? `Added ${created}, skipped ${skipped} existing`
+        : targets.length === 1
+          ? `${targets[0].chain.toUpperCase()} / ${targets[0].asset} added`
+          : `Added ${created} wallet channels`;
+      showToast('success', msg);
+      await refreshResources(['wallets']);
+    }
   };
 
   const toggleWallet = async (w: any) => {
@@ -1285,7 +1313,7 @@ export function useAdminController(demoMode: boolean) {
     openEditProject, saveEditProject, rotateProjectSecrets, toggleProjectEasyPay,
     // Wallet modal
     walletProjID, setWalletProjID, walletChain, handleWalletChainChange, walletAsset, setWalletAsset, walletAddr, setWalletAddr,
-    selectedWalletChainMeta, selectedWalletTokenMeta, addWallet, toggleWallet, deleteWallet,
+    selectedWalletChainMeta, selectedWalletTokenMeta, addWalletsBatch, toggleWallet, deleteWallet,
     // Test order modal
     testProjID, setTestProjID, testAmount, setTestAmount, testChain, handleTestChainChange, testAsset, setTestAsset,
     testCheckoutURL, setTestCheckoutURL, selectedTestChainMeta, createTestOrder, cancelOrder, markOrderPaid,
