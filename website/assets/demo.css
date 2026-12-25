@@ -535,8 +535,9 @@
     width: 100%;
     white-space: normal;
     text-align: center;
+    font-size: 13px;
     line-height: 1.35;
-    padding: 11px 14px;
+    padding: 11px 12px;
   }
   .demo-amount-bar {
     gap: 6px;
@@ -566,9 +567,19 @@
 }
 
 @media (max-width: 480px) {
-  #demo-open-palette {
-    padding: 0 9px;
+  .header-inner {
+    gap: 6px;
+  }
+  .header-actions {
+    gap: 4px;
+  }
+  .lang-switch {
+    padding: 0 7px;
     font-size: 12px;
+  }
+  #demo-open-palette {
+    padding: 0 8px;
+    font-size: 11.5px;
   }
 }
 

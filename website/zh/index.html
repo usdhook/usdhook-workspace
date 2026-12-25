@@ -20,7 +20,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon-180x180.png" />
   <link rel="manifest" href="../site.webmanifest" />
-  <link rel="stylesheet" href="../assets/style.css" />
+  <link rel="stylesheet" href="../assets/style.css?v=20261225" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -87,12 +87,14 @@
         "about": {
           "@id": "https://usdhook.com/#software"
         },
-        "dateModified": "2026-12-18"
+        "dateModified": "2026-12-25"
       },
       {
         "@type": ["SoftwareApplication", "SoftwareSourceCode"],
         "@id": "https://usdhook.com/#software",
         "name": "USDHook",
+        "softwareVersion": "0.2.0",
+        "dateModified": "2026-12-25",
         "applicationCategory": "FinanceApplication",
         "applicationSubCategory": "多链稳定币支付网关",
         "operatingSystem": "Linux, Docker, macOS, Windows",
@@ -116,7 +118,7 @@
           "https://usdhook.com/assets/checkout.png",
           "https://usdhook.com/assets/admin-overview.png"
         ],
-        "description": "USDHook 是一款开源、自托管、100% 非托管的多链稳定币（USDT / USDC）支付网关。0% 交易抽成，永不保存私钥，单 Go 二进制 + SQLite WAL，内置防链重组回滚、孤儿补单与易支付兼容协议。",
+        "description": "USDHook 是一款采用 AGPL-3.0 协议的开源、自托管、100% 非托管多链稳定币（USDT / USDC）支付网关与 Webhook 引擎（纯 Go 单二进制 + SQLite WAL，空载仅 ~7.4 MiB 内存）。原生支持 Tron、Solana、BSC、Base、Ethereum、Polygon、Arbitrum 7 条链，零私钥存储、0% 交易抽成，内置防分叉回滚、孤儿补单、易支付兼容及官方 WooCommerce / WHMCS 插件，并同步开放限额免费公测的免服务器托管版（USDHook Cloud Beta）。",
         "featureList": [
           "100% 非托管直达：资金直接从付款人钱包进入商户自有地址，永不触碰私钥",
           "0% 交易抽成与零资金归集风险",
@@ -126,6 +128,7 @@
           "内置链重组（Reorg）回滚保护与错转/超时孤儿交易一键补单",
           "Transactional Outbox 事务发件箱 + HMAC-SHA256 签名 + 防 DNS 重绑定 SSRF 保护",
           "原生兼容易支付协议（/easypay/submit.php & mapi.php），零改动对接独角数卡、V2Board、XBoard",
+          "提供官方零依赖 WooCommerce（Checkout Blocks + HPOS）与 WHMCS（8.x/9.x）网店支付插件",
           "内置 Foundry Anvil 本地真实 EVM 链与 Web 水龙头，零成本全链路联调"
         ]
       },
@@ -209,6 +212,14 @@
           },
           {
             "@type": "Question",
+            "name": "我应该选择开源自托管版，还是 USDHook Cloud 免费公测版？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "生产环境、开发者或关键营收业务优先推荐部署开源自托管版（CE），一条 Docker 命令即可在 1C1G VPS 以 ~7.4 MiB 空载内存稳定运行。非技术站长想免服务器先试用 WooCommerce / WHMCS 官方插件或易支付对接，可使用限额免费的 USDHook Cloud（Free Public Beta）。"
+            }
+          },
+          {
+            "@type": "Question",
             "name": "如何在本地零成本测试完整付款和防分叉流程？",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -241,8 +252,9 @@
         <a href="#architecture">系统架构</a>
         <a href="#compare">方案对比</a>
         <a href="#quickstart">快速部署</a>
+        <a href="#plugins">网店插件</a>
         <a href="#faq">常见问题</a>
-        <a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud 托管版</a>
+        <a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud 公测版</a>
       </nav>
 
       <div class="header-actions">
@@ -314,22 +326,10 @@
         </p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary" href="./demo/">在线体验 Live Demo →</a>
-          <a class="btn btn-secondary" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">免运维 Cloud 托管版</a>
-          <a class="btn btn-secondary" href="#quickstart">3 分钟自托管部署</a>
-          <a class="btn btn-secondary" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">前往 GitHub 源码</a>
-        </div>
-
-        <div class="quick-cmd" role="region" aria-label="本地沙盒体验命令">
-          <span class="cmd-prompt" aria-hidden="true">$</span>
-          <code id="hero-cmd">git clone https://github.com/usdhook/usdhook-workspace.git &amp;&amp; cd usdhook-workspace &amp;&amp; docker compose -f docker-compose.test.yml up dev</code>
-          <button class="copy-btn" type="button" data-copy="hero-cmd" data-copied="已复制!">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span class="copy-label">复制命令</span>
-          </button>
+          <a class="btn btn-primary" href="#quickstart">3 分钟自托管部署 →</a>
+          <a class="btn btn-secondary" href="./demo/">在线体验 Live Demo</a>
+          <a class="btn btn-secondary" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud 免费公测版</a>
+          <a class="btn btn-secondary" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">GitHub 源码</a>
         </div>
 
         <div class="metrics-rail">
@@ -349,6 +349,61 @@
             <div class="metric-value">26.3 MB</div>
             <div class="metric-label">Docker 镜像 · 实测空载 ~7.4 MiB 内存</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual-Track Audience Split -->
+    <section class="section section-tight" id="editions" aria-label="选择你的使用方式">
+      <div class="container">
+        <div class="track-grid">
+          <article class="track-card track-card-primary" data-reveal>
+            <div>
+              <div class="track-head">
+                <h2>开发者 / 生产自托管</h2>
+                <span class="track-badge track-badge-prod">主推 · 生产可用</span>
+              </div>
+              <p class="track-lead">
+                将整套稳定币支付网关部署在自己的 1C1G VPS 上：纯 Go 单二进制 + SQLite WAL，无需额外数据库，完全掌控核心资金通道。
+              </p>
+              <ul class="track-points">
+                <li><strong>26.3 MB 多架构预构建镜像</strong>（空载仅 <code>~7.4 MiB</code> 内存），自带可选 Caddy 自动 HTTPS + 无缓冲 SSE。</li>
+                <li><strong>HMAC-SHA256 REST API</strong>（<code>/v1/orders</code>、<code>/v1/project</code>）、事务发件箱 Webhook 与原生易支付。</li>
+                <li><strong>AGPL-3.0 开源</strong>：你的商业网站或发卡站通过 HTTP API / Webhook / 易支付对接，不触发 AGPL 传染。</li>
+              </ul>
+            </div>
+            <div class="track-foot">
+              <div class="track-actions">
+                <a class="btn btn-primary btn-sm" href="#quickstart">3 分钟 Docker 部署 →</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">下载发布包 (v0.2.0)</a>
+              </div>
+              <p class="track-note">适合独立开发者、SaaS、发卡站及所有对稳定性与自主可控有要求的关键生产业务。</p>
+            </div>
+          </article>
+
+          <article class="track-card" data-reveal>
+            <div>
+              <div class="track-head">
+                <h2>非技术 / 零服务器试跑</h2>
+                <span class="track-badge track-badge-beta">免费限额公测 · Beta</span>
+              </div>
+              <p class="track-lead">
+                不想先折腾 VPS？直接安装零依赖官方网店插件，并接入 <strong>USDHook Cloud（Free Public Beta）</strong> 免服务器快速体验。
+              </p>
+              <ul class="track-points">
+                <li><strong>官方 WooCommerce v1.0.0</strong>（HPOS + 区块结账）与 <strong>WHMCS v1.0.0</strong>（8.x/9.x）即装即用插件包。</li>
+                <li><strong>原生易支付兼容层</strong>：独角数卡、V2Board、XBoard 填入地址与密钥即可零改动接入。</li>
+                <li><strong>同样 100% 非托管</strong>：只填公开观察地址，资金直达你自己的钱包，不触碰私钥。</li>
+              </ul>
+            </div>
+            <div class="track-foot">
+              <div class="track-actions">
+                <a class="btn btn-primary btn-sm" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">体验 Cloud 免费公测 →</a>
+                <a class="btn btn-secondary btn-sm" href="#plugins">下载官方插件</a>
+              </div>
+              <p class="track-note">当前处于免费限额公测期，暂不收费，适合快速试跑体验；关键生产业务建议优先部署左侧开源自托管版。</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -411,7 +466,7 @@
             <span class="tldr-tag">核心技术定义</span>
           </div>
           <p>
-            <strong>USDHook</strong> 是一款开源、可自托管的 <strong>100% 非托管多链稳定币（USDT / USDC）支付网关</strong>，采用纯 Go（<code>CGO_ENABLED=0</code>）单二进制构建，内嵌 React 收银台与管理后台，底层使用 SQLite WAL 模式持久化。与传统托管型网关不同，USDHook 不生成托管钱包、不做资金归集、不收取任何比例手续费，而是通过多节点 RPC 扫块监听商户自有观察地址，结合防碰撞随机金额指纹、链重组（Reorg）回滚保护与事务发件箱（Transactional Outbox），向商户发送 <strong>HMAC-SHA256 签名 Webhook</strong>。
+            <strong>USDHook</strong> 是一款采用 AGPL-3.0 协议的开源、自托管、<strong>100% 非托管多链稳定币（USDT / USDC）支付网关与 Webhook 引擎</strong>（纯 Go 单二进制 + SQLite WAL，空载仅 <code>~7.4 MiB</code> 内存）。原生支持 Tron、Solana、BSC、Base、Ethereum、Polygon、Arbitrum 7 条链，零私钥存储、0% 交易抽成，内置防分叉回滚、孤儿补单、易支付兼容及官方 WooCommerce / WHMCS 插件，并同步开放限额免费公测的免服务器托管版（USDHook Cloud Beta）。
           </p>
           <ul class="tldr-facts">
             <li>
@@ -712,6 +767,7 @@
               <tr>
                 <th scope="col">核心维度</th>
                 <th scope="col" class="col-highlight">USDHook（开源）</th>
+                <th scope="col">EPUSDT（开源）</th>
                 <th scope="col">独角支付（闭源）</th>
                 <th scope="col">NOWPayments（托管）</th>
                 <th scope="col">BTCPay Server</th>
@@ -721,6 +777,7 @@
               <tr>
                 <th scope="row">托管模式</th>
                 <td class="col-highlight"><span class="tag-good">100% 非托管直达</span></td>
+                <td>非托管（只读）</td>
                 <td>非托管</td>
                 <td>托管（资金归集）</td>
                 <td>非托管</td>
@@ -728,6 +785,7 @@
               <tr>
                 <th scope="row">交易手续费</th>
                 <td class="col-highlight"><span class="tag-good">永久 0%</span></td>
+                <td>0%</td>
                 <td>0%（付费 SaaS / 月付授权）</td>
                 <td>0.5% – 1% 抽成</td>
                 <td>0%</td>
@@ -735,13 +793,15 @@
               <tr>
                 <th scope="row">多链 USDT / USDC</th>
                 <td class="col-highlight">Tron、Solana、BSC、Base、ETH、Polygon、Arbitrum</td>
+                <td>以 TRC-20 USDT 为主</td>
                 <td>支持</td>
                 <td>支持</td>
                 <td>偏重 BTC / 闪电网络</td>
               </tr>
               <tr>
                 <th scope="row">部署门槛</th>
-                <td class="col-highlight">单 Go 二进制 + SQLite（1C1G VPS）</td>
+                <td class="col-highlight">单 Go 二进制 + SQLite（~7.4 MiB 空载，1C1G VPS）</td>
+                <td>Go + MySQL + Redis 多组件</td>
                 <td>闭源付费授权</td>
                 <td>仅 SaaS 不可自托管</td>
                 <td>需重型全节点集群</td>
@@ -749,20 +809,23 @@
               <tr>
                 <th scope="row">防分叉与错转兜底</th>
                 <td class="col-highlight">内置 Reorg 回滚 + 孤儿一键补单</td>
+                <td>基础监听（无孤儿台账）</td>
                 <td>部分支持</td>
                 <td>托管处理</td>
                 <td>内置（BTC）</td>
               </tr>
               <tr>
-                <th scope="row">易支付（EasyPay）兼容</th>
-                <td class="col-highlight">原生支持（<code>submit.php</code> &amp; <code>mapi.php</code>）</td>
-                <td>支持</td>
-                <td>不支持</td>
-                <td>不支持</td>
+                <th scope="row">网店插件与易支付</th>
+                <td class="col-highlight">官方 WooCommerce / WHMCS + 原生易支付</td>
+                <td>自有协议（需独立插件）</td>
+                <td>易支付</td>
+                <td>托管插件</td>
+                <td>WooCommerce / WHMCS（BTC）</td>
               </tr>
               <tr>
                 <th scope="row">本地沙盒与水龙头</th>
                 <td class="col-highlight">Foundry Anvil (:8545) + Web 水龙头 (:8546)</td>
+                <td>无</td>
                 <td>无</td>
                 <td>沙盒 API</td>
                 <td>Regtest</td>
@@ -770,6 +833,30 @@
             </tbody>
           </table>
         </div>
+
+        <article class="bounds-box" id="limitations" data-reveal>
+          <div class="bounds-head">
+            <h3>适用边界与明确局限性（什么场景不适合使用 USDHook？）</h3>
+            <span class="bounds-tag">能力边界声明</span>
+          </div>
+          <p class="bounds-lead">
+            USDHook 专注于轻量、零私钥、直达商户钱包的多链稳定币收款。如果业务依赖以下能力，请优先选用其他工具：
+          </p>
+          <ul class="bounds-list">
+            <li>
+              <strong>不支持信用卡与法币清算</strong>
+              USDHook 仅监听链上 USDT / USDC 入账，不提供 Visa/Mastercard、支付宝/微信或法币银行自动结汇通道。
+            </li>
+            <li>
+              <strong>不支持 BTC 与闪电网络</strong>
+              USDHook 专注多链稳定币收款，不支持比特币主网或 Lightning Network；原生 BTC 收款请选用 BTCPay Server。
+            </li>
+            <li>
+              <strong>不托管私钥与自动资金归集</strong>
+              USDHook 严格坚持只读观察模式，永不保存私钥、不代建托管钱包，也不做多地址自动归集。
+            </li>
+          </ul>
+        </article>
 
         <div class="calc-card" aria-label="年度手续费节省计算器" data-reveal>
           <div class="calc-controls">
@@ -785,7 +872,7 @@
               <button class="preset-btn" type="button" data-gmv="250000">$25万/月</button>
               <button class="preset-btn" type="button" data-gmv="500000">$50万/月</button>
             </div>
-            <p style="margin: 14px 0 0; font-size: 13px; color: var(--text-muted);">
+            <p class="calc-note">
               按常见托管网关约 0.8% 综合抽成与提现损耗估算。使用 USDHook 后，每笔订单 100% 直达你自己的钱包。
             </p>
           </div>
@@ -812,6 +899,18 @@
           <p class="section-desc">
             生产环境直接拉取多架构预构建 Docker 镜像（<code>1C1G VPS</code> 免编译），自带可选 Caddy 自动 HTTPS 与无缓冲 SSE 配置。
           </p>
+        </div>
+
+        <div class="quick-cmd quickstart-cmd" role="region" aria-label="本地沙盒一键启动命令" data-reveal>
+          <span class="cmd-prompt" aria-hidden="true">$</span>
+          <code id="hero-cmd">git clone https://github.com/usdhook/usdhook-workspace.git &amp;&amp; cd usdhook-workspace &amp;&amp; docker compose -f docker-compose.test.yml up dev</code>
+          <button class="copy-btn" type="button" data-copy="hero-cmd" data-copied="已复制!">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span class="copy-label">复制命令</span>
+          </button>
         </div>
 
         <div class="tabs-container" data-reveal>
@@ -883,8 +982,80 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
       </div>
     </section>
 
+    <!-- Official Store Plugins -->
+    <section class="section" id="plugins">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">官方网店插件</span>
+          <h2>开箱即用的 WooCommerce 与 WHMCS 官方插件</h2>
+          <p class="section-desc">
+            直接从 GitHub Releases 下载零依赖 PHP 插件包，几分钟内即可将你的独立站或 IDC 财务系统接入自托管 USDHook 网关——0% 交易抽成，100% 非托管资金直达。
+          </p>
+        </div>
+
+        <div class="plugins-grid">
+          <article class="plugin-card" data-reveal>
+            <div>
+              <div class="plugin-head">
+                <h3>WooCommerce 官方插件</h3>
+                <span class="plugin-badge">v1.0.0 · GPL-2.0+</span>
+              </div>
+              <p class="plugin-lead">
+                零 Composer 外部依赖，纯 WordPress 原生 <code>wp_remote_request</code> 实现，完整兼容现代 WooCommerce 区块结账与高性能订单存储。
+              </p>
+              <ul class="plugin-list">
+                <li><strong>兼容 Checkout Blocks 与 HPOS</strong>：正式声明支持 WooCommerce 8.0–10.0 自定义订单表与区块结账页。</li>
+                <li><strong>后台一键连通性测试</strong>：调用 <code>GET /v1/project</code> 校验 HMAC 凭证，直接展示所有已启用公链与币种。</li>
+                <li><strong>安全重试与法币核验</strong>：未过期订单自动复用收银台，过期自动重建新尝试，回调严格双向核验法币币种与金额。</li>
+              </ul>
+              <ol class="plugin-steps">
+                <li>从 GitHub Releases 下载 <code>usdhook-woocommerce-1.0.0.zip</code>，在 WordPress 后台 <strong>插件 → 安装插件 → 上传插件</strong> 安装启用。</li>
+                <li>进入 <strong>WooCommerce → 设置 → 付款 → USDHook</strong>，填入网关地址、API Key、API Secret 与 Webhook Secret。</li>
+                <li>点击 <strong>Test Connection &amp; Fetch Enabled Chains</strong> 验证通过后保存生效。</li>
+              </ol>
+            </div>
+            <div class="plugin-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases/latest/download/usdhook-woocommerce-1.0.0.zip" target="_blank" rel="noopener noreferrer">下载 WooCommerce 插件包</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/tree/main/plugins/usdhook-woocommerce" target="_blank" rel="noopener noreferrer">源码与文档</a>
+            </div>
+          </article>
+
+          <article class="plugin-card" data-reveal>
+            <div>
+              <div class="plugin-head">
+                <h3>WHMCS 官方模块</h3>
+                <span class="plugin-badge">v1.0.0 · MIT</span>
+              </div>
+              <p class="plugin-lead">
+                面向 VPS、主机与 IDC 账单场景打造，纯 PHP cURL + WHMCS Capsule 架构，原生兼容 WHMCS 8.x 与 9.x。
+              </p>
+              <ul class="plugin-list">
+                <li><strong>两阶段防刷单拉起</strong>：查看 <code>viewinvoice.php</code> 账单绝不建单，仅在用户主动点击付款按钮时创建收银台订单。</li>
+                <li><strong>严格法币入账</strong>：按锁定的账单法币金额调用 <code>addInvoicePayment()</code>，完整支持 <code>Convert To For Processing</code> 币种换算。</li>
+                <li><strong>加固 Webhook 回调</strong>：HMAC-SHA256 验签、±5 分钟防重放、<code>X-Webhook-Id</code> 去重与 Gateway Log 异常告警。</li>
+              </ul>
+              <ol class="plugin-steps">
+                <li>从 GitHub Releases 下载 <code>usdhook-whmcs-1.0.0.zip</code>，将包内 <code>modules/</code> 目录直接解压覆盖到 WHMCS 根目录。</li>
+                <li>进入 WHMCS 后台 <strong>系统设置 → 支付网关</strong>，激活 <strong>USDHook (USDT / USDC Non-Custodial)</strong>。</li>
+                <li>填写网关地址、API Key、API Secret 与 Webhook Secret 并保存即可。</li>
+              </ol>
+            </div>
+            <div class="plugin-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases/latest/download/usdhook-whmcs-1.0.0.zip" target="_blank" rel="noopener noreferrer">下载 WHMCS 模块包</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/tree/main/plugins/usdhook-whmcs" target="_blank" rel="noopener noreferrer">源码与文档</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="plugins-easypay-note" data-reveal>
+          <span>正在使用 <strong>独角数卡（Dujiaoka）</strong>、<strong>V2Board</strong> 或 <strong>XBoard</strong>？原生易支付兼容层支持零改动直接接入。</span>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/EASYPAY_ZH.md" target="_blank" rel="noopener noreferrer">查看分系统易支付教程 →</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Technical Specifications Table -->
-    <section class="section" id="specs">
+    <section class="section section-subtle" id="specs">
       <div class="container">
         <div class="section-head" data-reveal>
           <span class="section-kicker">技术规格</span>
@@ -910,15 +1081,15 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
               </tr>
               <tr>
                 <th scope="row">API 与收银台端点</th>
-                <td><code>POST /v1/orders</code>、<code>GET /v1/orders/{id}</code>、<code>GET /v1/checkout/{token}/events</code>（SSE）、<code>/easypay/submit.php</code>、<code>/easypay/mapi.php</code>、<code>/healthz</code>、<code>/metrics</code></td>
+                <td><code>GET /v1/project</code>、<code>POST /v1/orders</code>、<code>GET /v1/orders/{id}</code>、<code>GET /v1/checkout/{token}/events</code>（SSE）、<code>/easypay/submit.php</code>、<code>/easypay/mapi.php</code>、<code>/healthz</code>、<code>/metrics</code></td>
               </tr>
               <tr>
                 <th scope="row">安全架构</th>
-                <td>只读观察地址、AES-256-GCM 密钥加密、HMAC-SHA256 API/Webhook 签名、防 DNS 重绑定 SSRF <code>DialContext</code>、HttpOnly 数据库会话 + CSRF + TOTP 2FA</td>
+                <td>只读观察地址、AES-256-GCM 密钥加密、HMAC-SHA256 API/Webhook 签名（含法币核验字段）、防 DNS 重绑定 SSRF <code>DialContext</code>、HttpOnly 数据库会话 + CSRF + TOTP 2FA</td>
               </tr>
               <tr>
-                <th scope="row">SDK 接入示例</th>
-                <td>Node.js、Python、Go、PHP 四语言零依赖官方参考实现</td>
+                <th scope="row">官方插件与 SDK</th>
+                <td><strong>WooCommerce v1.0.0</strong>（Checkout Blocks + HPOS）与 <strong>WHMCS v1.0.0</strong>（8.x/9.x）官方零依赖插件、Cloudflare Worker 验签示例（<code>examples/cloudflare-worker/</code>），以及 Node.js、Python、Go、PHP 参考实现</td>
               </tr>
               <tr>
                 <th scope="row">最低硬件要求</th>
@@ -931,83 +1102,53 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
     </section>
 
     <!-- FAQ -->
-    <section class="section section-subtle" id="faq">
+    <section class="section" id="faq">
       <div class="container">
         <div class="section-head centered" data-reveal>
           <span class="section-kicker">常见问题 FAQ</span>
           <h2>开发者与商户最关心的核心问题</h2>
         </div>
 
-        <div class="faq-list" data-reveal>
-          <details class="faq-item" open>
-            <summary>
-              <span>USDHook 会保存私钥或托管我的资金吗？</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>不会。USDHook 是 100% 非托管的只读观察型支付网关。你只需填写公开的收款地址（冷钱包、硬件钱包、多签地址或交易所充值地址），用户支付的 USDT / USDC 直接在链上转入你的钱包，服务器不触碰任何私钥。</p>
-            </div>
-          </details>
+        <div class="faq-static-grid" data-reveal>
+          <article class="faq-card">
+            <h3>USDHook 会保存私钥或托管我的资金吗？</h3>
+            <p>不会。USDHook 是 100% 非托管的只读观察型支付网关。你只需填写公开的收款地址（冷钱包、硬件钱包、多签地址或交易所充值地址），用户支付的 USDT / USDC 直接在链上转入你的钱包，服务器不触碰任何私钥。</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>USDHook 支持哪些公链和稳定币？</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>USDHook 原生支持 7 条公链：Tron（<code>TRC20 USDT</code>）、Solana（<code>SPL USDC/USDT</code>）、BNB Smart Chain（<code>BEP20 USDT/USDC</code>）、Base（<code>USDC</code>）、Ethereum（<code>ERC20 USDT/USDC</code>）、Polygon（<code>USDC/USDT0</code>）以及 Arbitrum（<code>USDC/USDT0</code>）。</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>USDHook 支持哪些公链和稳定币？</h3>
+            <p>USDHook 原生支持 7 条公链：Tron（<code>TRC20 USDT</code>）、Solana（<code>SPL USDC/USDT</code>）、BNB Smart Chain（<code>BEP20 USDT/USDC</code>）、Base（<code>USDC</code>）、Ethereum（<code>ERC20 USDT/USDC</code>）、Polygon（<code>USDC/USDT0</code>）以及 Arbitrum（<code>USDC/USDT0</code>）。</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>同一个钱包地址同时有多个客户付款，系统如何准确区分订单？</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>USDHook 采用防碰撞随机小数金额指纹技术（例如 <code>19.9376 USDT</code>），底层由数据库部分唯一索引（<code>idx_orders_active_fingerprint</code>）强制保障活跃订单金额不冲突，无需维护复杂的 HD 派生钱包即可高并发收款。</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>同一个钱包地址同时有多个客户付款，系统如何准确区分订单？</h3>
+            <p>USDHook 采用防碰撞随机小数金额指纹技术（例如 <code>19.9376 USDT</code>），底层由数据库部分唯一索引（<code>idx_orders_active_fingerprint</code>）强制保障活跃订单金额不冲突，无需维护复杂的 HD 派生钱包即可高并发收款。</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>用户转错金额，或订单过期后才完成转账怎么办？</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>系统内置宽限期迟到支付检测与孤儿交易台账。任何金额不符或超时到达的入账都会被完整记录并呈现在管理后台的「孤儿补单」列表中，运维人员核实后可一键绑定到目标订单并触发业务回调。</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>用户转错金额，或订单过期后才完成转账怎么办？</h3>
+            <p>系统内置宽限期迟到支付检测与孤儿交易台账。任何金额不符或超时到达的入账都会被完整记录并呈现在管理后台的「孤儿补单」列表中，运维人员核实后可一键绑定到目标订单并触发业务回调。</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>我的商业网站 / SaaS / 发卡站接入 USDHook，需要开源自己的业务代码吗？</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>不需要。通过 REST API、Webhook 或易支付协议与 USDHook 通信不构成衍生作品，不会触发 AGPL-3.0 传染。只有当你修改并分发或对外托管 USDHook 服务端程序本身时，才需要遵循 AGPL-3.0 开源你的修改。</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>我的商业网站 / SaaS / 发卡站接入 USDHook，需要开源自己的业务代码吗？</h3>
+            <p>不需要。通过 REST API、Webhook 或易支付协议与 USDHook 通信不构成衍生作品，不会触发 AGPL-3.0 传染。只有当你修改并分发或对外托管 USDHook 服务端程序本身时，才需要遵循 AGPL-3.0 开源你的修改。</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>可以零改动替换独角数卡、V2Board、XBoard 的易支付接口吗？</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>可以。USDHook 原生内置 <code>/easypay/submit.php</code> 与 <code>/easypay/mapi.php</code> 适配层，并采用独立可轮换的 MD5 密钥，只需在发卡站或面板后台填入网关地址与密钥即可无缝切换。</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>可以零改动替换独角数卡、V2Board、XBoard 的易支付接口吗？</h3>
+            <p>可以。USDHook 原生内置 <code>/easypay/submit.php</code> 与 <code>/easypay/mapi.php</code> 适配层，并采用独立可轮换的 MD5 密钥，只需在发卡站或面板后台填入网关地址与密钥即可无缝切换。</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>如何在本地零成本测试完整付款和防分叉流程？</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>运行 <code>docker compose -f docker-compose.test.yml up dev</code> 即可启动 Foundry Anvil 本地真实 EVM 节点（<code>:8545</code>）和可视化 Web 水龙头（<code>:8546</code>），无需花一分钱 Gas 或真实 USDT，就能完整测试 MetaMask 直连、SSE 实时跳绿与真实链重组回滚。</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>我应该选择开源自托管版，还是 USDHook Cloud 免费公测版？</h3>
+            <p>生产环境、开发者或关键营收业务优先推荐部署<strong>开源自托管版（CE）</strong>，一条 Docker 命令即可在 1C1G VPS 以 <code>~7.4 MiB</code> 空载内存稳定运行。非技术站长想免服务器先试用 WooCommerce / WHMCS 官方插件或易支付对接，可使用限额免费的 <strong>USDHook Cloud（Free Public Beta）</strong>。</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>如何在本地零成本测试完整付款和防分叉流程？</h3>
+            <p>运行 <code>docker compose -f docker-compose.test.yml up dev</code> 即可启动 Foundry Anvil 本地真实 EVM 节点（<code>:8545</code>）和可视化 Web 水龙头（<code>:8546</code>），无需花一分钱 Gas 或真实 USDT，就能完整测试 MetaMask 直连、SSE 实时跳绿与真实链重组回滚。</p>
+          </article>
         </div>
       </div>
     </section>
@@ -1020,9 +1161,9 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
           <p>
             告别 0.5%–1% 托管抽成与平台冻资风险。3 分钟部署 USDHook，让每一笔 USDT / USDC 收入直接进入你自己的钱包。
           </p>
-          <div class="hero-cta" style="margin-bottom: 0;">
+          <div class="hero-cta cta-actions-flush">
             <a class="btn cta-btn-white" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">前往 GitHub 点 Star 并部署 →</a>
-            <a class="btn cta-btn-glass" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">进入 USDHook Cloud 控制台</a>
+            <a class="btn cta-btn-glass" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">体验 Cloud 免费公测版</a>
             <a class="btn cta-btn-glass" href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT_ZH.md" target="_blank" rel="noopener noreferrer">阅读中文生产部署手册</a>
           </div>
         </div>
@@ -1034,13 +1175,13 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="./" style="margin-bottom: 10px;">
-            <span class="brand-mark" style="width: 26px; height: 26px;" aria-hidden="true">
+          <a class="brand footer-brand" href="./">
+            <span class="brand-mark footer-brand-mark" aria-hidden="true">
               <img src="../assets/brand/usdhook-mark-white.svg" alt="" width="26" height="26" />
             </span>
             <span>USDHook</span>
           </a>
-          <p style="margin: 10px 0 0; max-width: 320px;">
+          <p class="footer-desc">
             开源、自托管、100% 非托管多链稳定币（USDT / USDC）支付网关。永久 0% 抽成，零私钥落盘。
           </p>
         </div>
@@ -1050,6 +1191,7 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
           <ul>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT_ZH.md" target="_blank" rel="noopener noreferrer">生产部署与运维手册</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/EASYPAY_ZH.md" target="_blank" rel="noopener noreferrer">易支付（EasyPay）接入指南</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">WooCommerce &amp; WHMCS 官方插件</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">REST API 与 Webhook 文档</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/tree/main/examples" target="_blank" rel="noopener noreferrer">零依赖 SDK 示例</a></li>
           </ul>
@@ -1059,7 +1201,7 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
           <h3>项目链接</h3>
           <ul>
             <li><a href="./demo/">在线体验 Live Demo</a></li>
-            <li><a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">USDHook Cloud 托管控制台</a></li>
+            <li><a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">USDHook Cloud（免费限额公测）</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0 开源协议</a></li>
             <li><a href="../" hreflang="en">English Website</a></li>

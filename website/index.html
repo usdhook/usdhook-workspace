@@ -20,7 +20,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180x180.png" />
   <link rel="manifest" href="./site.webmanifest" />
-  <link rel="stylesheet" href="./assets/style.css" />
+  <link rel="stylesheet" href="./assets/style.css?v=20261225" />
 
   <!-- Open Graph -->
   <meta property="og:type" content="website" />
@@ -87,12 +87,14 @@
         "about": {
           "@id": "https://usdhook.com/#software"
         },
-        "dateModified": "2026-12-18"
+        "dateModified": "2026-12-25"
       },
       {
         "@type": ["SoftwareApplication", "SoftwareSourceCode"],
         "@id": "https://usdhook.com/#software",
         "name": "USDHook",
+        "softwareVersion": "0.2.0",
+        "dateModified": "2026-12-25",
         "applicationCategory": "FinanceApplication",
         "applicationSubCategory": "Cryptocurrency Payment Gateway",
         "operatingSystem": "Linux, Docker, macOS, Windows",
@@ -116,7 +118,7 @@
           "https://usdhook.com/assets/checkout.png",
           "https://usdhook.com/assets/admin-overview.png"
         ],
-        "description": "Open-source, self-hosted, 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway with 0% transaction fees, zero private keys stored, single Go binary + SQLite WAL, Reorg protection, and EasyPay compatibility.",
+        "description": "USDHook is an open-source (AGPL-3.0), self-hosted, 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway and webhook engine written in Go with SQLite WAL. It supports 7 chains (Tron, Solana, BSC, Base, Ethereum, Polygon, Arbitrum), requires zero private keys, runs in ~7.4 MiB idle RAM on a 1C1G VPS, charges 0% transaction fees, and ships with native WooCommerce, WHMCS, and EasyPay integrations (plus an optional free public-beta hosted console for zero-server testing).",
         "featureList": [
           "100% non-custodial direct-to-merchant-wallet stablecoin transfers",
           "0% transaction fees and zero middleman fund pooling",
@@ -126,6 +128,7 @@
           "Built-in chain reorganization (Reorg) rollback guard and 1-click orphan transaction binding",
           "Transactional Outbox webhooks with HMAC-SHA256 signing and anti-DNS-rebinding SSRF protection",
           "Native EasyPay protocol compatibility (/easypay/submit.php and mapi.php) for Dujiaoka, V2Board, XBoard",
+          "Official zero-dependency WooCommerce (Checkout Blocks + HPOS) and WHMCS (8.x/9.x) payment gateway plugins",
           "Built-in Foundry Anvil local EVM sandbox and Web Faucet for zero-cost end-to-end testing"
         ]
       },
@@ -209,6 +212,14 @@
           },
           {
             "@type": "Question",
+            "name": "Should I self-host USDHook Open-Source or use USDHook Cloud (Free Public Beta)?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For production workloads, developers, or custom backends, prioritize self-hosting USDHook Open-Source (CE) on a 1C1G VPS (~7.4 MiB idle RAM) via Docker Compose. Non-technical store owners wanting zero-server evaluation with WooCommerce, WHMCS, or EasyPay can test via USDHook Cloud (Free Public Beta), which is currently quota-limited and free during beta."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How can I test USDHook locally without spending real USDT or gas?",
             "acceptedAnswer": {
               "@type": "Answer",
@@ -241,8 +252,9 @@
         <a href="#architecture">Architecture</a>
         <a href="#compare">Compare</a>
         <a href="#quickstart">Quick Start</a>
+        <a href="#plugins">Plugins</a>
         <a href="#faq">FAQ</a>
-        <a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud</a>
+        <a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud Beta</a>
       </nav>
 
       <div class="header-actions">
@@ -314,22 +326,10 @@
         </p>
 
         <div class="hero-cta">
-          <a class="btn btn-primary" href="./demo/">Try Live Demo (30s) →</a>
-          <a class="btn btn-secondary" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Managed Cloud</a>
-          <a class="btn btn-secondary" href="#quickstart">Deploy Self-Hosted</a>
-          <a class="btn btn-secondary" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">View Source on GitHub</a>
-        </div>
-
-        <div class="quick-cmd" role="region" aria-label="Quick start command">
-          <span class="cmd-prompt" aria-hidden="true">$</span>
-          <code id="hero-cmd">git clone https://github.com/usdhook/usdhook-workspace.git &amp;&amp; cd usdhook-workspace &amp;&amp; docker compose -f docker-compose.test.yml up dev</code>
-          <button class="copy-btn" type="button" data-copy="hero-cmd" data-copied="Copied!">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <span class="copy-label">Copy</span>
-          </button>
+          <a class="btn btn-primary" href="#quickstart">Deploy Self-Hosted →</a>
+          <a class="btn btn-secondary" href="./demo/">Try Live Demo (30s)</a>
+          <a class="btn btn-secondary" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud (Free Beta)</a>
+          <a class="btn btn-secondary" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">GitHub Source</a>
         </div>
 
         <div class="metrics-rail">
@@ -349,6 +349,61 @@
             <div class="metric-value">26.3 MB</div>
             <div class="metric-label">Docker image · ~7.4 MiB idle RAM</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dual-Track Audience Split -->
+    <section class="section section-tight" id="editions" aria-label="Choose how to run USDHook">
+      <div class="container">
+        <div class="track-grid">
+          <article class="track-card track-card-primary" data-reveal>
+            <div>
+              <div class="track-head">
+                <h2>Developers &amp; Production Self-Hosted</h2>
+                <span class="track-badge track-badge-prod">Recommended · Production</span>
+              </div>
+              <p class="track-lead">
+                Own your entire payment gateway on any 1C1G VPS with a single pure-Go static binary and SQLite WAL — zero external database and zero vendor dependency.
+              </p>
+              <ul class="track-points">
+                <li><strong>26.3 MB multi-arch Docker image</strong> (<code>~7.4 MiB</code> idle RAM) with optional Caddy automatic HTTPS + SSE.</li>
+                <li><strong>HMAC-SHA256 REST API</strong> (<code>/v1/orders</code>, <code>/v1/project</code>), Transactional Outbox webhooks, and native EasyPay.</li>
+                <li><strong>AGPL-3.0 open-source</strong>: external HTTP API, Webhook, or EasyPay integration does not trigger AGPL copyleft.</li>
+              </ul>
+            </div>
+            <div class="track-foot">
+              <div class="track-actions">
+                <a class="btn btn-primary btn-sm" href="#quickstart">3-Min Docker Quick Start →</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">Binaries &amp; Releases (v0.2.0)</a>
+              </div>
+              <p class="track-note">Best for SaaS backends, indie developers, custom checkouts, and mission-critical production revenue.</p>
+            </div>
+          </article>
+
+          <article class="track-card" data-reveal>
+            <div>
+              <div class="track-head">
+                <h2>Non-Technical / Zero-Server Trial</h2>
+                <span class="track-badge track-badge-beta">Free Public Beta · Quota-Limited</span>
+              </div>
+              <p class="track-lead">
+                Want to test store checkout without renting a VPS first? Pair our official zero-dependency store plugins with the hosted <strong>USDHook Cloud (Free Public Beta)</strong> console.
+              </p>
+              <ul class="track-points">
+                <li><strong>Official WooCommerce v1.0.0</strong> (HPOS + Checkout Blocks) and <strong>WHMCS v1.0.0</strong> (8.x/9.x) ZIP plugins.</li>
+                <li><strong>Native EasyPay adapter</strong> for Dujiaoka, V2Board, and XBoard with zero code changes.</li>
+                <li><strong>Same 100% non-custodial architecture</strong>: watch-only addresses only, funds go straight to your wallet.</li>
+              </ul>
+            </div>
+            <div class="track-foot">
+              <div class="track-actions">
+                <a class="btn btn-primary btn-sm" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Try Cloud Free Beta →</a>
+                <a class="btn btn-secondary btn-sm" href="#plugins">Install Official Plugins</a>
+              </div>
+              <p class="track-note">Currently in quota-limited free public beta (no paid tiers during beta). For mission-critical production traffic, prioritize self-hosted Open-Source CE.</p>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -411,7 +466,7 @@
             <span class="tldr-tag">Technical Summary</span>
           </div>
           <p>
-            <strong>USDHook</strong> is an open-source, self-hosted, <strong>100% non-custodial multi-chain stablecoin payment gateway</strong> written in Go (<code>CGO_ENABLED=0</code>) with an embedded React SPA and SQLite WAL persistence. Unlike custodial gateways that pool merchant funds and charge 0.5%–1% commissions, USDHook monitors public watch-only wallet addresses via multi-node RPC scanners, matches incoming <strong>USDT and USDC</strong> transfers using collision-safe decimal amount fingerprinting, protects against chain reorganizations (Reorgs), and delivers verified <strong>HMAC-SHA256 webhooks</strong> via a Transactional Outbox.
+            <strong>USDHook</strong> is an open-source (AGPL-3.0), self-hosted, <strong>100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway and webhook engine</strong> written in Go with SQLite WAL. It supports 7 chains (Tron, Solana, BSC, Base, Ethereum, Polygon, Arbitrum), requires zero private keys, runs in <code>~7.4 MiB</code> idle RAM on a 1C1G VPS, charges 0% transaction fees, and ships with native WooCommerce, WHMCS, and EasyPay integrations (plus an optional free public-beta hosted console for zero-server testing).
           </p>
           <ul class="tldr-facts">
             <li>
@@ -712,6 +767,7 @@
               <tr>
                 <th scope="col">Capability</th>
                 <th scope="col" class="col-highlight">USDHook (Open-Source)</th>
+                <th scope="col">SHKeeper (Open-Source)</th>
                 <th scope="col">DujiaoPay (Closed)</th>
                 <th scope="col">NOWPayments (Custodial)</th>
                 <th scope="col">BTCPay Server</th>
@@ -721,6 +777,7 @@
               <tr>
                 <th scope="row">Custody Model</th>
                 <td class="col-highlight"><span class="tag-good">100% Non-Custodial</span></td>
+                <td>Self-hosted (hot keys / HD)</td>
                 <td>Non-custodial</td>
                 <td>Custodial (pools funds)</td>
                 <td>Non-custodial</td>
@@ -728,6 +785,7 @@
               <tr>
                 <th scope="row">Transaction Fee</th>
                 <td class="col-highlight"><span class="tag-good">0% Forever</span></td>
+                <td>0%</td>
                 <td>0% (Paid SaaS / $300+/mo)</td>
                 <td>0.5% – 1% per payment</td>
                 <td>0%</td>
@@ -735,13 +793,15 @@
               <tr>
                 <th scope="row">Multi-Chain USDT / USDC</th>
                 <td class="col-highlight">Tron, Solana, BSC, Base, ETH, Polygon, Arbitrum</td>
+                <td>Multi-chain (+ BTC &amp; altcoins)</td>
                 <td>Yes</td>
                 <td>Yes</td>
                 <td>BTC &amp; Lightning focused</td>
               </tr>
               <tr>
                 <th scope="row">Hosting Footprint</th>
-                <td class="col-highlight">Single Go binary + SQLite (1C1G VPS)</td>
+                <td class="col-highlight">Single Go binary + SQLite (~7.4 MiB idle, 1C1G VPS)</td>
+                <td>Docker / K8s + heavier chain daemons</td>
                 <td>Closed SaaS / Paid license</td>
                 <td>SaaS only (no self-host)</td>
                 <td>Heavy full-node stack</td>
@@ -749,20 +809,23 @@
               <tr>
                 <th scope="row">Reorg &amp; Orphan Tx Guard</th>
                 <td class="col-highlight">Built-in Reorg rollback + 1-click bind</td>
+                <td>Confirmation tracking</td>
                 <td>Partial</td>
                 <td>Managed</td>
                 <td>Built-in (BTC)</td>
               </tr>
               <tr>
-                <th scope="row">EasyPay Compatibility</th>
-                <td class="col-highlight">Native (<code>submit.php</code> &amp; <code>mapi.php</code>)</td>
-                <td>Yes</td>
-                <td>No</td>
-                <td>No</td>
+                <th scope="row">Plugins &amp; EasyPay</th>
+                <td class="col-highlight">WooCommerce v1.0.0, WHMCS v1.0.0, Native EasyPay</td>
+                <td>WooCommerce / WHMCS</td>
+                <td>EasyPay</td>
+                <td>Custodial plugins</td>
+                <td>WooCommerce / WHMCS (BTC)</td>
               </tr>
               <tr>
                 <th scope="row">Local Sandbox &amp; Faucet</th>
                 <td class="col-highlight">Foundry Anvil (:8545) + Web Faucet (:8546)</td>
+                <td>Testnets</td>
                 <td>No</td>
                 <td>Sandbox API</td>
                 <td>Regtest</td>
@@ -770,6 +833,30 @@
             </tbody>
           </table>
         </div>
+
+        <article class="bounds-box" id="limitations" data-reveal>
+          <div class="bounds-head">
+            <h3>When NOT to Use USDHook (Explicit Limitations)</h3>
+            <span class="bounds-tag">Scope Boundaries</span>
+          </div>
+          <p class="bounds-lead">
+            USDHook is purpose-built for lightweight, watch-only stablecoin settlement. Choose a different tool if your checkout requires:
+          </p>
+          <ul class="bounds-list">
+            <li>
+              <strong>Credit Cards or Fiat Clearing</strong>
+              USDHook settles on-chain USDT and USDC only. It does not process Visa/Mastercard, Apple Pay, PayPal, or automatic fiat bank payouts.
+            </li>
+            <li>
+              <strong>Bitcoin (BTC) or Lightning Network</strong>
+              USDHook focuses exclusively on multi-chain stablecoins. For Bitcoin or Lightning Network checkout, use BTCPay Server.
+            </li>
+            <li>
+              <strong>Private Key Custody or Auto-Sweeping</strong>
+              USDHook is strictly watch-only. It never stores private keys, generates custodial deposit wallets, or sweeps funds across addresses.
+            </li>
+          </ul>
+        </article>
 
         <!-- Interactive 0% Fee Calculator -->
         <div class="calc-card" aria-label="Annual payment gateway fee savings calculator" data-reveal>
@@ -786,7 +873,7 @@
               <button class="preset-btn" type="button" data-gmv="250000">$250k/mo</button>
               <button class="preset-btn" type="button" data-gmv="500000">$500k/mo</button>
             </div>
-            <p style="margin: 14px 0 0; font-size: 13px; color: var(--text-muted);">
+            <p class="calc-note">
               Compared against typical custodial crypto gateways (~0.8% blended commission &amp; withdrawal spread). With USDHook, 100% of every payment lands directly in your wallet.
             </p>
           </div>
@@ -813,6 +900,18 @@
           <p class="section-desc">
             Deploy pre-built multi-arch Docker images on a 1C1G VPS with automatic HTTPS via Caddy, or spin up the Foundry Anvil local sandbox to test MetaMask and chain reorgs at zero cost.
           </p>
+        </div>
+
+        <div class="quick-cmd quickstart-cmd" role="region" aria-label="One-line local sandbox command" data-reveal>
+          <span class="cmd-prompt" aria-hidden="true">$</span>
+          <code id="hero-cmd">git clone https://github.com/usdhook/usdhook-workspace.git &amp;&amp; cd usdhook-workspace &amp;&amp; docker compose -f docker-compose.test.yml up dev</code>
+          <button class="copy-btn" type="button" data-copy="hero-cmd" data-copied="Copied!">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <span class="copy-label">Copy</span>
+          </button>
         </div>
 
         <div class="tabs-container" data-reveal>
@@ -886,8 +985,80 @@ Merchant KEY: &lt;isolated_easypay_secret_from_admin&gt;
       </div>
     </section>
 
+    <!-- Official Store Plugins -->
+    <section class="section" id="plugins">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <span class="section-kicker">Official Store Plugins</span>
+          <h2>Native Plugins for WooCommerce &amp; WHMCS</h2>
+          <p class="section-desc">
+            Install zero-dependency PHP plugins directly from GitHub Releases and connect your online store or hosting billing system to your self-hosted USDHook gateway in minutes — 0% transaction fees, 100% non-custodial.
+          </p>
+        </div>
+
+        <div class="plugins-grid">
+          <article class="plugin-card" data-reveal>
+            <div>
+              <div class="plugin-head">
+                <h3>USDHook for WooCommerce</h3>
+                <span class="plugin-badge">v1.0.0 · GPL-2.0+</span>
+              </div>
+              <p class="plugin-lead">
+                Zero-Composer WordPress payment gateway built on native <code>wp_remote_request</code> with full support for modern WooCommerce Checkout Blocks and HPOS.
+              </p>
+              <ul class="plugin-list">
+                <li><strong>Checkout Blocks &amp; HPOS Ready</strong>: Declared compatible with WooCommerce 8.0–10.0 Custom Order Tables and Block Checkout.</li>
+                <li><strong>1-Click Connection Test</strong>: Verifies HMAC credentials via <code>GET /v1/project</code> and lists active chains right in WP Admin.</li>
+                <li><strong>Safe Retry &amp; Fiat Verification</strong>: Reuses active checkouts, safely retries expired orders, and cross-checks webhook fiat currency &amp; total.</li>
+              </ul>
+              <ol class="plugin-steps">
+                <li>Download <code>usdhook-woocommerce-1.0.0.zip</code> from GitHub Releases and upload via <strong>Plugins → Add New → Upload Plugin</strong>.</li>
+                <li>Open <strong>WooCommerce → Settings → Payments → USDHook</strong> and enter your Gateway URL, API Key, API Secret, and Webhook Secret.</li>
+                <li>Click <strong>Test Connection &amp; Fetch Enabled Chains</strong> and save.</li>
+              </ol>
+            </div>
+            <div class="plugin-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases/latest/download/usdhook-woocommerce-1.0.0.zip" target="_blank" rel="noopener noreferrer">Download WooCommerce ZIP</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/tree/main/plugins/usdhook-woocommerce" target="_blank" rel="noopener noreferrer">Source &amp; Docs</a>
+            </div>
+          </article>
+
+          <article class="plugin-card" data-reveal>
+            <div>
+              <div class="plugin-head">
+                <h3>USDHook for WHMCS</h3>
+                <span class="plugin-badge">v1.0.0 · MIT</span>
+              </div>
+              <p class="plugin-lead">
+                Zero-dependency cURL + Capsule gateway module for WHMCS 8.x &amp; 9.x, engineered for VPS, cloud hosting, and recurring invoice billing.
+              </p>
+              <ul class="plugin-list">
+                <li><strong>Two-Stage Launch</strong>: Viewing <code>viewinvoice.php</code> never creates phantom orders; checkout starts only on explicit client click.</li>
+                <li><strong>Strict Fiat Accounting</strong>: Credits exact locked invoice fiat via <code>addInvoicePayment()</code> with <code>Convert To For Processing</code> support.</li>
+                <li><strong>Hardened Callbacks</strong>: HMAC-SHA256 verification, ±5 min replay window, <code>X-Webhook-Id</code> dedupe, and Gateway Log anomaly alerts.</li>
+              </ul>
+              <ol class="plugin-steps">
+                <li>Download <code>usdhook-whmcs-1.0.0.zip</code> from GitHub Releases and extract <code>modules/</code> into your WHMCS root directory.</li>
+                <li>Activate <strong>USDHook (USDT / USDC Non-Custodial)</strong> under <strong>System Settings → Payment Gateways</strong>.</li>
+                <li>Enter your Gateway URL, API Key, API Secret, and Webhook Secret, then save.</li>
+              </ol>
+            </div>
+            <div class="plugin-actions">
+              <a class="btn btn-primary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases/latest/download/usdhook-whmcs-1.0.0.zip" target="_blank" rel="noopener noreferrer">Download WHMCS ZIP</a>
+              <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/tree/main/plugins/usdhook-whmcs" target="_blank" rel="noopener noreferrer">Source &amp; Docs</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="plugins-easypay-note" data-reveal>
+          <span>Using <strong>Dujiaoka (独角数卡)</strong>, <strong>V2Board</strong>, or <strong>XBoard</strong>? Connect with zero code changes via our native EasyPay adapter.</span>
+          <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/EASYPAY.md" target="_blank" rel="noopener noreferrer">Read EasyPay Guide →</a>
+        </div>
+      </div>
+    </section>
+
     <!-- Technical Specifications Table -->
-    <section class="section" id="specs">
+    <section class="section section-subtle" id="specs">
       <div class="container">
         <div class="section-head" data-reveal>
           <span class="section-kicker">Technical Specifications</span>
@@ -913,15 +1084,15 @@ Merchant KEY: &lt;isolated_easypay_secret_from_admin&gt;
               </tr>
               <tr>
                 <th scope="row">API &amp; Checkout Endpoints</th>
-                <td><code>POST /v1/orders</code>, <code>GET /v1/orders/{id}</code>, <code>GET /v1/checkout/{token}/events</code> (SSE), <code>/easypay/submit.php</code>, <code>/easypay/mapi.php</code>, <code>/healthz</code>, <code>/metrics</code></td>
+                <td><code>GET /v1/project</code>, <code>POST /v1/orders</code>, <code>GET /v1/orders/{id}</code>, <code>GET /v1/checkout/{token}/events</code> (SSE), <code>/easypay/submit.php</code>, <code>/easypay/mapi.php</code>, <code>/healthz</code>, <code>/metrics</code></td>
               </tr>
               <tr>
                 <th scope="row">Security Architecture</th>
-                <td>Watch-only addresses, AES-256-GCM encrypted secrets, HMAC-SHA256 API &amp; Webhook signatures, Anti-DNS-Rebinding SSRF <code>DialContext</code>, HttpOnly DB sessions + CSRF + TOTP 2FA</td>
+                <td>Watch-only addresses, AES-256-GCM encrypted secrets, HMAC-SHA256 API &amp; Webhook signatures (with fiat cross-check fields), Anti-DNS-Rebinding SSRF <code>DialContext</code>, HttpOnly DB sessions + CSRF + TOTP 2FA</td>
               </tr>
               <tr>
-                <th scope="row">SDK Examples</th>
-                <td>Zero-dependency reference clients in Node.js, Python, Go, and PHP</td>
+                <th scope="row">Official Plugins &amp; SDKs</th>
+                <td>Native plugins for <strong>WooCommerce v1.0.0</strong> (Checkout Blocks + HPOS) and <strong>WHMCS v1.0.0</strong> (8.x/9.x), Cloudflare Worker webhook verifier (<code>examples/cloudflare-worker/</code>), plus zero-dependency Node.js, Python, Go, and PHP clients</td>
               </tr>
               <tr>
                 <th scope="row">Minimum Hardware</th>
@@ -934,83 +1105,53 @@ Merchant KEY: &lt;isolated_easypay_secret_from_admin&gt;
     </section>
 
     <!-- FAQ -->
-    <section class="section section-subtle" id="faq">
+    <section class="section" id="faq">
       <div class="container">
         <div class="section-head centered" data-reveal>
           <span class="section-kicker">Frequently Asked Questions</span>
           <h2>Everything Founders &amp; Engineers Ask</h2>
         </div>
 
-        <div class="faq-list" data-reveal>
-          <details class="faq-item" open>
-            <summary>
-              <span>Does USDHook store private keys or custody my funds?</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>No. USDHook is 100% non-custodial and watch-only. You only configure public receiving addresses (cold wallet, hardware wallet, multisig, or exchange deposit address). Customer stablecoins go directly on-chain to your wallet, and USDHook only observes transfer events via RPC nodes.</p>
-            </div>
-          </details>
+        <div class="faq-static-grid" data-reveal>
+          <article class="faq-card">
+            <h3>Does USDHook store private keys or custody my funds?</h3>
+            <p>No. USDHook is 100% non-custodial and watch-only. You only configure public receiving addresses (cold wallet, hardware wallet, multisig, or exchange deposit address). Customer stablecoins go directly on-chain to your wallet, and USDHook only observes transfer events via RPC nodes.</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>Which blockchains and stablecoins does USDHook support?</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>USDHook supports 7 blockchains: Tron (<code>TRC20 USDT</code>), Solana (<code>SPL USDC/USDT</code>), BNB Smart Chain (<code>BEP20 USDT/USDC</code>), Base (<code>USDC</code>), Ethereum (<code>ERC20 USDT/USDC</code>), Polygon (<code>USDC/USDT0</code>), and Arbitrum (<code>USDC/USDT0</code>).</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>Which blockchains and stablecoins does USDHook support?</h3>
+            <p>USDHook supports 7 blockchains: Tron (<code>TRC20 USDT</code>), Solana (<code>SPL USDC/USDT</code>), BNB Smart Chain (<code>BEP20 USDT/USDC</code>), Base (<code>USDC</code>), Ethereum (<code>ERC20 USDT/USDC</code>), Polygon (<code>USDC/USDT0</code>), and Arbitrum (<code>USDC/USDT0</code>).</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>How does USDHook handle multiple customers paying the same wallet at once?</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>USDHook allocates a collision-safe randomized decimal amount fingerprint for each active order (for example, <code>19.9376 USDT</code>), enforced by a database Partial Unique Index (<code>idx_orders_active_fingerprint</code>). Every incoming transfer maps unambiguously to its order without requiring HD wallet key derivation.</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>How does USDHook handle multiple customers paying the same wallet at once?</h3>
+            <p>USDHook allocates a collision-safe randomized decimal amount fingerprint for each active order (for example, <code>19.9376 USDT</code>), enforced by a database Partial Unique Index (<code>idx_orders_active_fingerprint</code>). Every incoming transfer maps unambiguously to its order without requiring HD wallet key derivation.</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>What happens if a customer sends the wrong amount or pays after the order expires?</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>USDHook includes a configurable grace-period detector and an Orphan Transaction Ledger. Unmatched or late transfers are automatically captured and flagged in the Admin Console so you can verify and bind them to the correct order in one click.</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>What happens if a customer sends the wrong amount or pays after the order expires?</h3>
+            <p>USDHook includes a configurable grace-period detector and an Orphan Transaction Ledger. Unmatched or late transfers are automatically captured and flagged in the Admin Console so you can verify and bind them to the correct order in one click.</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>Does integrating USDHook via REST API, Webhook, or EasyPay trigger AGPL-3.0?</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>No. Calling USDHook over HTTP APIs, receiving Webhooks, or connecting via the EasyPay protocol from your proprietary SaaS, store, or bot does not require you to open-source your own application. AGPL-3.0 only applies if you modify and distribute or host the USDHook server software itself.</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>Does integrating USDHook via REST API, Webhook, or EasyPay trigger AGPL-3.0?</h3>
+            <p>No. Calling USDHook over HTTP APIs, receiving Webhooks, or connecting via the EasyPay protocol from your proprietary SaaS, store, or bot does not require you to open-source your own application. AGPL-3.0 only applies if you modify and distribute or host the USDHook server software itself.</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>Can I migrate from EasyPay / DujiaoPay (独角数卡, V2Board, XBoard) without rewriting code?</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>Yes. USDHook ships with a native EasyPay compatibility layer (<code>/easypay/submit.php</code> and <code>/easypay/mapi.php</code>) with an isolated rotatable MD5 secret, enabling drop-in replacement for Dujiaoka, V2Board, XBoard, and other EasyPay-compatible stores.</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>Can I migrate from EasyPay / DujiaoPay (Dujiaoka, V2Board, XBoard) without rewriting code?</h3>
+            <p>Yes. USDHook ships with a native EasyPay compatibility layer (<code>/easypay/submit.php</code> and <code>/easypay/mapi.php</code>) with an isolated rotatable MD5 secret, enabling drop-in replacement for Dujiaoka, V2Board, XBoard, and other EasyPay-compatible stores.</p>
+          </article>
 
-          <details class="faq-item">
-            <summary>
-              <span>How can I test USDHook locally without spending real USDT or gas?</span>
-              <span class="faq-chevron" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg></span>
-            </summary>
-            <div class="faq-body">
-              <p>Run <code>docker compose -f docker-compose.test.yml up dev</code>. It launches a real local Foundry Anvil EVM node (<code>:8545</code>) with MockERC20 contracts injected at real Base USDC and BSC USDT mainnet addresses, plus a visual Web Faucet (<code>:8546</code>) where you can broadcast transfers, mine blocks, test MetaMask connect, and simulate real blockchain reorgs.</p>
-            </div>
-          </details>
+          <article class="faq-card">
+            <h3>Should I self-host USDHook Open-Source or use USDHook Cloud (Free Public Beta)?</h3>
+            <p>For production workloads, developers, or custom backends, prioritize self-hosting <strong>USDHook Open-Source (CE)</strong> on a 1C1G VPS (<code>~7.4 MiB</code> idle RAM) via Docker Compose. Non-technical store owners wanting zero-server evaluation with WooCommerce, WHMCS, or EasyPay can test via <strong>USDHook Cloud (Free Public Beta)</strong>, which is quota-limited and free during beta.</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>How can I test USDHook locally without spending real USDT or gas?</h3>
+            <p>Run <code>docker compose -f docker-compose.test.yml up dev</code>. It launches a real local Foundry Anvil EVM node (<code>:8545</code>) with MockERC20 contracts injected at real Base USDC and BSC USDT mainnet addresses, plus a visual Web Faucet (<code>:8546</code>) where you can broadcast transfers, mine blocks, test MetaMask connect, and simulate real blockchain reorgs.</p>
+          </article>
         </div>
       </div>
     </section>
@@ -1023,9 +1164,9 @@ Merchant KEY: &lt;isolated_easypay_secret_from_admin&gt;
           <p>
             Stop paying 0.5%–1% custodial fees or risking frozen merchant balances. Deploy USDHook in 3 minutes and receive USDT &amp; USDC straight into your own wallet.
           </p>
-          <div class="hero-cta" style="margin-bottom: 0;">
+          <div class="hero-cta cta-actions-flush">
             <a class="btn cta-btn-white" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">Star &amp; Deploy on GitHub →</a>
-            <a class="btn cta-btn-glass" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Open Managed Cloud Console</a>
+            <a class="btn cta-btn-glass" href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Try Cloud (Free Public Beta)</a>
             <a class="btn cta-btn-glass" href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">Read Deployment Guide</a>
           </div>
         </div>
@@ -1037,13 +1178,13 @@ Merchant KEY: &lt;isolated_easypay_secret_from_admin&gt;
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a class="brand" href="./" style="margin-bottom: 10px;">
-            <span class="brand-mark" style="width: 26px; height: 26px;" aria-hidden="true">
+          <a class="brand footer-brand" href="./">
+            <span class="brand-mark footer-brand-mark" aria-hidden="true">
               <img src="./assets/brand/usdhook-mark-white.svg" alt="" width="26" height="26" />
             </span>
             <span>USDHook</span>
           </a>
-          <p style="margin: 10px 0 0; max-width: 320px;">
+          <p class="footer-desc">
             Open-source, self-hosted, 100% non-custodial multi-chain USDT &amp; USDC payment gateway. Zero fees, zero stored private keys.
           </p>
         </div>
@@ -1054,6 +1195,7 @@ Merchant KEY: &lt;isolated_easypay_secret_from_admin&gt;
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">REST API &amp; Webhooks</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">Production Deployment</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/EASYPAY.md" target="_blank" rel="noopener noreferrer">EasyPay Integration</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">WooCommerce &amp; WHMCS Plugins</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/tree/main/examples" target="_blank" rel="noopener noreferrer">SDK Examples (Node/Py/Go/PHP)</a></li>
           </ul>
         </div>
@@ -1062,7 +1204,7 @@ Merchant KEY: &lt;isolated_easypay_secret_from_admin&gt;
           <h3>Project</h3>
           <ul>
             <li><a href="./demo/">Live Sandbox Demo</a></li>
-            <li><a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">USDHook Cloud Console</a></li>
+            <li><a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">USDHook Cloud (Free Public Beta)</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">GitHub Repository</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0 License</a></li>
             <li><a href="./zh/" hreflang="zh-CN">简体中文官网</a></li>
