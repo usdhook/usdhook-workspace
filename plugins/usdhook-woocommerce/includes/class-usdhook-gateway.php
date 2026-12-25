@@ -244,7 +244,7 @@ class USDHook_WC_Gateway extends WC_Payment_Gateway {
         $saved       = get_option('woocommerce_usdhook_settings', array());
         $gateway_url = isset($_POST['gateway_url']) ? esc_url_raw(wp_unslash($_POST['gateway_url'])) : '';
         $api_key     = isset($_POST['api_key']) ? sanitize_text_field(wp_unslash($_POST['api_key'])) : '';
-        $api_secret  = isset($_POST['api_secret']) ? trim((string) wp_unslash($_POST['api_secret'])) : '';
+        $api_secret  = isset($_POST['api_secret']) ? sanitize_text_field(wp_unslash($_POST['api_secret'])) : '';
 
         if ($gateway_url === '' && isset($saved['gateway_url'])) {
             $gateway_url = (string) $saved['gateway_url'];
@@ -413,7 +413,7 @@ class USDHook_WC_Gateway extends WC_Payment_Gateway {
         if (is_wp_error($res) || empty($res['checkout_url']) || empty($res['order_id'])) {
             $err_msg = is_wp_error($res) ? $res->get_error_message() : __('Missing checkout URL from USDHook.', 'usdhook-woocommerce');
             $this->log(sprintf('CreateOrder failed for WC #%d (attempt %d): %s', $order->get_id(), $attempt, $err_msg));
-            wc_add_notice(__('Unable to start crypto checkout: ', 'usdhook-woocommerce') . $err_msg, 'error');
+            wc_add_notice(esc_html__('Unable to start crypto checkout: ', 'usdhook-woocommerce') . esc_html($err_msg), 'error');
             return array('result' => 'fail');
         }
 

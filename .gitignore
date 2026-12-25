@@ -1,8 +1,8 @@
 # Binaries & build outputs
 /bin/
 /dist/
-usdhook
-usdhook.exe
+/usdhook
+/usdhook.exe
 
 # Local data & SQLite files
 /data/

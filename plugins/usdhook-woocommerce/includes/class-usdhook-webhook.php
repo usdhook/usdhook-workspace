@@ -17,6 +17,7 @@ class USDHook_WC_Webhook {
      * @return void
      */
     public static function handle($gateway) {
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading raw JSON webhook body from php://input.
         $raw_body   = (string) file_get_contents('php://input');
         $webhook_id = isset($_SERVER['HTTP_X_WEBHOOK_ID']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_X_WEBHOOK_ID'])) : '';
         $timestamp  = isset($_SERVER['HTTP_X_WEBHOOK_TIMESTAMP']) ? sanitize_text_field(wp_unslash($_SERVER['HTTP_X_WEBHOOK_TIMESTAMP'])) : '';

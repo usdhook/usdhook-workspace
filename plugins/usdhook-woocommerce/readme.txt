@@ -1,6 +1,6 @@
 === USDHook for WooCommerce ===
 Contributors: usdhook
-Tags: woocommerce, usdt, usdc, stablecoin, non-custodial, crypto payment
+Tags: woocommerce, usdt, usdc, stablecoin, crypto
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 7.4
@@ -36,16 +36,19 @@ Funds travel **directly from the customer's wallet to your own watch-only wallet
 
 == External Services ==
 
-This plugin connects your WooCommerce store to the USDHook payment gateway URL that you configure in the plugin settings (either your own self-hosted USDHook server or a hosted USDHook service such as `https://usdhook.com`).
+This plugin connects your WooCommerce store to the **USDHook payment gateway URL** that you explicitly configure in the plugin settings. When connected to your own self-hosted open-source USDHook server, no data is sent to any third-party service. If you configure a third-party hosted USDHook endpoint, requests are sent to that operator's server under their terms and privacy policy.
 
 * **When data is sent**:
-  1. When an administrator clicks **Test Connection** in WooCommerce settings (`GET /v1/project`).
-  2. When a customer places an order using USDHook (`POST /v1/orders` and `GET /v1/orders/{order_id}`).
+  1. When an administrator clicks **Test Connection & Fetch Enabled Chains** in WooCommerce settings (`GET /v1/project`).
+  2. When a customer initiates checkout or retries payment using USDHook (`POST /v1/orders` and `GET /v1/orders/{order_id}`).
+  3. Inbound payment confirmation webhooks are sent from your configured USDHook gateway back to your store's WooCommerce API endpoint (`/?wc-api=wc_gateway_usdhook`).
 * **What data is sent**:
-  * Order reference ID (`merchant_order_id`), order currency (`fiat_currency`), order total (`fiat_amount`), optional preferred chain/asset, return URL (`redirect_url`), webhook callback URL (`notify_url`), and internal WooCommerce order key metadata. No customer personal data (name, email, phone, or shipping address) is transmitted.
-* **Service Links**:
-  * Website & Documentation: https://usdhook.com
-  * Open-Source Server Repository: https://github.com/usdhook/usdhook-workspace
+  * Order reference ID (`merchant_order_id`), order currency (`fiat_currency`), order total (`fiat_amount`), optional preferred chain/asset, return URL (`redirect_url`), webhook callback URL (`notify_url`), and internal WooCommerce order key metadata.
+  * **No customer personally identifiable information (PII)** — such as customer name, email, phone number, billing address, or shipping address — is transmitted to USDHook.
+* **Service & Documentation Links**:
+  * Project Website & Documentation: https://usdhook.com
+  * Open-Source Server Repository (AGPL-3.0): https://github.com/usdhook/usdhook-workspace
+  * Privacy & Non-Custodial Architecture Details: https://github.com/usdhook/usdhook-workspace/blob/main/README.md
 
 == Frequently Asked Questions ==
 
