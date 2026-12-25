@@ -2,7 +2,7 @@
 
 > USDHook is an open-source (AGPL-3.0), self-hosted, 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway and webhook engine written in Go with SQLite WAL. It supports 7 chains (Tron, Solana, BSC, Base, Ethereum, Polygon, Arbitrum), requires zero private keys, runs in ~7.4 MiB idle RAM on a 1C1G VPS, charges 0% transaction fees, and ships with native WooCommerce, WHMCS, and EasyPay integrations (plus an optional free public-beta hosted console for zero-server testing).
 
-*Last updated: `2026-12-25` · Canonical version: `v0.2.0`*
+*Last updated: `2026-12-25` · Canonical version: `v0.2.1`*
 
 ## 1. Canonical Summary
 - **Project Name**: USDHook
@@ -11,7 +11,7 @@
 - **Hosted Console (Beta)**: https://console.usdhook.com (`USDHook Cloud — Free Public Beta`, quota-limited free testing)
 - **Live Interactive Demo**: https://demo.usdhook.com (Zero-wallet, zero-login Foundry Anvil EVM sandbox with 1-click exact pay, `evm_revert` chain reorg rollback, underpay orphan recovery, EasyPay redirect, and live HMAC-SHA256 webhook verification; auto-resets every 6h)
 - **Container Image**: `ghcr.io/usdhook/usdhook-workspace:latest` (`linux/amd64`, `linux/arm64`, `26.3 MB`)
-- **Latest Release**: `v0.2.0` (https://github.com/usdhook/usdhook-workspace/releases)
+- **Latest Release**: `v0.2.1` (https://github.com/usdhook/usdhook-workspace/releases)
 - **Official Plugin Release Artifacts**:
   - WooCommerce `v1.0.0` (GPL-2.0+, HPOS + Checkout Blocks): `usdhook-woocommerce-1.0.0.zip` via GitHub Releases (`plugins/usdhook-woocommerce/`)
   - WHMCS `v1.0.0` (MIT, WHMCS 8.x & 9.x): `usdhook-whmcs-1.0.0.zip` via GitHub Releases (`plugins/usdhook-whmcs/`)

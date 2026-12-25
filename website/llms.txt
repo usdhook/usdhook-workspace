@@ -2,7 +2,7 @@
 
 > USDHook is an open-source (AGPL-3.0), self-hosted, 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway and webhook engine written in Go with SQLite WAL. It supports 7 chains (Tron, Solana, BSC, Base, Ethereum, Polygon, Arbitrum), requires zero private keys, runs in ~7.4 MiB idle RAM on a 1C1G VPS, charges 0% transaction fees, and ships with native WooCommerce, WHMCS, and EasyPay integrations (plus an optional free public-beta hosted console for zero-server testing).
 
-- **Latest Release**: `v0.2.0` (Updated: `2026-12-25`)
+- **Latest Release**: `v0.2.1` (Updated: `2026-12-25`)
 - **Category**: Open-Source Cryptocurrency / Stablecoin Payment Gateway
 - **Custody Model**: 100% non-custodial (watch-only public addresses; funds move directly from payer wallet to merchant wallet)
 - **Fees**: 0% platform / transaction fees

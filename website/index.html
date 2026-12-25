@@ -347,7 +347,7 @@
           </div>
           <div class="metric-cell">
             <div class="metric-value">26.3 MB</div>
-            <div class="metric-label">Docker image · ~7.4 MiB idle RAM</div>
+            <div class="metric-label">~7.4 MiB idle · 290 QPS &amp; 500 SSE (1C1G)</div>
           </div>
         </div>
       </div>
@@ -368,6 +368,7 @@
               </p>
               <ul class="track-points">
                 <li><strong>26.3 MB multi-arch Docker image</strong> (<code>~7.4 MiB</code> idle RAM) with optional Caddy automatic HTTPS + SSE.</li>
+                <li><strong>1C1G verified performance</strong>: <code>290 QPS</code> peak mixed API, <code>500</code> live SSE streams, <code>640 webhooks/s</code> (<code>0</code> SQLite lock errors).</li>
                 <li><strong>HMAC-SHA256 REST API</strong> (<code>/v1/orders</code>, <code>/v1/project</code>), Transactional Outbox webhooks, and native EasyPay.</li>
                 <li><strong>AGPL-3.0 open-source</strong>: external HTTP API, Webhook, or EasyPay integration does not trigger AGPL copyleft.</li>
               </ul>
@@ -375,7 +376,7 @@
             <div class="track-foot">
               <div class="track-actions">
                 <a class="btn btn-primary btn-sm" href="#quickstart">3-Min Docker Quick Start →</a>
-                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">Binaries &amp; Releases (v0.2.0)</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">Binaries &amp; Releases (v0.2.1)</a>
               </div>
               <p class="track-note">Best for SaaS backends, indie developers, custom checkouts, and mission-critical production revenue.</p>
             </div>
@@ -800,7 +801,7 @@
               </tr>
               <tr>
                 <th scope="row">Hosting Footprint</th>
-                <td class="col-highlight">Single Go binary + SQLite (~7.4 MiB idle, 1C1G VPS)</td>
+                <td class="col-highlight">Single Go binary + SQLite (~7.4 MiB idle · 290 QPS &amp; 500 SSE on 1C1G)</td>
                 <td>Docker / K8s + heavier chain daemons</td>
                 <td>Closed SaaS / Paid license</td>
                 <td>SaaS only (no self-host)</td>

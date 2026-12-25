@@ -347,7 +347,7 @@
           </div>
           <div class="metric-cell">
             <div class="metric-value">26.3 MB</div>
-            <div class="metric-label">Docker 镜像 · 实测空载 ~7.4 MiB 内存</div>
+            <div class="metric-label">~7.4 MiB 空载 · 1C1G 实测 290 QPS / 500 SSE</div>
           </div>
         </div>
       </div>
@@ -368,6 +368,7 @@
               </p>
               <ul class="track-points">
                 <li><strong>26.3 MB 多架构预构建镜像</strong>（空载仅 <code>~7.4 MiB</code> 内存），自带可选 Caddy 自动 HTTPS + 无缓冲 SSE。</li>
+                <li><strong>1C1G 极限实测</strong>：峰值 <code>290 QPS</code>、<code>500</code> 并发 SSE 长连接、<code>640 条/秒</code> Webhook 推送（<code>0</code> 锁库、<code>0</code> OOM）。</li>
                 <li><strong>HMAC-SHA256 REST API</strong>（<code>/v1/orders</code>、<code>/v1/project</code>）、事务发件箱 Webhook 与原生易支付。</li>
                 <li><strong>AGPL-3.0 开源</strong>：你的商业网站或发卡站通过 HTTP API / Webhook / 易支付对接，不触发 AGPL 传染。</li>
               </ul>
@@ -375,7 +376,7 @@
             <div class="track-foot">
               <div class="track-actions">
                 <a class="btn btn-primary btn-sm" href="#quickstart">3 分钟 Docker 部署 →</a>
-                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">下载发布包 (v0.2.0)</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">下载发布包 (v0.2.1)</a>
               </div>
               <p class="track-note">适合独立开发者、SaaS、发卡站及所有对稳定性与自主可控有要求的关键生产业务。</p>
             </div>
@@ -800,7 +801,7 @@
               </tr>
               <tr>
                 <th scope="row">部署门槛</th>
-                <td class="col-highlight">单 Go 二进制 + SQLite（~7.4 MiB 空载，1C1G VPS）</td>
+                <td class="col-highlight">单 Go 二进制 + SQLite（~7.4 MiB 空载 · 1C1G 实测 290 QPS / 500 SSE）</td>
                 <td>Go + MySQL + Redis 多组件</td>
                 <td>闭源付费授权</td>
                 <td>仅 SaaS 不可自托管</td>
