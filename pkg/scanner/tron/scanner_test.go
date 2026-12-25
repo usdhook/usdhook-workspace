@@ -204,3 +204,204 @@ func TestTronScanner_RejectsApprovalEvent(t *testing.T) {
 		t.Fatalf("expected Approval event to be rejected and only Transfer kept, got %+v", evs)
 	}
 }
+
+func TestTronScanner_LightweightGetBlock_HappyPath(t *testing.T) {
+	t.Setenv("ALLOW_PRIVATE_RPC", "true")
+	var getBlockCalls atomic.Int32
+	var legacyCalls atomic.Int32
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch r.URL.Path {
+		case "/wallet/getblock":
+			getBlockCalls.Add(1)
+			var req map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				t.Errorf("decode getblock body: %v", err)
+			}
+			detail, ok := req["detail"].(bool)
+			if !ok || detail {
+				t.Errorf("expected detail=false, got %#v", req["detail"])
+			}
+			if idOrNum, hasID := req["id_or_num"]; hasID {
+				if idOrNum != "65001234" {
+					t.Errorf("expected id_or_num=\"65001234\", got %#v", idOrNum)
+				}
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"blockID": "0000000003dfe2b2abcdef",
+				})
+				return
+			}
+			_ = json.NewEncoder(w).Encode(map[string]any{
+				"blockID": "0000000003dfe2b2head",
+				"block_header": map[string]any{
+					"raw_data": map[string]any{
+						"number": 65001234,
+					},
+				},
+			})
+		case "/wallet/getnowblock", "/wallet/getblockbynum":
+			legacyCalls.Add(1)
+			w.WriteHeader(http.StatusInternalServerError)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+
+	sc, err := NewScanner([]string{srv.URL}, "")
+	if err != nil {
+		t.Fatalf("new scanner: %v", err)
+	}
+
+	latest, err := sc.GetLatestBlock(context.Background())
+	if err != nil {
+		t.Fatalf("GetLatestBlock failed: %v", err)
+	}
+	if latest != 65001234 {
+		t.Fatalf("expected latest block 65001234, got %d", latest)
+	}
+
+	hash := sc.lookupBlockHash(context.Background(), 65001234)
+	if hash != "0000000003dfe2b2abcdef" {
+		t.Fatalf("expected blockID 0000000003dfe2b2abcdef, got %q", hash)
+	}
+	if got := getBlockCalls.Load(); got != 2 {
+		t.Fatalf("expected 2 /wallet/getblock calls, got %d", got)
+	}
+	if got := legacyCalls.Load(); got != 0 {
+		t.Fatalf("expected 0 legacy calls on happy path, got %d", got)
+	}
+}
+
+func TestTronScanner_LightweightGetBlock_FallbackOnEmptyAndErrorWithoutCircuitTrip(t *testing.T) {
+	t.Setenv("ALLOW_PRIVATE_RPC", "true")
+
+	cases := []struct {
+		name           string
+		getBlockHandle func(w http.ResponseWriter)
+	}{
+		{
+			name: "http_404",
+			getBlockHandle: func(w http.ResponseWriter) {
+				w.WriteHeader(http.StatusNotFound)
+			},
+		},
+		{
+			name: "http_405",
+			getBlockHandle: func(w http.ResponseWriter) {
+				w.WriteHeader(http.StatusMethodNotAllowed)
+			},
+		},
+		{
+			name: "empty_json_object",
+			getBlockHandle: func(w http.ResponseWriter) {
+				_, _ = w.Write([]byte(`{}`))
+			},
+		},
+		{
+			name: "zero_block_number_and_empty_blockid",
+			getBlockHandle: func(w http.ResponseWriter) {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"blockID":      "",
+					"block_header": map[string]any{"raw_data": map[string]any{"number": 0}},
+				})
+			},
+		},
+		{
+			name: "rpc_error_payload",
+			getBlockHandle: func(w http.ResponseWriter) {
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"Error": "this api is not supported",
+				})
+			},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var primaryGetBlockCalls atomic.Int32
+			var primaryLegacyNowCalls atomic.Int32
+			var primaryLegacyNumCalls atomic.Int32
+			var backupCalls atomic.Int32
+
+			primary := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.Header().Set("Content-Type", "application/json")
+				switch r.URL.Path {
+				case "/wallet/getblock":
+					primaryGetBlockCalls.Add(1)
+					tc.getBlockHandle(w)
+				case "/wallet/getnowblock":
+					primaryLegacyNowCalls.Add(1)
+					_ = json.NewEncoder(w).Encode(map[string]any{
+						"block_header": map[string]any{
+							"raw_data": map[string]any{"number": 70001000},
+						},
+					})
+				case "/wallet/getblockbynum":
+					primaryLegacyNumCalls.Add(1)
+					_ = json.NewEncoder(w).Encode(map[string]any{
+						"blockID": "00000000042c20f8legacy",
+					})
+				default:
+					w.WriteHeader(http.StatusNotFound)
+				}
+			}))
+			defer primary.Close()
+
+			backup := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				backupCalls.Add(1)
+				w.Header().Set("Content-Type", "application/json")
+				_ = json.NewEncoder(w).Encode(map[string]any{
+					"blockID": "backup_should_not_be_used",
+					"block_header": map[string]any{
+						"raw_data": map[string]any{"number": 99999999},
+					},
+				})
+			}))
+			defer backup.Close()
+
+			sc, err := NewScanner([]string{primary.URL, backup.URL}, "")
+			if err != nil {
+				t.Fatalf("new scanner: %v", err)
+			}
+
+			// First call probes /wallet/getblock once, degrades cleanly, and falls back to primary /wallet/getnowblock.
+			blk1, err := sc.GetLatestBlock(context.Background())
+			if err != nil {
+				t.Fatalf("first GetLatestBlock failed: %v", err)
+			}
+			if blk1 != 70001000 {
+				t.Fatalf("expected block 70001000 from primary, got %d", blk1)
+			}
+
+			// Second GetLatestBlock & lookupBlockHash should stay pinned on primary AND skip /wallet/getblock during backoff.
+			blk2, err := sc.GetLatestBlock(context.Background())
+			if err != nil || blk2 != 70001000 {
+				t.Fatalf("second GetLatestBlock failed: blk=%d err=%v", blk2, err)
+			}
+			hash := sc.lookupBlockHash(context.Background(), 70001000)
+			if hash != "00000000042c20f8legacy" {
+				t.Fatalf("expected legacy block hash, got %q", hash)
+			}
+
+			if got := backupCalls.Load(); got != 0 {
+				t.Fatalf("healthy primary was falsely circuit-broken and failed over to backup (%d backup calls)", got)
+			}
+			if got := primaryGetBlockCalls.Load(); got != 1 {
+				t.Fatalf("expected exactly 1 /wallet/getblock probe before backoff, got %d", got)
+			}
+			if got := primaryLegacyNowCalls.Load(); got != 2 {
+				t.Fatalf("expected 2 /wallet/getnowblock calls on primary, got %d", got)
+			}
+			if got := primaryLegacyNumCalls.Load(); got != 1 {
+				t.Fatalf("expected 1 /wallet/getblockbynum call on primary, got %d", got)
+			}
+			// Verify RPCPool still pins primary.
+			picked, err := sc.rpc.Pool.Pick()
+			if err != nil || picked != primary.URL {
+				t.Fatalf("expected RPCPool to remain pinned on primary %s, got %s (err=%v)", primary.URL, picked, err)
+			}
+		})
+	}
+}

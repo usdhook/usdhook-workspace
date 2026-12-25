@@ -1,10 +1,16 @@
 package tron
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/usdhook/usdhook-workspace/pkg/chain"
@@ -19,9 +25,11 @@ func init() {
 }
 
 const (
-	tronInitialLookback = 30 * time.Minute
-	tronOverlapWindow   = 60 * time.Second
-	tronMaxPagesPerScan = 20
+	tronInitialLookback          = 30 * time.Minute
+	tronOverlapWindow            = 60 * time.Second
+	tronMaxPagesPerScan          = 20
+	tronMaxGetBlockResponseBytes = 4 << 20
+	tronGetBlockRetryBackoff     = 10 * time.Minute
 )
 
 type txBlockInfo struct {
@@ -29,11 +37,25 @@ type txBlockInfo struct {
 	blockHash   string
 }
 
+type tronBlockResp struct {
+	BlockID     string `json:"blockID"`
+	Error       string `json:"Error"`
+	BlockHeader struct {
+		RawData struct {
+			Number uint64 `json:"number"`
+		} `json:"raw_data"`
+	} `json:"block_header"`
+}
+
 type Scanner struct {
 	rpc        *scanner.RPCClient
 	tokens     []chain.TokenMeta
 	txCache    *scanner.LRUCache[string, txBlockInfo]
 	lastSeenTS *scanner.LRUCache[string, int64]
+
+	getBlockMu               sync.Mutex
+	getBlockUnsupportedUntil map[string]time.Time
+	getBlockBackoff          time.Duration
 }
 
 func NewScanner(rpcURLs []string, apiKey string) (*Scanner, error) {
@@ -52,30 +74,128 @@ func NewScanner(rpcURLs []string, apiKey string) (*Scanner, error) {
 		headers = map[string]string{"TRON-PRO-API-KEY": k}
 	}
 	return &Scanner{
-		rpc:        scanner.NewRPCClient(rpcURLs, 12*time.Second, headers),
-		tokens:     tokens,
-		txCache:    scanner.NewLRUCache[string, txBlockInfo](5000),
-		lastSeenTS: scanner.NewLRUCache[string, int64](4096),
+		rpc:                      scanner.NewRPCClient(rpcURLs, 12*time.Second, headers),
+		tokens:                   tokens,
+		txCache:                  scanner.NewLRUCache[string, txBlockInfo](5000),
+		lastSeenTS:               scanner.NewLRUCache[string, int64](4096),
+		getBlockUnsupportedUntil: make(map[string]time.Time),
+		getBlockBackoff:          tronGetBlockRetryBackoff,
 	}, nil
 }
 
 func (s *Scanner) ChainID() string { return "tron" }
 
-func (s *Scanner) GetLatestBlock(ctx context.Context) (uint64, error) {
-	var resp struct {
-		BlockHeader struct {
-			RawData struct {
-				Number uint64 `json:"number"`
-			} `json:"raw_data"`
-		} `json:"block_header"`
+func (s *Scanner) isGetBlockSupported(endpoint string) bool {
+	s.getBlockMu.Lock()
+	defer s.getBlockMu.Unlock()
+	until, ok := s.getBlockUnsupportedUntil[endpoint]
+	if !ok {
+		return true
 	}
-	if err := s.rpc.DoJSON(ctx, "POST", "/wallet/getnowblock", map[string]any{}, &resp); err != nil {
+	if time.Now().After(until) {
+		delete(s.getBlockUnsupportedUntil, endpoint)
+		return true
+	}
+	return false
+}
+
+func (s *Scanner) markGetBlockUnsupported(endpoint string) {
+	if endpoint == "" {
+		return
+	}
+	backoff := s.getBlockBackoff
+	if backoff <= 0 {
+		backoff = tronGetBlockRetryBackoff
+	}
+	s.getBlockMu.Lock()
+	s.getBlockUnsupportedUntil[endpoint] = time.Now().Add(backoff)
+	s.getBlockMu.Unlock()
+}
+
+type getBlockProbeStatus uint8
+
+const (
+	probeOK getBlockProbeStatus = iota
+	probeSkipped
+	probeUnsupported
+	probeSoftFail
+	probeTransportErr
+)
+
+// callLightweightGetBlock probes POST /wallet/getblock with detail=false directly on the
+// currently pinned endpoint so legacy nodes that do not support /wallet/getblock (400/404/405/500/501
+// or empty/error payloads) degrade cleanly without falsely tripping RPCPool circuit breakers.
+func (s *Scanner) callLightweightGetBlock(ctx context.Context, body map[string]any) (resp tronBlockResp, endpoint string, status getBlockProbeStatus) {
+	base, err := s.rpc.Pool.Pick()
+	if err != nil {
+		return resp, "", probeTransportErr
+	}
+	if !s.isGetBlockSupported(base) {
+		return resp, base, probeSkipped
+	}
+	rawBody, err := json.Marshal(body)
+	if err != nil {
+		return resp, base, probeTransportErr
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, strings.TrimRight(base, "/")+"/wallet/getblock", bytes.NewReader(rawBody))
+	if err != nil {
+		return resp, base, probeTransportErr
+	}
+	req.Header.Set("Content-Type", "application/json")
+	for k, v := range s.rpc.Headers {
+		req.Header.Set(k, v)
+	}
+	httpResp, err := s.rpc.Client.Do(req)
+	if err != nil {
+		s.rpc.Pool.ReportFailure(base)
+		return resp, base, probeTransportErr
+	}
+	switch httpResp.StatusCode {
+	case http.StatusBadRequest, http.StatusNotFound, http.StatusMethodNotAllowed, http.StatusNotImplemented:
+		scanner.DrainAndClose(httpResp.Body)
+		s.markGetBlockUnsupported(base)
+		return resp, base, probeUnsupported
+	case http.StatusInternalServerError:
+		// Some older FullNode builds return 500 on unknown /wallet/getblock; do not trip circuit breaker yet.
+		scanner.DrainAndClose(httpResp.Body)
+		return resp, base, probeSoftFail
+	}
+	if httpResp.StatusCode < 200 || httpResp.StatusCode >= 300 {
+		scanner.DrainAndClose(httpResp.Body)
+		s.rpc.Pool.ReportFailure(base)
+		return resp, base, probeTransportErr
+	}
+	decErr := json.NewDecoder(io.LimitReader(httpResp.Body, tronMaxGetBlockResponseBytes)).Decode(&resp)
+	scanner.DrainAndClose(httpResp.Body)
+	if decErr != nil {
+		s.rpc.Pool.ReportFailure(base)
+		return resp, base, probeTransportErr
+	}
+	if strings.TrimSpace(resp.Error) != "" {
+		return resp, base, probeSoftFail
+	}
+	return resp, base, probeOK
+}
+
+func (s *Scanner) GetLatestBlock(ctx context.Context) (uint64, error) {
+	resp, ep, status := s.callLightweightGetBlock(ctx, map[string]any{"detail": false})
+	if status == probeOK && resp.BlockHeader.RawData.Number > 0 {
+		s.rpc.Pool.ReportSuccess(ep)
+		return resp.BlockHeader.RawData.Number, nil
+	}
+
+	var legacy tronBlockResp
+	if err := s.rpc.DoJSON(ctx, "POST", "/wallet/getnowblock", map[string]any{}, &legacy); err != nil {
 		return 0, err
 	}
-	if resp.BlockHeader.RawData.Number == 0 {
+	if legacy.BlockHeader.RawData.Number == 0 {
 		return 0, fmt.Errorf("tron getnowblock returned block 0")
 	}
-	return resp.BlockHeader.RawData.Number, nil
+	// Only mark unsupported when the probe returned an empty/zero/RPC-error/500 payload, not on transient network failures.
+	if status == probeOK || status == probeSoftFail {
+		s.markGetBlockUnsupported(ep)
+	}
+	return legacy.BlockHeader.RawData.Number, nil
 }
 
 func (s *Scanner) ScanBlockRange(ctx context.Context, fromBlock, toBlock uint64, watchAddresses []string) ([]domain.TransferEvent, error) {
@@ -224,11 +344,23 @@ func (s *Scanner) GetTxStatus(ctx context.Context, txHash string) (uint64, strin
 
 func (s *Scanner) lookupBlockHash(ctx context.Context, blockNum uint64) string {
 	// Always fetch canonical blockID without stale caching so reorg blockHash mismatches are detected.
-	var resp struct {
+	resp, ep, status := s.callLightweightGetBlock(ctx, map[string]any{
+		"id_or_num": strconv.FormatUint(blockNum, 10),
+		"detail":    false,
+	})
+	if status == probeOK && resp.BlockID != "" {
+		s.rpc.Pool.ReportSuccess(ep)
+		return resp.BlockID
+	}
+
+	var legacy struct {
 		BlockID string `json:"blockID"`
 	}
-	if err := s.rpc.DoJSON(ctx, "POST", "/wallet/getblockbynum", map[string]uint64{"num": blockNum}, &resp); err != nil {
+	if err := s.rpc.DoJSON(ctx, "POST", "/wallet/getblockbynum", map[string]uint64{"num": blockNum}, &legacy); err != nil {
 		return ""
 	}
-	return resp.BlockID
+	if legacy.BlockID != "" && (status == probeOK || status == probeSoftFail) {
+		s.markGetBlockUnsupported(ep)
+	}
+	return legacy.BlockID
 }
