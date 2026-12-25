@@ -49,10 +49,23 @@ Funds go **directly from the customer's wallet to your own wallet address**. USD
 | **Custody Model** | 100% Non-custodial (watch-only) | Self-hosted (hot keys / HD wallets) | Non-custodial | Custodial (0.5%+ fee) | Non-custodial |
 | **Transaction Fee** | **0%** | 0% | 0% (Paid SaaS / \$300/mo self-host) | 0.5% – 1% | 0% |
 | **Multi-Chain USDT/USDC** | Tron, Solana, BSC, Base, Ethereum, Polygon, Arbitrum | Multi-chain (+ BTC & altcoins) | Yes | Yes | BTC/LN focused |
-| **Deployment Footprint** | Single Go binary + SQLite (`~7.4 MiB` idle, `1C1G VPS`) | Docker / K8s + heavier chain daemons | Closed SaaS / Paid license | SaaS only | Heavy full-node stack |
+| **Deployment Footprint** | Single Go binary + SQLite (`~7.4 MiB` idle · `290 QPS` & `500 SSE` on `1C1G`) | Docker / K8s + heavier chain daemons | Closed SaaS / Paid license | SaaS only | Heavy full-node stack |
 | **Reorg & Orphan Tx Guard** | Built-in Reorg rollback + Orphan 1-click bind | Confirmation tracking | Partial | Managed | Built-in (BTC) |
 | **Plugins & EasyPay** | WooCommerce v1.0.0, WHMCS v1.0.0, native EasyPay | WooCommerce / WHMCS | EasyPay | Custodial plugins | WooCommerce / WHMCS (BTC) |
 | **Local Sandbox / Faucet** | Foundry Anvil (`:8545`) + Web Faucet (`:8546`) | Testnets | No | Sandbox API | Regtest |
+
+### Verified 1C1G Container Benchmarks (Go + SQLite WAL Core Engine)
+
+Measured in a strictly capped **`1.0 vCPU / 1024 MiB RAM / 0 Swap`** Docker container (local EVM mockchain, zero `SQLITE_BUSY`, zero `OOMKilled`):
+
+| Workload | Measured Result (1C1G) | Notes |
+| :--- | :--- | :--- |
+| **Mixed REST API** (`70%` create order / `20%` query / `10%` checkout) | **290.2 QPS peak** (`P50 9.0ms`, `P95 98.4ms`) | `30,976` total requests across 10–150 workers; `0` errors / `0` DB lock errors |
+| **Live Checkout SSE Streams** (`/v1/checkout/{token}/events`) | **500 concurrent streams** (`0` drops) | Event-driven `OrderHub`; `~20 MiB` delta RAM (`~40 KiB/stream`), `<4%` idle CPU |
+| **Transactional Outbox Webhooks** (HMAC-SHA256) | **639.8 webhooks/s** (`1,000/1,000` verified) | Fair multi-tenant queue isolates 3s slow endpoints (`605.9/s` healthy throughput) |
+| **On-Chain Settlement & Reorg E2E** (`300` orders / `50` wallets) | **100% accuracy** (`0` lag blocks) | `195` exact paid, `30` overpaid, `15` reorg rollbacks, `30` orphan captures, `30` unpaid |
+
+> *Production throughput on budget cloud VPS instances also depends on disk IOPS and external RPC provider latency; we recommend sizing 1C1G production workloads around `80–120 QPS` and `300–500` concurrent SSE buyers.*
 
 ### When NOT to Use USDHook
 

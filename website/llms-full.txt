@@ -57,6 +57,12 @@ Measured directly against the published `ghcr.io/usdhook/usdhook-workspace:lates
 | **Supported Networks & Contracts** | **7 chains / 12 stablecoin contracts** | Tron, Solana, BSC, Base, Ethereum, Polygon PoS, Arbitrum One |
 | **Platform / Transaction Fee** | **0%** | Direct payer-to-merchant on-chain transfers |
 | **Stored Private Keys** | **0** | Watch-only public addresses only |
+| **1C1G Mixed REST API Throughput** | **290.2 QPS peak** (`P50 9.0ms`, `P95 98.4ms`) | Strict `1.0 vCPU / 1 GiB RAM / 0 Swap` container; `30,976` requests (`70%` create / `20%` query / `10%` checkout), `0` `SQLITE_BUSY`, `0` 5xx |
+| **1C1G Concurrent SSE Checkout Streams** | **500 streams** (`0` drops, `~20 MiB` delta RAM) | Event-driven `OrderHub` (`~40 KiB/stream`, `<4%` steady-state CPU) |
+| **1C1G Outbox Webhook Throughput** | **639.8 webhooks/s** (`1,000/1,000` HMAC OK) | Fair round-robin scheduling sustains `605.9 webhooks/s` (`P50 114.7ms`) for healthy tenants even beside 3s slow endpoints |
+| **1C1G Settlement & Reorg E2E** | **100% accuracy** (`300` orders / `50` addresses) | `195` exact paid, `30` overpaid, `15` reorg rollbacks, `30` underpaid orphan captures, `30` unpaid; `0` scanner lag blocks |
+
+*Benchmark caveat: Local Docker load tests use local SSD storage and a local EVM mockchain; real production VPS throughput also depends on cloud disk IOPS and upstream RPC latency. Recommended safe production envelope on a 1C1G VPS: `80–120 QPS` and `300–500` concurrent SSE checkout streams.*
 
 ## 5. Comparison vs Alternatives
 | Feature | USDHook (Open-Source CE) | SHKeeper (Open-Source) | EPUSDT (Open-Source) | NOWPayments (Custodial) | BTCPay Server |
