@@ -229,13 +229,33 @@ func (d *Dispatcher) Run(ctx context.Context) {
 		return dispatched
 	}
 
+	countDispatchable := func() int {
+		n := 0
+		for tid, q := range pendingByTenant {
+			limit := d.resolveTenantLimit(tid)
+			if limit == 0 || tenantInFlight[tid] < limit {
+				n += len(q)
+			}
+		}
+		return n
+	}
+
+	const maxBufferedQueued = webhookBatchSize * 8
+
 	refillAndDispatch := func() {
 		for burst := 0; burst < 4 && ctx.Err() == nil; burst++ {
 			dispatchReady()
-			if globalInFlight >= webhookConcurrency || totalQueued >= webhookBatchSize {
+			if globalInFlight >= webhookConcurrency || totalQueued >= maxBufferedQueued {
 				return
 			}
-			claimLimit := webhookBatchSize - totalQueued
+			dispatchable := countDispatchable()
+			if dispatchable >= webhookBatchSize {
+				return
+			}
+			claimLimit := webhookBatchSize - dispatchable
+			if avail := maxBufferedQueued - totalQueued; claimLimit > avail {
+				claimLimit = avail
+			}
 			if claimLimit <= 0 {
 				return
 			}
@@ -288,7 +308,7 @@ func (d *Dispatcher) Run(ctx context.Context) {
 				delete(tenantInFlight, tid)
 			}
 			dispatchReady()
-			if globalInFlight < webhookConcurrency && totalQueued < webhookConcurrency {
+			if globalInFlight < webhookConcurrency && countDispatchable() < webhookConcurrency {
 				refillAndDispatch()
 			}
 		case <-d.nudgeCh:

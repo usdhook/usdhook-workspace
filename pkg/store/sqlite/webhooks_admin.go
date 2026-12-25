@@ -68,17 +68,11 @@ func scanAdminUser(rs rowScanner) (*domain.AdminUser, error) {
 }
 
 // ClaimDueWebhooks atomically claims up to limit due webhooks in a single UPDATE ... RETURNING statement,
-// capping claims per tenant so a single slow tenant cannot monopolize a batch (anti-HoL).
+// using round-robin ordering across tenants (rn ASC, next_retry_at ASC) so a single slow or backlogged
+// tenant cannot monopolize a batch (anti-HoL) while single-tenant CE still claims full batches.
 func (q *repo) ClaimDueWebhooks(ctx context.Context, now time.Time, lease time.Duration, limit int) ([]*domain.WebhookDelivery, error) {
 	if limit <= 0 || limit > 100 {
 		limit = 20
-	}
-	perTenantCap := limit
-	if limit >= 8 {
-		perTenantCap = limit / 4
-		if perTenantCap < 4 {
-			perTenantCap = 4
-		}
 	}
 	ts := now.UTC()
 	lockUntil := ts.Add(lease)
@@ -94,11 +88,10 @@ func (q *repo) ClaimDueWebhooks(ctx context.Context, now time.Time, lease time.D
 		SET status = 'delivering', locked_until = ?
 		WHERE id IN (
 			SELECT id FROM due
-			WHERE rn <= ?
-			ORDER BY next_retry_at ASC LIMIT ?
+			ORDER BY rn ASC, next_retry_at ASC LIMIT ?
 		)
 		RETURNING `+webhookCols,
-		ts, ts, lockUntil, perTenantCap, limit,
+		ts, ts, lockUntil, limit,
 	)
 	if err != nil {
 		return nil, err

@@ -71,7 +71,11 @@ func buildSQLiteDSN(dsn string, readOnly bool) string {
 	if readOnly {
 		params = append(params, "_pragma=query_only(ON)")
 	} else {
-		params = append(params, "_txlock=immediate")
+		params = append(params,
+			"_txlock=immediate",
+			"_pragma=wal_autocheckpoint(1000)",
+			"_pragma=journal_size_limit(67108864)",
+		)
 	}
 	return dsn + sep + strings.Join(params, "&")
 }
