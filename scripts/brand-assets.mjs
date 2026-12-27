@@ -16,9 +16,11 @@
  */
 
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -83,6 +85,123 @@ const CANONICAL_SVGS = {
   <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="356" cy="138" r="34" fill="#FFFFFF"/>
 </svg>\n`,
+
+  'usdhook-mark-black.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <path d="${CANONICAL_PATH_512}" stroke="#09090B" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="356" cy="138" r="34" fill="#09090B"/>
+</svg>\n`,
+
+  'usdhook-wordmark-light.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" fill="none">
+  <defs>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(20, 24) scale(0.21875)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="158" y="109" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2.5">USDHook</text>
+</svg>\n`,
+
+  'usdhook-wordmark-dark.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" fill="none">
+  <defs>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(20, 24) scale(0.21875)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="158" y="109" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2.5">USDHook</text>
+</svg>\n`,
+
+  'usdhook-banner-1500x500.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500" fill="none">
+  <defs>
+    <linearGradient id="uh-canvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09090B"/>
+      <stop offset="100%" stop-color="#111114"/>
+    </linearGradient>
+    <radialGradient id="uh-glow-indigo" cx="50%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uh-glow-emerald" cx="76%" cy="84%" r="38%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <pattern id="uh-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1500" height="500" fill="url(#uh-canvas)"/>
+  <rect width="1500" height="500" fill="url(#uh-grid)"/>
+  <rect width="1500" height="500" fill="url(#uh-glow-indigo)"/>
+  <rect width="1500" height="500" fill="url(#uh-glow-emerald)"/>
+  <g transform="translate(502, 86) scale(0.1875)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="626" y="160" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2.4">USDHook</text>
+  <rect x="498" y="218" width="504" height="46" rx="23" fill="#34D399" fill-opacity="0.12" stroke="#34D399" stroke-opacity="0.38" stroke-width="1.5"/>
+  <text x="750" y="248" text-anchor="middle" fill="#34D399" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="0.2">0% Fees  ·  100% Non-Custodial  ·  Self-Hosted</text>
+  <text x="750" y="324" text-anchor="middle" fill="#F4F4F5" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="-0.6">Open-Source Multi-Chain Stablecoin Payment Gateway</text>
+  <text x="750" y="378" text-anchor="middle" fill="#A1A1AA" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
+  <text x="750" y="434" text-anchor="middle" fill="#818CF8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600">usdhook.com   |   Single Go Binary + SQLite   |   AGPL-3.0</text>
+</svg>\n`,
+
+  'usdhook-social-preview-1280x640.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
+  <defs>
+    <linearGradient id="uh-canvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09090B"/>
+      <stop offset="100%" stop-color="#111114"/>
+    </linearGradient>
+    <radialGradient id="uh-glow-indigo" cx="22%" cy="20%" r="60%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uh-glow-emerald" cx="84%" cy="80%" r="45%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <pattern id="uh-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#uh-canvas)"/>
+  <rect width="1280" height="640" fill="url(#uh-grid)"/>
+  <rect width="1280" height="640" fill="url(#uh-glow-indigo)"/>
+  <rect width="1280" height="640" fill="url(#uh-glow-emerald)"/>
+  <rect x="32" y="32" width="1216" height="576" rx="24" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5"/>
+  <g transform="translate(96, 88) scale(0.1875)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="216" y="156" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="62" font-weight="800" letter-spacing="-2">USDHook</text>
+  <rect x="96" y="214" width="388" height="46" rx="23" fill="#34D399" fill-opacity="0.12" stroke="#34D399" stroke-opacity="0.38" stroke-width="1.5"/>
+  <text x="290" y="244" text-anchor="middle" fill="#34D399" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600">0% Fees  ·  100% Non-Custodial</text>
+  <text x="96" y="344" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-2">Accept USDT &amp; USDC</text>
+  <text x="96" y="424" fill="#818CF8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8">Directly Into Your Own Wallet.</text>
+  <text x="96" y="486" fill="#D4D4D8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400">Open-source self-hosted payment gateway  ·  Single Go binary + SQLite  ·  Zero private keys</text>
+  <line x1="96" y1="526" x2="1184" y2="526" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="96" y="566" fill="#A1A1AA" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
+  <text x="1184" y="566" text-anchor="end" fill="#818CF8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600">usdhook.com  |  AGPL-3.0</text>
+</svg>\n`,
 };
 
 // Tracked SVG targets inside this repository
@@ -94,6 +213,11 @@ const REPO_SVG_TARGETS = [
   { rel: 'docs/images/usdhook-logo-rounded.svg', canonical: 'usdhook-logo-rounded.svg' },
   { rel: 'website/assets/brand/usdhook-mark-indigo.svg', canonical: 'usdhook-mark-indigo.svg' },
   { rel: 'website/assets/brand/usdhook-mark-white.svg', canonical: 'usdhook-mark-white.svg' },
+  { rel: 'website/assets/brand/usdhook-mark-black.svg', canonical: 'usdhook-mark-black.svg' },
+  { rel: 'website/assets/brand/usdhook-wordmark-light.svg', canonical: 'usdhook-wordmark-light.svg' },
+  { rel: 'website/assets/brand/usdhook-wordmark-dark.svg', canonical: 'usdhook-wordmark-dark.svg' },
+  { rel: 'docs/images/usdhook-wordmark-light.svg', canonical: 'usdhook-wordmark-light.svg' },
+  { rel: 'docs/images/usdhook-wordmark-dark.svg', canonical: 'usdhook-wordmark-dark.svg' },
 ];
 
 // Tracked PNG/ICO parity groups (all files in a group must be byte-identical)
@@ -157,14 +281,51 @@ const REPO_BINARY_GROUPS = [
   },
 ];
 
-// Additional PNGs inside local git-ignored usdhook-brand-kit/png/
+// Additional PNGs inside local git-ignored usdhook-brand-kit/png/ (pure Node SDF)
 const KIT_ONLY_PNGS = [
   { rel: 'usdhook-brand-kit/png/github-avatar-512.png', size: 512, variant: 'square' },
   { rel: 'usdhook-brand-kit/png/usdhook-logo-1024.png', size: 1024, variant: 'square' },
   { rel: 'usdhook-brand-kit/png/usdhook-logo-dark-512.png', size: 512, variant: 'dark' },
   { rel: 'usdhook-brand-kit/png/usdhook-mark-indigo-512.png', size: 512, variant: 'mark-indigo' },
   { rel: 'usdhook-brand-kit/png/usdhook-mark-white-512.png', size: 512, variant: 'mark-white' },
+  { rel: 'usdhook-brand-kit/png/usdhook-mark-black-512.png', size: 512, variant: 'mark-black' },
   { rel: 'usdhook-brand-kit/png/favicon-48x48.png', size: 48, variant: 'rounded' },
+];
+
+// Typography-rich PNGs inside local git-ignored usdhook-brand-kit/png/ (rasterized from canonical SVG)
+const KIT_SVG_RENDERED_PNGS = [
+  {
+    rel: 'usdhook-brand-kit/png/usdhook-wordmark-light-1280x320.png',
+    canonicalSvg: 'usdhook-wordmark-light.svg',
+    width: 1280,
+    height: 320,
+    transparent: true,
+    iconBox: { x: 40, y: 48, size: 224 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/usdhook-wordmark-dark-1280x320.png',
+    canonicalSvg: 'usdhook-wordmark-dark.svg',
+    width: 1280,
+    height: 320,
+    transparent: true,
+    iconBox: { x: 40, y: 48, size: 224 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/social-banner-1500x500.png',
+    canonicalSvg: 'usdhook-banner-1500x500.svg',
+    width: 1500,
+    height: 500,
+    transparent: false,
+    iconBox: { x: 502, y: 86, size: 96 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/github-social-preview-1280x640.png',
+    canonicalSvg: 'usdhook-social-preview-1280x640.svg',
+    width: 1280,
+    height: 640,
+    transparent: false,
+    iconBox: { x: 96, y: 88, size: 96 },
+  },
 ];
 
 // ============================================================================
@@ -360,6 +521,9 @@ function renderBrandPNG(size, variant) {
   } else if (variant === 'mark-white') {
     hookColor = [255, 255, 255];
     dotColor = [255, 255, 255];
+  } else if (variant === 'mark-black') {
+    hookColor = [9, 9, 11]; // #09090B
+    dotColor = [9, 9, 11];
   }
 
   for (let py = 0; py < size; py++) {
@@ -429,8 +593,110 @@ function isDarkBg([r, g, b, a]) {
   return a > 200 && r < 30 && g < 35 && b < 55;
 }
 
+function isBlack([r, g, b, a]) {
+  return a > 160 && r < 30 && g < 30 && b < 35;
+}
+
 function isTransparent([, , , a]) {
   return a < 40;
+}
+
+function findHeadlessBrowser() {
+  const candidates = process.platform === 'win32'
+    ? [
+        'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+        'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+      ]
+    : process.platform === 'darwin'
+      ? [
+          '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+          '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+        ]
+      : ['google-chrome', 'chromium', 'chromium-browser', 'microsoft-edge'];
+  for (const c of candidates) {
+    if (path.isAbsolute(c)) {
+      if (fs.existsSync(c)) return c;
+    } else {
+      const probe = spawnSync('which', [c], { encoding: 'utf8' });
+      if (probe.status === 0 && probe.stdout.trim()) return probe.stdout.trim();
+    }
+  }
+  return null;
+}
+
+function renderSVGToPNG(svgContent, width, height, transparent) {
+  const browser = findHeadlessBrowser();
+  if (!browser) {
+    throw new Error('No headless Chrome/Edge found to rasterize typography SVG to PNG');
+  }
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'usdhook-brand-'));
+  try {
+    const htmlPath = path.join(tmpDir, 'render.html');
+    const outPath = path.join(tmpDir, 'out.png');
+    const scaledSvg = svgContent.replace(
+      /<svg\b([^>]*)>/,
+      `<svg$1 style="display:block;width:${width}px;height:${height}px;">`,
+    );
+    const html = `<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>
+  html, body { margin: 0; padding: 0; width: ${width}px; height: ${height}px; overflow: hidden; background: ${transparent ? 'transparent' : '#09090B'}; }
+</style></head>
+<body>${scaledSvg}</body>
+</html>`;
+    fs.writeFileSync(htmlPath, html, 'utf8');
+    const args = [
+      '--headless=new',
+      '--disable-gpu',
+      '--hide-scrollbars',
+      '--force-device-scale-factor=1',
+      `--window-size=${width},${height}`,
+      `--screenshot=${outPath}`,
+    ];
+    if (transparent) {
+      args.push('--default-background-color=00000000');
+    }
+    args.push(`file:///${htmlPath.replace(/\\/g, '/')}`);
+    const res = spawnSync(browser, args, { stdio: 'pipe', timeout: 30000 });
+    if (res.status !== 0 || !fs.existsSync(outPath)) {
+      throw new Error(`Headless browser render failed: ${res.stderr?.toString() || res.error?.message || 'unknown error'}`);
+    }
+    return fs.readFileSync(outPath);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+}
+
+function verifyCompositePNGFingerprint(filePath, spec) {
+  const errs = [];
+  const buf = fs.readFileSync(filePath);
+  const img = decodePNG(buf);
+  if (img.width !== spec.width || img.height !== spec.height) {
+    errs.push(`expected ${spec.width}x${spec.height}, got ${img.width}x${img.height}`);
+    return errs;
+  }
+  const corner = img.getRGBA(2, 2);
+  if (spec.transparent) {
+    if (!isTransparent(corner)) errs.push(`corner should be transparent, got rgba(${corner})`);
+  } else {
+    if (!isDarkBg(corner)) errs.push(`corner should be dark canvas, got rgba(${corner})`);
+  }
+  const { x, y, size } = spec.iconBox;
+  const sampleIcon = (x512, y512) => img.getRGBA(
+    Math.round(x + (x512 / 512) * size),
+    Math.round(y + (y512 / 512) * size),
+  );
+  const center = sampleIcon(256, 256);
+  const leftStem = sampleIcon(156, 220);
+  const bottomArc = sampleIcon(256, 384);
+  const dot = sampleIcon(356, 138);
+  if (!isIndigo(center)) errs.push(`embedded icon center should be indigo bg, got rgba(${center})`);
+  if (!isWhite(leftStem)) errs.push(`embedded icon left U-stem missing white stroke, got rgba(${leftStem})`);
+  if (!isWhite(bottomArc)) errs.push(`embedded icon bottom U-arc missing white stroke, got rgba(${bottomArc})`);
+  if (!isEmerald(dot)) errs.push(`embedded icon dot missing emerald #34D399, got rgba(${dot})`);
+  return errs;
 }
 
 function verifyPNGFingerprint(filePath, expectedSize, variant) {
@@ -478,6 +744,12 @@ function verifyPNGFingerprint(filePath, expectedSize, variant) {
     if (!isWhite(leftStem)) errs.push(`left U-stem missing white stroke, got rgba(${leftStem})`);
     if (!isWhite(bottomArc)) errs.push(`bottom U-arc missing white stroke, got rgba(${bottomArc})`);
     if (!isWhite(dot)) errs.push(`top-right dot missing white dot, got rgba(${dot})`);
+  } else if (variant === 'mark-black') {
+    if (!isTransparent(corner)) errs.push(`corner should be transparent, got rgba(${corner})`);
+    if (!isTransparent(center)) errs.push(`center should be transparent hollow U, got rgba(${center})`);
+    if (!isBlack(leftStem)) errs.push(`left U-stem missing black #09090B stroke, got rgba(${leftStem})`);
+    if (!isBlack(bottomArc)) errs.push(`bottom U-arc missing black #09090B stroke, got rgba(${bottomArc})`);
+    if (!isBlack(dot)) errs.push(`top-right dot missing black #09090B dot, got rgba(${dot})`);
   }
 
   return errs;
@@ -609,6 +881,18 @@ export function runBrandCheck({ strictKit = false, extraFaviconDirs = [] } = {})
       }
       if (fpErrs.length === 0) checked.push(item.rel);
     }
+    for (const item of KIT_SVG_RENDERED_PNGS) {
+      const full = path.join(ROOT, item.rel);
+      if (!fs.existsSync(full)) {
+        errors.push(`missing brand-kit composite PNG: ${item.rel}`);
+        continue;
+      }
+      const fpErrs = verifyCompositePNGFingerprint(full, item);
+      for (const e of fpErrs) {
+        errors.push(`stale/invalid brand-kit composite PNG ${item.rel}: ${e}`);
+      }
+      if (fpErrs.length === 0) checked.push(item.rel);
+    }
   }
 
   // 6. Optional external favicon directories
@@ -671,6 +955,13 @@ function runBrandSync({ extraFaviconDirs = [] } = {}) {
         if (writeIfChanged(full, png)) {
           updated.push(`${item.rel} (regenerated ${item.size}x${item.size} ${item.variant})`);
         }
+      }
+    }
+    for (const item of KIT_SVG_RENDERED_PNGS) {
+      const full = path.join(ROOT, item.rel);
+      const png = renderSVGToPNG(CANONICAL_SVGS[item.canonicalSvg], item.width, item.height, item.transparent);
+      if (writeIfChanged(full, png)) {
+        updated.push(`${item.rel} (rendered ${item.width}x${item.height} from ${item.canonicalSvg})`);
       }
     }
   }
