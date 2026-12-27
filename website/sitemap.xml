@@ -4,30 +4,58 @@
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://usdhook.com/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/" />
   </url>
   <url>
     <loc>https://usdhook.com/zh/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/" />
   </url>
   <url>
     <loc>https://usdhook.com/demo/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/demo/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/demo/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/demo/" />
   </url>
   <url>
     <loc>https://usdhook.com/zh/demo/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-27</lastmod>
     <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/demo/" />
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/demo/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/demo/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/about/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/about/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/zh/about/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/about/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/about/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/benchmarks/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/benchmarks/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/zh/benchmarks/</loc>
+    <lastmod>2026-12-27</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/benchmarks/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/benchmarks/" />
   </url>
 </urlset>

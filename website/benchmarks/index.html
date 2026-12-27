@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>USDHook 1C1G &amp; Public EVM RPC Benchmarks — Go + SQLite WAL Payment Engine</title>
+  <meta name="description" content="Reproducible 1C1G container benchmarks for USDHook (Go + SQLite WAL non-custodial USDT/USDC payment gateway): 290.2 QPS peak API, 500 SSE streams, 639.8 webhooks/s with 128x slow-endpoint fix, and 251 public EVM RPCs tested under real eth_getLogs load." />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="author" content="USDHook" />
+  <meta name="theme-color" content="#4F46E5" />
+
+  <link rel="canonical" href="https://usdhook.com/benchmarks/" />
+  <link rel="alternate" hreflang="en" href="https://usdhook.com/benchmarks/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/benchmarks/" />
+  <link rel="alternate" hreflang="x-default" href="https://usdhook.com/benchmarks/" />
+  <link rel="alternate" type="text/plain" title="LLMs Index" href="https://usdhook.com/llms.txt" />
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="../favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon-180x180.png" />
+  <link rel="manifest" href="../site.webmanifest" />
+  <link rel="stylesheet" href="../assets/style.css?v=20261227" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="USDHook" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="zh_CN" />
+  <meta property="og:title" content="USDHook 1C1G &amp; Public EVM RPC Benchmarks — Go + SQLite WAL Payment Engine" />
+  <meta property="og:description" content="290.2 QPS peak API, 500 concurrent SSE streams, 128x webhook HoL fix, and 251 public EVM RPCs stress-tested across Base, Arbitrum, Polygon, BSC, and Ethereum." />
+  <meta property="og:url" content="https://usdhook.com/benchmarks/" />
+  <meta property="og:image" content="https://usdhook.com/assets/og-card.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="USDHook 1C1G &amp; 251 Public EVM RPC Benchmarks" />
+  <meta name="twitter:description" content="How Go + SQLite WAL runs 290 QPS, 500 SSE streams, and 1,500 watched EVM mainnet addresses in a strict 1C1G container." />
+  <meta name="twitter:image" content="https://usdhook.com/assets/og-card.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://usdhook.com/benchmarks/#article",
+        "url": "https://usdhook.com/benchmarks/",
+        "headline": "USDHook 1C1G Container & 251 Public EVM RPC Benchmarks (Go + SQLite WAL)",
+        "description": "Measured performance of the USDHook open-source non-custodial USDT/USDC payment gateway inside a strict 1 vCPU / 1024 MiB RAM / 0 Swap container, plus an empirical stress test of 251 public EVM RPC endpoints under real eth_getLogs scanner load.",
+        "inLanguage": "en",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
+        "author": {
+          "@id": "https://usdhook.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://usdhook.com/#organization"
+        },
+        "about": {
+          "@id": "https://usdhook.com/#software"
+        },
+        "isPartOf": {
+          "@id": "https://usdhook.com/#website"
+        },
+        "image": "https://usdhook.com/assets/og-card.png"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://usdhook.com/benchmarks/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "USDHook",
+            "item": "https://usdhook.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Benchmarks",
+            "item": "https://usdhook.com/benchmarks/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://usdhook.com/benchmarks/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can USDHook run reliably on a 1 vCPU / 1 GB RAM VPS with SQLite?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. In a strictly capped 1.0 vCPU / 1024 MiB RAM / 0 Swap Docker container, USDHook sustained 290.2 QPS peak mixed REST API traffic (30,976 requests), 500 concurrent live SSE checkout streams (~20 MiB delta RAM), and 639.8 HMAC webhooks/s with zero SQLITE_BUSY errors and zero OOM kills. For budget cloud VPS production workloads, sizing around 80-120 QPS and 300-500 concurrent SSE buyers leaves comfortable headroom."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How did USDHook prevent SQLite WAL growth under heavy order writes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Under 21,700 rapid writes in 5 minutes, an uncheckpointed WAL file initially grew to 387.3 MiB. Configuring wal_autocheckpoint(1000) and journal_size_limit(64 MiB) on the single-writer DSN plus running a non-blocking PRAGMA wal_checkpoint(PASSIVE) every 2 minutes kept the WAL file steady at 4.08 MiB under continuous multi-chain scanning."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why did only 26%-30% of public EVM RPC endpoints pass payment scanner load testing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Many free public RPC endpoints rate-limit eth_getLogs (HTTP 429), require API keys (401/403), or strictly cap block ranges. For example, BNB Smart Chain official bsc-dataseed endpoints reject 10-block eth_getLogs queries with -32005 limit exceeded. Out of 210 HTTPS endpoints tested across 5 EVM chains, only 55 passed full 80-block / 100-address scanning from a shared IP and 63 passed from a clean VPS IP."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much CPU and RAM does USDHook use while scanning 1,500 live EVM addresses across 5 chains?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Scanning 300 watch-only addresses per chain across Base, Arbitrum, Polygon, BSC, and Ethereum (1,500 active addresses total) used ~2.9% steady-state CPU, 47.78 MiB peak RAM, and 4.08 MiB SQLite WAL with zero lag blocks and zero scanner errors. The bottleneck is upstream RPC latency and rate limits, not 1C1G compute."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../" aria-label="USDHook Home">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="../assets/brand/usdhook-mark-white.svg" alt="" width="30" height="30" />
+        </span>
+        <span>USDHook</span>
+        <span class="brand-badge">0% Fee · OSS</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary Navigation">
+        <a href="../">Home</a>
+        <a href="../demo/">Live Demo</a>
+        <a href="./" class="active" aria-current="page">Benchmarks</a>
+        <a href="../about/">About</a>
+        <a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud Beta</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-dropdown">
+          <button class="lang-switch" type="button" aria-label="Switch language" aria-haspopup="menu" aria-expanded="false" title="Switch language">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>EN</span>
+            <svg class="lang-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="lang-menu" role="menu" aria-label="Switch language">
+            <a class="lang-option active" href="./" hreflang="en" role="menuitem" aria-current="page">
+              <span>English</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            </a>
+            <a class="lang-option" href="../zh/benchmarks/" hreflang="zh-CN" role="menuitem">
+              <span>简体中文</span>
+            </a>
+          </div>
+        </div>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-github-btn" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer" aria-label="USDHook on GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.38 6.84 9.74.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../">USDHook</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">1C1G &amp; Public EVM RPC Benchmarks</span>
+        </nav>
+
+        <div class="eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>Measured Engineering Data · USDHook v0.2.1 Core Engine</span>
+        </div>
+
+        <h1>1C1G Container &amp; <span class="gradient-text">251 Public EVM RPC</span> Benchmarks</h1>
+        <p class="sub-hero-lead">
+          Can a single Go binary with SQLite WAL power a non-custodial USDT/USDC payment gateway on a $5 1C1G VPS? We locked the USDHook core engine inside a strict <code>1.0 vCPU / 1024 MiB RAM / 0 Swap</code> container, benchmarked 30,976 API requests, 500 concurrent SSE checkout streams, and 1,000 HMAC webhooks, fixed two real production bottlenecks, and stress-tested <strong>251 public EVM RPC endpoints</strong> across 5 mainnet chains.
+        </p>
+
+        <div class="sub-meta">
+          <span><strong>Engine Tested:</strong> USDHook <code>v0.2.1</code> (Go 1.23 <code>CGO_ENABLED=0</code> + SQLite WAL)</span>
+          <span><strong>Published:</strong> 2026-12-27</span>
+        </div>
+
+        <div class="metrics-rail">
+          <div class="metric-cell">
+            <div class="metric-value">290.2 QPS</div>
+            <div class="metric-label">Peak mixed API · 0 SQLITE_BUSY</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-value">500 SSE</div>
+            <div class="metric-label">0 drops · ~20 MiB delta RAM</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-value">128× Fix</div>
+            <div class="metric-label">605.9/s healthy webhooks beside 3s slow peer</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-value">1,500 Addrs</div>
+            <div class="metric-label">5 EVM chains · ~2.9% CPU · 47.8 MiB RAM</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 1: 1C1G Core Engine Load Test -->
+    <section class="section" id="core-1c1g">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>1. Strict 1C1G / Zero-Swap Core Engine Load Test</h2>
+          <p>Isolated Docker container locked to <code>cpus: "1.0"</code>, <code>mem_limit: 1024m</code>, <code>memswap_limit: 1024m</code> (zero swap), with separate load generator and local EVM mockchain containers.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Workers</th>
+                <th class="num-cell">Total Requests</th>
+                <th class="num-cell col-highlight">Effective QPS</th>
+                <th class="num-cell">P50</th>
+                <th class="num-cell">P95</th>
+                <th class="num-cell">P99</th>
+                <th>Errors / <code>SQLITE_BUSY</code></th>
+                <th class="num-cell">Peak RAM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>10</strong></td>
+                <td class="num-cell">8,707</td>
+                <td class="num-cell col-highlight">290.2</td>
+                <td class="num-cell">9.0 ms</td>
+                <td class="num-cell">98.4 ms</td>
+                <td class="num-cell">115.5 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">66 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>25</strong></td>
+                <td class="num-cell">7,196</td>
+                <td class="num-cell col-highlight">239.9</td>
+                <td class="num-cell">95.1 ms</td>
+                <td class="num-cell">293.3 ms</td>
+                <td class="num-cell">399.3 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">104 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>50</strong></td>
+                <td class="num-cell">5,556</td>
+                <td class="num-cell col-highlight">185.2</td>
+                <td class="num-cell">206.8 ms</td>
+                <td class="num-cell">696.8 ms</td>
+                <td class="num-cell">1,013 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">169 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>100</strong></td>
+                <td class="num-cell">4,871</td>
+                <td class="num-cell col-highlight">162.4</td>
+                <td class="num-cell">491.2 ms</td>
+                <td class="num-cell">1,695 ms</td>
+                <td class="num-cell">2,406 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">244 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>150</strong></td>
+                <td class="num-cell">4,646</td>
+                <td class="num-cell col-highlight">154.9</td>
+                <td class="num-cell">611.6 ms</td>
+                <td class="num-cell">2,795 ms</td>
+                <td class="num-cell">4,096 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">365 MiB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kv-grid">
+          <article class="kv-card">
+            <h3>Live SSE Checkout Streams</h3>
+            <p>
+              Using our in-process event-driven <code>OrderHub</code> (eliminating database polling per buyer), <strong>500 concurrent SSE connections</strong> held steady with <strong>0 unexpected drops</strong>, only <strong>~20 MiB delta RAM</strong> (~40 KiB/stream), and <code>&lt;4%</code> steady-state CPU.
+            </p>
+          </article>
+          <article class="kv-card">
+            <h3>300-Order On-Chain Settlement &amp; Reorg E2E</h3>
+            <p>
+              Across <strong>50 distinct watch-only wallets</strong>, settlement accuracy hit <strong>100%</strong> with <code>0</code> lag blocks: 195 exact paid, 30 overpaid dual-transfers, <strong>15 chain reorg rollbacks</strong>, 30 underpaid orphan captures, and 30 unpaid orders.
+            </p>
+          </article>
+        </div>
+
+        <div class="callout-box callout-warn">
+          <h3>Honest Production Caveat</h3>
+          <p>
+            Local Docker benchmarks run on local SSD storage and a local mock EVM RPC. Real budget cloud VPS capacity also depends on disk IOPS and upstream RPC latency. For 1C1G production deployments, we recommend budgeting around <strong>80–120 QPS</strong> and <strong>300–500 concurrent SSE buyers</strong> to keep generous CPU headroom for scanning, login hashing, and WAL checkpoints.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2: Two Production Bottlenecks Fixed -->
+    <section class="section" id="bottlenecks">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>2. Two Real Production Bugs Caught &amp; Fixed (Commit <code>c679547</code>)</h2>
+          <p>The 1C1G stress test exposed two classic systems bottlenecks that unit tests never catch — both are fixed in <code>v0.2.1</code>.</p>
+        </div>
+
+        <div class="kv-grid">
+          <article class="kv-card">
+            <h3>Bug #1: 387.3 MiB SQLite WAL Spike in 5 Minutes</h3>
+            <p>
+              After ~21,700 rapid order writes, <code>usdhook.db</code> was only 30.8 MiB while <code>usdhook.db-wal</code> ballooned to <strong>387.3 MiB</strong> because the maintenance loop only checkpointed every 30 minutes and continuous reads starved passive auto-checkpointing. Under that 387 MiB WAL, burst SSE connects suffered 18–22% timeouts and settlement latency doubled.
+            </p>
+            <p>
+              <strong>Fix:</strong> Added <code>_pragma=wal_autocheckpoint(1000)</code> and <code>_pragma=journal_size_limit(67108864)</code> (64 MiB cap) on the write pool DSN, plus a non-blocking <code>PRAGMA wal_checkpoint(PASSIVE)</code> ticker every <strong>2 minutes</strong>. In subsequent multi-chain runs, WAL stayed locked at <strong>4.08 MiB</strong>.
+            </p>
+          </article>
+
+          <article class="kv-card">
+            <h3>Bug #2: 128× Webhook Head-of-Line Blocking Fix</h3>
+            <p>
+              When one slow receiver (3,000 ms latency, concurrency cap = 2) queued 40 webhooks ahead of 10 healthy receivers (200 webhooks), healthy throughput collapsed from <code>575/s</code> to <strong>4.7 webhooks/s</strong> (P50 = 18.9s). Throttled slow items parked in memory still counted toward <code>totalQueued &lt; 16</code>, starving refills until the 3s fallback ticker fired.
+            </p>
+            <p>
+              <strong>Fix:</strong> Switched <code>ClaimDueWebhooks</code> to round-robin ordering (<code>ORDER BY rn ASC, next_retry_at ASC</code>) and replaced <code>totalQueued</code> refill checks with <code>countDispatchable()</code>.
+            </p>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Webhook Stress Scenario (1C1G Container)</th>
+                <th>Before Fix</th>
+                <th class="col-highlight">After Fix (v0.2.1)</th>
+                <th>Improvement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>1,000 healthy webhooks (HMAC-SHA256)</strong></td>
+                <td>1.81s (553/s)</td>
+                <td class="col-highlight">1.56s (639.8/s)</td>
+                <td>+15.7% throughput</td>
+              </tr>
+              <tr>
+                <td><strong>Slow endpoint (cap=2, 3s delay) + 200 healthy</strong></td>
+                <td>30s, 140/200 (4.7/s, P50 18.9s)</td>
+                <td class="col-highlight">330ms, 200/200 (605.9/s, P50 114.7ms)</td>
+                <td><strong>128× throughput / 165× lower P50</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Slow endpoint (cap=8, 3s delay) + 200 healthy</strong></td>
+                <td>8.99s (22.3/s, P50 8.36s)</td>
+                <td class="col-highlight">493ms, 200/200 (405.3/s, P50 229.4ms)</td>
+                <td><strong>18× throughput / 36× lower P50</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Failing endpoint (500s → circuit breaker) + 200 healthy</strong></td>
+                <td>50/50 deferred (0 HTTP calls)</td>
+                <td class="col-highlight">50/50 deferred, healthy finished in 500ms</td>
+                <td>100% isolated</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 3: 251 Public EVM RPC Stress Test -->
+    <section class="section" id="evm-rpcs">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>3. 251 Public EVM RPC Endpoints Tested Under Real Scanner Load</h2>
+          <p>We probed every public HTTPS RPC listed in Chainlist across 5 EVM chains using USDHook's real <code>eth_getLogs</code> contract + address topic filters: light (10 blocks / 10 addresses), medium (40b / 50a), full tier (<strong>80 blocks / 100 addresses</strong>), receipt verification, and an 8-request 3s burst.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EVM Chain</th>
+                <th>Watched Contracts</th>
+                <th class="num-cell">Raw / HTTPS</th>
+                <th class="num-cell">Light (10b/10a)</th>
+                <th class="num-cell col-highlight">Full (80b/100a)</th>
+                <th class="num-cell">8/8 Burst Clean</th>
+                <th class="num-cell">Full Pass Rate</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Base</strong> (<code>8453</code>)</td>
+                <td>USDC</td>
+                <td class="num-cell">42 / 36</td>
+                <td class="num-cell">17</td>
+                <td class="num-cell col-highlight">13 (16 VPS)</td>
+                <td class="num-cell">14</td>
+                <td class="num-cell">36.1%</td>
+              </tr>
+              <tr>
+                <td><strong>Arbitrum</strong> (<code>42161</code>)</td>
+                <td>USDC, USDT0</td>
+                <td class="num-cell">38 / 33</td>
+                <td class="num-cell">12</td>
+                <td class="num-cell col-highlight">9 (11 VPS)</td>
+                <td class="num-cell">10</td>
+                <td class="num-cell">27.3%</td>
+              </tr>
+              <tr>
+                <td><strong>Polygon</strong> (<code>137</code>)</td>
+                <td>USDC, USDT0</td>
+                <td class="num-cell">41 / 32</td>
+                <td class="num-cell">11</td>
+                <td class="num-cell col-highlight">9 (9 VPS)</td>
+                <td class="num-cell">9</td>
+                <td class="num-cell">28.1%</td>
+              </tr>
+              <tr>
+                <td><strong>BSC</strong> (<code>56</code>)</td>
+                <td>USDC, USDT</td>
+                <td class="num-cell">60 / 51</td>
+                <td class="num-cell">12</td>
+                <td class="num-cell col-highlight">7 (8 VPS)</td>
+                <td class="num-cell">7</td>
+                <td class="num-cell"><strong>13.7%</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Ethereum</strong> (<code>1</code>)</td>
+                <td>USDC, USDT</td>
+                <td class="num-cell">70 / 58</td>
+                <td class="num-cell">25</td>
+                <td class="num-cell col-highlight">17 (19 VPS)</td>
+                <td class="num-cell">17</td>
+                <td class="num-cell">29.3%</td>
+              </tr>
+              <tr>
+                <td><strong>Total (5 Chains)</strong></td>
+                <td>9 Stablecoins</td>
+                <td class="num-cell"><strong>251 / 210</strong></td>
+                <td class="num-cell"><strong>77</strong></td>
+                <td class="num-cell col-highlight"><strong>55 (63 VPS)</strong></td>
+                <td class="num-cell"><strong>57</strong></td>
+                <td class="num-cell"><strong>26.2% (30.0% VPS)</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box callout-warn">
+          <h3>Critical Pitfall for Self-Hosters: Avoid Unverified BSC <code>bsc-dataseed*</code> Endpoints</h3>
+          <p>
+            Top failure causes across the 210 HTTPS endpoints were <strong>HTTP 429 rate limits (56 nodes)</strong>, <strong>401/403 auth blocks (35 nodes)</strong>, and <strong>block range rejections (20 nodes)</strong>. Notably, all official BNB Chain <code>bsc-dataseed</code> endpoints rejected filtered <code>eth_getLogs</code> calls even at 10 blocks with <code>-32005: limit exceeded</code>. Always configure 3–5 verified cross-provider fallbacks per chain — and consider a low-cost paid primary RPC on BSC or whenever a single chain exceeds ~300 concurrent active addresses.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>5-Chain Concurrent Watch Scale</th>
+                <th class="num-cell">Steady CPU (Avg / Peak)</th>
+                <th class="num-cell col-highlight">Container Peak RAM</th>
+                <th class="num-cell">SQLite WAL Size</th>
+                <th>Max Lag Blocks</th>
+                <th>Scanner Errors</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>10 / chain</strong> (50 total addresses)</td>
+                <td class="num-cell">2.7% / 8.4%</td>
+                <td class="num-cell col-highlight">38.36 MiB</td>
+                <td class="num-cell">4.08 MiB</td>
+                <td><span class="tag-good">0 (all 5 chains)</span></td>
+                <td><span class="tag-good">0</span></td>
+              </tr>
+              <tr>
+                <td><strong>100 / chain</strong> (500 total addresses)</td>
+                <td class="num-cell">2.3% / 8.4%</td>
+                <td class="num-cell col-highlight">43.25 MiB</td>
+                <td class="num-cell">4.08 MiB</td>
+                <td><span class="tag-good">0 (all 5 chains)</span></td>
+                <td><span class="tag-good">0</span></td>
+              </tr>
+              <tr>
+                <td><strong>300 / chain</strong> (1,500 total addresses)</td>
+                <td class="num-cell">2.9% / 7.2%</td>
+                <td class="num-cell col-highlight">47.78 MiB (4.67%)</td>
+                <td class="num-cell">4.08 MiB</td>
+                <td><span class="tag-good">0 (all 5 chains)</span></td>
+                <td><span class="tag-good">0</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kv-grid">
+          <article class="kv-card">
+            <h3>Clean VPS IP vs. Shared IP Findings</h3>
+            <p>
+              Running the identical 251-endpoint probe from a clean overseas VPS IP improved full-tier survival from <strong>26.2% (55/210) to 30.0% (63/210)</strong> and cut primary <code>eth_getLogs</code> latency roughly <strong>10× (from 259–392 ms down to 32–50 ms)</strong> while keeping full SSRF protection (<code>ALLOW_PRIVATE_RPC=false</code>) enabled.
+            </p>
+          </article>
+          <article class="kv-card">
+            <h3>Recommended Multi-Provider Failover Pattern</h3>
+            <p>
+              Providers that consistently passed full <code>80-block / 100-address</code> + <code>8/8</code> burst checks included <strong>PublicNode, Tenderly, dRPC, Arbitrum Official, Flashbots, 48.club, Sentio, and Pocket Network</strong>. Pair a low-cost dedicated primary key with 2–3 cross-provider fallbacks in comma-separated <code>*_RPC_URLS</code> env vars.
+            </p>
+          </article>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-bar">
+            <span>Recommended Multi-Provider Failover Configuration (.env)</span>
+            <button class="copy-btn" type="button" data-copy="rpc-env-snippet" data-copied="Copied">
+              <span class="copy-label">Copy Pattern</span>
+            </button>
+          </div>
+          <pre id="rpc-env-snippet"><code># Spread 3-5 independent RPC providers per chain (USDHook uses sticky healthy pinning + automatic failover)
+SCANNER_INTERVAL_SECONDS=4
+SCANNER_IDLE_INTERVAL_SECONDS=15
+ALLOW_PRIVATE_RPC=false
+
+BASE_RPC_URLS=&lt;PRIMARY_BASE_RPC&gt;,&lt;FALLBACK_PUBLICNODE&gt;,&lt;FALLBACK_TENDERLY&gt;
+ARBITRUM_RPC_URLS=&lt;PRIMARY_ARB_RPC&gt;,&lt;FALLBACK_DRPC&gt;,&lt;FALLBACK_SENTIO&gt;
+POLYGON_RPC_URLS=&lt;PRIMARY_POLYGON_RPC&gt;,&lt;FALLBACK_PUBLICNODE&gt;,&lt;FALLBACK_TENDERLY&gt;
+BSC_RPC_URLS=&lt;PRIMARY_BSC_PAID_OR_48CLUB&gt;,&lt;FALLBACK_PUBLICNODE&gt;,&lt;FALLBACK_POCKET&gt;
+ETH_RPC_URLS=&lt;PRIMARY_ETH_RPC&gt;,&lt;FALLBACK_FLASHBOTS&gt;,&lt;FALLBACK_DRPC&gt;</code></pre>
+        </div>
+        <p class="prose-note">
+          Public RPC policies evolve over time. See our <a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">Production Deployment Guide</a> for RPC tuning, hot-reloading chain URLs, and Prometheus scanner lag alerting.
+        </p>
+      </div>
+    </section>
+
+    <!-- Part 4: Static Visible FAQ -->
+    <section class="section" id="faq">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>Benchmark FAQ</h2>
+          <p>Direct answers for architects sizing a self-hosted USDHook deployment.</p>
+        </div>
+
+        <div class="faq-static-grid">
+          <article class="faq-card">
+            <h3>Can USDHook run reliably on a 1 vCPU / 1 GB RAM VPS with SQLite?</h3>
+            <p>Yes. Inside a strict <code>1.0 vCPU / 1024 MiB RAM / 0 Swap</code> container, USDHook sustained <strong>290.2 QPS</strong> peak mixed API traffic (30,976 requests), <strong>500 concurrent SSE checkout streams</strong> (~20 MiB delta RAM), and <strong>639.8 webhooks/s</strong> with zero <code>SQLITE_BUSY</code> errors and zero OOM kills. Sizing 1C1G production traffic around <code>80–120 QPS</code> leaves ample headroom.</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>How did USDHook eliminate SQLite WAL bloat under rapid writes?</h3>
+            <p>Combining a single-writer pool (<code>MaxOpenConns(1)</code>) + read-only pool with <code>wal_autocheckpoint(1000)</code>, a 64 MiB <code>journal_size_limit</code>, and a 2-minute non-blocking <code>PRAGMA wal_checkpoint(PASSIVE)</code> kept the WAL file steady at <strong>4.08 MiB</strong> instead of growing to 387 MiB.</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>Why did only 26%–30% of public EVM RPCs pass scanner stress tests?</h3>
+            <p>Free RPC endpoints frequently rate-limit <code>eth_getLogs</code> (HTTP 429), require API keys (401/403), or block 10–80 block log ranges (notably BSC's official <code>bsc-dataseed</code> nodes). Testing against real <code>80-block / 100-address</code> contract topic queries filters out fragile endpoints before deployment.</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>How much CPU and RAM does scanning 1,500 live EVM addresses take?</h3>
+            <p>Monitoring 300 active watch-only addresses per chain across 5 EVM mainnets (1,500 addresses total) consumed only <strong>~2.9% steady CPU</strong> and <strong>47.78 MiB peak RAM</strong> with <code>0</code> lag blocks. Upstream RPC RTT and rate limits — not 1C1G hardware — determine the ceiling.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>Verify It Yourself in 3 Minutes</h2>
+          <p>Run the pre-built 26.3 MB Docker image on your own VPS, or test live fingerprinting and <code>evm_revert</code> chain reorg rollbacks right now in our hosted Foundry Anvil sandbox.</p>
+          <div class="hero-cta cta-actions-flush">
+            <a class="btn cta-btn-white" href="../demo/">Try Live Sandbox Demo →</a>
+            <a class="btn cta-btn-glass" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">Inspect Go Source on GitHub</a>
+            <a class="btn cta-btn-glass" href="../about/">About USDHook Entity</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand footer-brand" href="../">
+            <span class="brand-mark footer-brand-mark" aria-hidden="true">
+              <img src="../assets/brand/usdhook-mark-white.svg" alt="" width="26" height="26" />
+            </span>
+            <span>USDHook</span>
+          </a>
+          <p class="footer-desc">
+            Open-source, self-hosted, 100% non-custodial multi-chain USDT &amp; USDC payment gateway. Zero fees, zero stored private keys.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Documentation</h3>
+          <ul>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">REST API &amp; Webhooks</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">Production Deployment</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/EASYPAY.md" target="_blank" rel="noopener noreferrer">EasyPay Integration</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">WooCommerce &amp; WHMCS Plugins</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Project</h3>
+          <ul>
+            <li><a href="../">Homepage</a></li>
+            <li><a href="./" aria-current="page">1C1G &amp; RPC Benchmarks</a></li>
+            <li><a href="../about/">About USDHook</a></li>
+            <li><a href="../demo/">Live Sandbox Demo</a></li>
+            <li><a href="../zh/benchmarks/" hreflang="zh-CN">中文压测报告</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Machine-Readable</h3>
+          <ul>
+            <li><a href="../llms.txt">llms.txt (Concise Index)</a></li>
+            <li><a href="../llms-full.txt">llms-full.txt (Full Spec)</a></li>
+            <li><a href="../sitemap.xml">sitemap.xml</a></li>
+            <li><a href="../.well-known/security.txt">security.txt</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 USDHook Contributors. Released under AGPL-3.0.</span>
+        <span>Disclaimer: USDHook is open-source blockchain event monitoring software; it does not custody funds or act as a money transmitter.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/app.js" defer></script>
+</body>
+</html>

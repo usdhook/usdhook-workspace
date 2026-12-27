@@ -1,0 +1,7 @@
+# RFC 9116 Security Disclosure Policy for USDHook
+Contact: mailto:support@usdhook.com
+Contact: https://github.com/usdhook/usdhook-workspace/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Preferred-Languages: en, zh
+Canonical: https://usdhook.com/.well-known/security.txt
+Policy: https://github.com/usdhook/usdhook-workspace/blob/main/SECURITY.md

@@ -52,13 +52,47 @@
         "@type": "Organization",
         "@id": "https://usdhook.com/#organization",
         "name": "USDHook",
+        "alternateName": [
+          "USDHook Payment Gateway",
+          "USDHook 支付网关"
+        ],
+        "disambiguatingDescription": "基于 Go 与 SQLite WAL 开发的开源、100% 非托管多链稳定币（USDT/USDC）支付网关与 Webhook 引擎软件，与 3D 图形或 Blender OpenUSD 扩展钩子无关。",
+        "foundingDate": "2026",
         "url": "https://usdhook.com/",
+        "email": "support@usdhook.com",
         "logo": {
           "@type": "ImageObject",
           "url": "https://usdhook.com/assets/brand/usdhook-logo-rounded-512.png",
           "width": 512,
           "height": 512
         },
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "contactType": "technical support",
+            "email": "support@usdhook.com",
+            "url": "https://github.com/usdhook/usdhook-workspace",
+            "availableLanguage": ["zh-CN", "en"]
+          },
+          {
+            "@type": "ContactPoint",
+            "contactType": "security",
+            "url": "https://github.com/usdhook/usdhook-workspace/security/advisories/new"
+          }
+        ],
+        "knowsAbout": [
+          "Stablecoin Payment Gateway",
+          "Non-Custodial Cryptocurrency Payments",
+          "USDT",
+          "USDC",
+          "TRC-20",
+          "Solana SPL",
+          "EVM Reorg Protection",
+          "Transactional Outbox Webhooks",
+          "WooCommerce Payment Plugins",
+          "WHMCS Payment Gateway",
+          "EasyPay Protocol"
+        ],
         "sameAs": [
           "https://github.com/usdhook",
           "https://github.com/usdhook/usdhook-workspace"
@@ -87,14 +121,14 @@
         "about": {
           "@id": "https://usdhook.com/#software"
         },
-        "dateModified": "2026-12-25"
+        "dateModified": "2026-12-27"
       },
       {
         "@type": ["SoftwareApplication", "SoftwareSourceCode"],
         "@id": "https://usdhook.com/#software",
         "name": "USDHook",
-        "softwareVersion": "0.2.0",
-        "dateModified": "2026-12-25",
+        "softwareVersion": "0.2.1",
+        "dateModified": "2026-12-27",
         "applicationCategory": "FinanceApplication",
         "applicationSubCategory": "多链稳定币支付网关",
         "operatingSystem": "Linux, Docker, macOS, Windows",
@@ -247,13 +281,12 @@
 
       <nav class="nav-links" id="nav-links" aria-label="主导航">
         <a href="./demo/">在线演示</a>
-        <a href="#preview">界面预览</a>
+        <a href="./benchmarks/">性能基准</a>
         <a href="#features">核心特性</a>
-        <a href="#architecture">系统架构</a>
         <a href="#compare">方案对比</a>
         <a href="#quickstart">快速部署</a>
         <a href="#plugins">网店插件</a>
-        <a href="#faq">常见问题</a>
+        <a href="./about/">关于品牌</a>
         <a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud 公测版</a>
       </nav>
 
@@ -1201,6 +1234,8 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
         <div class="footer-col">
           <h3>项目链接</h3>
           <ul>
+            <li><a href="./about/">关于 USDHook</a></li>
+            <li><a href="./benchmarks/">1C1G 与 RPC 压测报告</a></li>
             <li><a href="./demo/">在线体验 Live Demo</a></li>
             <li><a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">USDHook Cloud（免费限额公测）</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a></li>
@@ -1216,6 +1251,7 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
             <li><a href="../llms-full.txt">llms-full.txt（完整技术规范）</a></li>
             <li><a href="../sitemap.xml">sitemap.xml</a></li>
             <li><a href="../robots.txt">robots.txt</a></li>
+            <li><a href="../.well-known/security.txt">security.txt</a></li>
           </ul>
         </div>
       </div>

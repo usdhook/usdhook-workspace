@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>USDHook 1C1G 极限压测与 251 个免费公链 RPC 严选报告 — Go + SQLite WAL 支付引擎</title>
+  <meta name="description" content="USDHook 开源非托管 USDT/USDC 支付网关 1C1G 容器全链路压测实录：峰值 290.2 QPS、500 并发 SSE 零断连、128 倍慢端点 Webhook 阻塞修复，以及 5 条 EVM 主网 251 个免费公共 RPC 节点满载严选避坑数据。" />
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+  <meta name="author" content="USDHook" />
+  <meta name="theme-color" content="#4F46E5" />
+
+  <link rel="canonical" href="https://usdhook.com/zh/benchmarks/" />
+  <link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/benchmarks/" />
+  <link rel="alternate" hreflang="en" href="https://usdhook.com/benchmarks/" />
+  <link rel="alternate" hreflang="x-default" href="https://usdhook.com/benchmarks/" />
+  <link rel="alternate" type="text/plain" title="LLMs Index" href="https://usdhook.com/llms.txt" />
+  <link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="../../favicon-16x16.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="../../apple-touch-icon-180x180.png" />
+  <link rel="manifest" href="../../site.webmanifest" />
+  <link rel="stylesheet" href="../../assets/style.css?v=20261227" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="USDHook" />
+  <meta property="og:locale" content="zh_CN" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:title" content="USDHook 1C1G 极限压测与 251 个免费公链 RPC 严选报告" />
+  <meta property="og:description" content="严格 1C1G / 0 Swap 容器实测 290.2 QPS、500 并发 SSE、128 倍 Webhook 队头阻塞修复与 5 链 1,500 地址真实主网扫链资源占用。" />
+  <meta property="og:url" content="https://usdhook.com/zh/benchmarks/" />
+  <meta property="og:image" content="https://usdhook.com/assets/og-card.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="USDHook 1C1G 压测与 251 个免费 EVM RPC 避坑报告" />
+  <meta name="twitter:description" content="纯 Go 单二进制 + SQLite WAL 在 1C1G 容器跑出 290 QPS、500 并发 SSE 与 5 链 1,500 活跃地址零积压。" />
+  <meta name="twitter:image" content="https://usdhook.com/assets/og-card.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "TechArticle",
+        "@id": "https://usdhook.com/zh/benchmarks/#article",
+        "url": "https://usdhook.com/zh/benchmarks/",
+        "headline": "USDHook 1C1G 容器全链路压测与 251 个免费公链 RPC 严选报告（Go + SQLite WAL）",
+        "description": "在严格 1 vCPU / 1024 MiB 内存 / 0 Swap 容器内实测 USDHook 开源非托管 USDT/USDC 支付网关的 API 吞吐、SSE 并发、Webhook 队头阻塞修复以及 251 个免费 EVM 公共 RPC 节点真实扫链严选结果。",
+        "inLanguage": "zh-CN",
+        "datePublished": "2026-12-27",
+        "dateModified": "2026-12-27",
+        "author": {
+          "@id": "https://usdhook.com/#organization"
+        },
+        "publisher": {
+          "@id": "https://usdhook.com/#organization"
+        },
+        "about": {
+          "@id": "https://usdhook.com/#software"
+        },
+        "isPartOf": {
+          "@id": "https://usdhook.com/#website"
+        },
+        "image": "https://usdhook.com/assets/og-card.png"
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": "https://usdhook.com/zh/benchmarks/#breadcrumb",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "USDHook",
+            "item": "https://usdhook.com/zh/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "性能基准",
+            "item": "https://usdhook.com/zh/benchmarks/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://usdhook.com/zh/benchmarks/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "1 核 1G 的廉价 VPS 跑 USDHook（Go + SQLite WAL）靠谱吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "实测非常充裕。在严格限制 1.0 vCPU / 1024 MiB 内存 / 0 Swap 的容器内，USDHook 跑出了 290.2 QPS 混合 API 峰值（30,976 次请求）、500 路并发 SSE 收银台长连接（增量内存约 20 MiB）与 639.8 条/秒 HMAC Webhook 推送，全程 0 次 SQLITE_BUSY、0 次 OOM。真实廉价 VPS 建议按 80-120 QPS 与 300-500 同时在线买家规划安全水位。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "USDHook 如何避免高并发写入导致 SQLite WAL 无限膨胀？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "此前 5 分钟写入约 2.17 万笔订单时，未及时归档的 WAL 文件一度涨至 387.3 MiB。通过在单写连接池 DSN 显式配置 wal_autocheckpoint(1000) 与 64 MiB journal_size_limit，并增加每 2 分钟执行一次的非阻塞 PRAGMA wal_checkpoint(PASSIVE)，后续多链扫块全程 WAL 稳定锁死在 4.08 MiB。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "为什么免费公共 EVM RPC 节点里只有 26%-30% 能扛住支付扫链？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "大量公开节点对带合约与地址过滤的 eth_getLogs 实施严格限流（HTTP 429）、鉴权拦截（401/403）或区块跨度限制。例如 BNB Smart Chain 全部官方 bsc-dataseed 节点在 10 块查询下就会返回 -32005 limit exceeded。实测 210 个 HTTPS 节点中仅 55 个（共享 IP）至 63 个（海外干净 VPS IP）通过了 80 块 / 100 地址满载与突发测试。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "5 条 EVM 主网同时监控 1,500 个收款地址需要多大服务器开销？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "实测在 Base、Arbitrum、Polygon、BSC、Ethereum 5 条链上各监控 300 个活跃地址（合计 1,500 地址）时，1C1G 容器稳态 CPU 仅约 2.9%，峰值内存仅 47.78 MiB，WAL 维持 4.08 MiB，全程零积压、零扫链报错。瓶颈完全在于上游 RPC 延迟和限流，而非 1C1G 算力。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳至主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../" aria-label="USDHook 首页">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="../../assets/brand/usdhook-mark-white.svg" alt="" width="30" height="30" />
+        </span>
+        <span>USDHook</span>
+        <span class="brand-badge">0% 抽成 · 开源</span>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="主导航">
+        <a href="../">返回首页</a>
+        <a href="../demo/">在线演示</a>
+        <a href="./" class="active" aria-current="page">性能基准</a>
+        <a href="../about/">关于品牌</a>
+        <a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">Cloud 公测版</a>
+      </nav>
+
+      <div class="header-actions">
+        <div class="lang-dropdown">
+          <button class="lang-switch" type="button" aria-label="切换语言" aria-haspopup="menu" aria-expanded="false" title="切换语言">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M2 12h20" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+            <span>简中</span>
+            <svg class="lang-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+          <div class="lang-menu" role="menu" aria-label="切换语言">
+            <a class="lang-option" href="../../benchmarks/" hreflang="en" role="menuitem">
+              <span>English</span>
+            </a>
+            <a class="lang-option active" href="./" hreflang="zh-CN" role="menuitem" aria-current="page">
+              <span>简体中文</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+            </a>
+          </div>
+        </div>
+        <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色主题" title="切换主题">
+          <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+        </button>
+        <a class="btn btn-primary btn-sm header-github-btn" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer" aria-label="USDHook GitHub 仓库">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.48 2 2 6.58 2 12.26c0 4.53 2.87 8.38 6.84 9.74.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.63.07-.63 1 .07 1.53 1.06 1.53 1.06.9 1.57 2.36 1.12 2.94.85.09-.66.35-1.12.63-1.38-2.22-.26-4.55-1.14-4.55-5.08 0-1.12.39-2.04 1.03-2.76-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.38 9.38 0 0 1 12 6.84c.85 0 1.7.12 2.5.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.64 1.03 2.76 0 3.95-2.34 4.82-4.57 5.07.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.59.69.49A10.26 10.26 0 0 0 22 12.26C22 6.58 17.52 2 12 2z" />
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button class="icon-btn mobile-menu-btn" id="mobile-menu-btn" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="展开导航菜单">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="sub-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="面包屑导航">
+          <a href="../">USDHook</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">1C1G 与 251 个免费公链 RPC 压测报告</span>
+        </nav>
+
+        <div class="eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>一手工程实测数据 · USDHook v0.2.1 核心引擎</span>
+        </div>
+
+        <h1>1C1G 容器极限压测与 <span class="gradient-text">251 个免费 EVM RPC</span> 严选报告</h1>
+        <p class="sub-hero-lead">
+          纯 Go 单二进制 + SQLite WAL 到底能不能在 1 核 1G 廉价 VPS 上稳跑非托管 USDT/USDC 支付网关？我们将 USDHook 核心引擎锁进严格 <code>1.0 vCPU / 1024 MiB 内存 / 0 Swap</code> 容器，实测 30,976 次 API 请求、500 并发 SSE 长连接与 1,000 条 HMAC 回调，修复了两个真实的线上工程瓶颈，并对 5 条 EVM 主网共 <strong>251 个免费公共 RPC 节点</strong>进行了满载扫链严选。
+        </p>
+
+        <div class="sub-meta">
+          <span><strong>被测引擎：</strong>USDHook <code>v0.2.1</code>（Go 1.23 <code>CGO_ENABLED=0</code> + SQLite WAL）</span>
+          <span><strong>发布日期：</strong>2026-12-27</span>
+        </div>
+
+        <div class="metrics-rail">
+          <div class="metric-cell">
+            <div class="metric-value">290.2 QPS</div>
+            <div class="metric-label">混合 API 峰值 · 0 次 SQLITE_BUSY</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-value">500 SSE</div>
+            <div class="metric-label">0 断连 · 仅 ~20 MiB 增量内存</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-value">128× 提速</div>
+            <div class="metric-label">慢端点干扰下健康回调 605.9/s</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-value">1,500 地址</div>
+            <div class="metric-label">5 链并行 · ~2.9% CPU · 47.8 MiB 内存</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 1 -->
+    <section class="section" id="core-1c1g">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>一、1C1G / 0 Swap 核心引擎全链路基准成绩</h2>
+          <p>被测容器严格锁死 <code>cpus: "1.0"</code>、<code>mem_limit: 1024m</code>、<code>memswap_limit: 1024m</code>（零 Swap），压测器与本地 EVM 模拟链运行在独立隔离容器内，混合负载为 70% 建单（HMAC-SHA256）+ 20% 查单 + 10% 收银台状态。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>并发档位</th>
+                <th class="num-cell">总请求数</th>
+                <th class="num-cell col-highlight">有效 QPS</th>
+                <th class="num-cell">P50</th>
+                <th class="num-cell">P95</th>
+                <th class="num-cell">P99</th>
+                <th>报错 / <code>SQLITE_BUSY</code></th>
+                <th class="num-cell">峰值内存</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>10</strong></td>
+                <td class="num-cell">8,707</td>
+                <td class="num-cell col-highlight">290.2</td>
+                <td class="num-cell">9.0 ms</td>
+                <td class="num-cell">98.4 ms</td>
+                <td class="num-cell">115.5 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">66 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>25</strong></td>
+                <td class="num-cell">7,196</td>
+                <td class="num-cell col-highlight">239.9</td>
+                <td class="num-cell">95.1 ms</td>
+                <td class="num-cell">293.3 ms</td>
+                <td class="num-cell">399.3 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">104 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>50</strong></td>
+                <td class="num-cell">5,556</td>
+                <td class="num-cell col-highlight">185.2</td>
+                <td class="num-cell">206.8 ms</td>
+                <td class="num-cell">696.8 ms</td>
+                <td class="num-cell">1,013 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">169 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>100</strong></td>
+                <td class="num-cell">4,871</td>
+                <td class="num-cell col-highlight">162.4</td>
+                <td class="num-cell">491.2 ms</td>
+                <td class="num-cell">1,695 ms</td>
+                <td class="num-cell">2,406 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">244 MiB</td>
+              </tr>
+              <tr>
+                <td><strong>150</strong></td>
+                <td class="num-cell">4,646</td>
+                <td class="num-cell col-highlight">154.9</td>
+                <td class="num-cell">611.6 ms</td>
+                <td class="num-cell">2,795 ms</td>
+                <td class="num-cell">4,096 ms</td>
+                <td><span class="tag-good">0 / 0</span></td>
+                <td class="num-cell">365 MiB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kv-grid">
+          <article class="kv-card">
+            <h3>收银台实时 SSE 长连接并发</h3>
+            <p>
+              依靠内存事件总线 <code>OrderHub</code>（完全替代 2 秒轮询数据库），<strong>500 路并发 SSE 长连接</strong>稳态保持 <strong>0 断连</strong>，增量内存仅 <strong>~20 MiB</strong>（约 40 KiB/连接），稳态 CPU 占用 <code>&lt;4%</code>。
+            </p>
+          </article>
+          <article class="kv-card">
+            <h3>300 笔链上结算与 Reorg 状态机闭环</h3>
+            <p>
+              覆盖 <strong>50 个独立观察地址</strong>的混合场景实测准确率 <strong>100%</strong>、<code>lag_blocks = 0</code>：195 笔精确支付、30 笔多付聚合、<strong>15 笔链重组（Reorg）回滚</strong>、30 笔少付孤儿隔离、30 笔未付零误匹配。
+            </p>
+          </article>
+        </div>
+
+        <div class="callout-box callout-warn">
+          <h3>客观生产水位提示</h3>
+          <p>
+            本地 Docker 压测基于本地 SSD 与本地模拟链；真实廉价云 VPS 的极限受硬盘 IOPS 与上游公链 RPC 延迟影响。建议 1C1G 生产环境按 <strong>80–120 QPS</strong> 与 <strong>300–500 同时在线买家</strong> 规划安全水位，预留充裕 CPU 给扫块器与 WAL 归档。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 2 -->
+    <section class="section" id="bottlenecks">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>二、压测揪出并修复的两个真实工程坑（Commit <code>c679547</code>）</h2>
+          <p>单元测试覆盖不到的系统级瓶颈在 1C1G 极限压测下暴露无遗，两项修复均已合入 <code>v0.2.1</code>。</p>
+        </div>
+
+        <div class="kv-grid">
+          <article class="kv-card">
+            <h3>坑 1：5 分钟写入压出 387.3 MiB 的 SQLite WAL 膨胀</h3>
+            <p>
+              连续写入约 21,700 笔订单后，主库 <code>usdhook.db</code> 仅 30.8 MiB，但 <code>usdhook.db-wal</code> 一路涨到 <strong>387.3 MiB</strong>——原因在于原维护任务每 30 分钟才做一次 checkpoint，而高频并发读饿死了 SQLite 默认自动归档，导致大 WAL 下瞬时 SSE 建连超时率飙升至 18–22%。
+            </p>
+            <p>
+              <strong>修复：</strong>在单写连接池 DSN 显式配置 <code>_pragma=wal_autocheckpoint(1000)</code> 与 <code>_pragma=journal_size_limit(67108864)</code>（64 MiB 上限），并新增每 <strong>2 分钟</strong>非阻塞 <code>PRAGMA wal_checkpoint(PASSIVE)</code>。后续多链扫块实测 WAL 纹丝不动维持在 <strong>4.08 MiB</strong>。
+            </p>
+          </article>
+
+          <article class="kv-card">
+            <h3>坑 2：一个慢端点把健康 Webhook 吞吐拖慢 128 倍</h3>
+            <p>
+              当 1 个慢端点（故意卡 3 秒、并发上限=2）积压 40 条回调、紧接着 10 个健康端点发出 200 条回调时，健康吞吐从 <code>575/s</code> 骤降至 <strong>4.7 条/秒</strong>（P50 18.9 秒）。排查发现：被限流暂停在内存的慢任务计入了 <code>totalQueued &lt; 16</code>，阻断了正常补货直到 3 秒兜底 ticker 触发。
+            </p>
+            <p>
+              <strong>修复：</strong><code>ClaimDueWebhooks</code> 改为公平轮询排序（<code>ORDER BY rn ASC, next_retry_at ASC</code>），并在调度循环中用真正可派发计数 <code>countDispatchable()</code> 替代 <code>totalQueued</code>。
+            </p>
+          </article>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Webhook 压测场景（1C1G 容器）</th>
+                <th>修复前</th>
+                <th class="col-highlight">修复后（v0.2.1）</th>
+                <th>提升幅度</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>纯健康 1,000 条回调（HMAC-SHA256）</strong></td>
+                <td>1.81s（553 条/秒）</td>
+                <td class="col-highlight">1.56s（639.8 条/秒）</td>
+                <td>+15.7% 吞吐</td>
+              </tr>
+              <tr>
+                <td><strong>慢端点（cap=2，卡 3s）+ 正常 200 条</strong></td>
+                <td>30s 仅 140/200（4.7/s，P50 18.9s）</td>
+                <td class="col-highlight">0.33s 全部 200/200（605.9/s，P50 114.7ms）</td>
+                <td><strong>吞吐 128× / 延迟降 165×</strong></td>
+              </tr>
+              <tr>
+                <td><strong>慢端点（cap=8，卡 3s）+ 正常 200 条</strong></td>
+                <td>8.99s（22.3/s，P50 8.36s）</td>
+                <td class="col-highlight">0.49s 全部 200/200（405.3/s，P50 229.4ms）</td>
+                <td><strong>吞吐 18× / 延迟降 36×</strong></td>
+              </tr>
+              <tr>
+                <td><strong>故障端点（持续 500 触发熔断）+ 正常 200 条</strong></td>
+                <td>50/50 熔断拦截，0 出站</td>
+                <td class="col-highlight">50/50 熔断拦截，健康 0.50s 完成</td>
+                <td>100% 隔离</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Part 3 -->
+    <section class="section" id="evm-rpcs">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>三、5 条 EVM 主网 251 个免费公共 RPC 满载严选实录</h2>
+          <p>我们从 Chainlist 拉取了 Base、Arbitrum、Polygon、BSC、Ethereum 5 链全部公共节点，直接复刻 USDHook 真实 <code>eth_getLogs</code> 合约 + 地址 Topics 过滤调用：轻档（10 块/10 地址）、中档（40 块/50 地址）、<strong>满载档（80 块/100 地址）</strong>、回执抽检及 3 秒 8 次突发抗限流测试。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>EVM 主网链</th>
+                <th>监控稳定币合约</th>
+                <th class="num-cell">原始 / HTTPS</th>
+                <th class="num-cell">轻档 (10b/10a)</th>
+                <th class="num-cell col-highlight">满载 (80b/100a)</th>
+                <th class="num-cell">突发 8/8 零限流</th>
+                <th class="num-cell">满载通过率</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Base</strong> (<code>8453</code>)</td>
+                <td>USDC</td>
+                <td class="num-cell">42 / 36</td>
+                <td class="num-cell">17</td>
+                <td class="num-cell col-highlight">13（VPS 16）</td>
+                <td class="num-cell">14</td>
+                <td class="num-cell">36.1%</td>
+              </tr>
+              <tr>
+                <td><strong>Arbitrum</strong> (<code>42161</code>)</td>
+                <td>USDC, USDT0</td>
+                <td class="num-cell">38 / 33</td>
+                <td class="num-cell">12</td>
+                <td class="num-cell col-highlight">9（VPS 11）</td>
+                <td class="num-cell">10</td>
+                <td class="num-cell">27.3%</td>
+              </tr>
+              <tr>
+                <td><strong>Polygon</strong> (<code>137</code>)</td>
+                <td>USDC, USDT0</td>
+                <td class="num-cell">41 / 32</td>
+                <td class="num-cell">11</td>
+                <td class="num-cell col-highlight">9（VPS 9）</td>
+                <td class="num-cell">9</td>
+                <td class="num-cell">28.1%</td>
+              </tr>
+              <tr>
+                <td><strong>BSC</strong> (<code>56</code>)</td>
+                <td>USDC, USDT</td>
+                <td class="num-cell">60 / 51</td>
+                <td class="num-cell">12</td>
+                <td class="num-cell col-highlight">7（VPS 8）</td>
+                <td class="num-cell">7</td>
+                <td class="num-cell"><strong>13.7%</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Ethereum</strong> (<code>1</code>)</td>
+                <td>USDC, USDT</td>
+                <td class="num-cell">70 / 58</td>
+                <td class="num-cell">25</td>
+                <td class="num-cell col-highlight">17（VPS 19）</td>
+                <td class="num-cell">17</td>
+                <td class="num-cell">29.3%</td>
+              </tr>
+              <tr>
+                <td><strong>5 链合计</strong></td>
+                <td>9 个稳定币合约</td>
+                <td class="num-cell"><strong>251 / 210</strong></td>
+                <td class="num-cell"><strong>77</strong></td>
+                <td class="num-cell col-highlight"><strong>55（VPS 63）</strong></td>
+                <td class="num-cell"><strong>57</strong></td>
+                <td class="num-cell"><strong>26.2%（VPS 30.0%）</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout-box callout-warn">
+          <h3>自托管必看深坑：切勿盲填 BSC 官方 <code>bsc-dataseed*</code> 节点</h3>
+          <p>
+            210 个 HTTPS 公共节点淘汰前三大原因为：<strong>HTTP 429 限流（56 个）</strong>、<strong>401/403 鉴权拦截（35 个）</strong>、<strong>拒收区块跨度（20 个）</strong>。其中 BNB Chain 全部官方 <code>bsc-dataseed</code> 节点对带合约与地址过滤的 <code>eth_getLogs</code> 在 10 块轻档下就会直接报 <code>-32005: limit exceeded</code>。建议每条链至少配置 3–5 个跨厂商严选备选节点；若 BSC 为核心收款链或单链活跃地址超过 300 个，建议接入低成本付费 Primary + 免费 Fallback 混合架构。
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>5 链并行监控地址规模</th>
+                <th class="num-cell">扫链稳态 CPU（均值 / 峰值）</th>
+                <th class="num-cell col-highlight">容器峰值内存</th>
+                <th class="num-cell">SQLite WAL 体积</th>
+                <th>最大落后块数</th>
+                <th>扫链报错数</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>10 / 链</strong>（合计 50 地址）</td>
+                <td class="num-cell">2.7% / 8.4%</td>
+                <td class="num-cell col-highlight">38.36 MiB</td>
+                <td class="num-cell">4.08 MiB</td>
+                <td><span class="tag-good">全链 0</span></td>
+                <td><span class="tag-good">0</span></td>
+              </tr>
+              <tr>
+                <td><strong>100 / 链</strong>（合计 500 地址）</td>
+                <td class="num-cell">2.3% / 8.4%</td>
+                <td class="num-cell col-highlight">43.25 MiB</td>
+                <td class="num-cell">4.08 MiB</td>
+                <td><span class="tag-good">全链 0</span></td>
+                <td><span class="tag-good">0</span></td>
+              </tr>
+              <tr>
+                <td><strong>300 / 链</strong>（合计 1,500 地址）</td>
+                <td class="num-cell">2.9% / 7.2%</td>
+                <td class="num-cell col-highlight">47.78 MiB (4.67%)</td>
+                <td class="num-cell">4.08 MiB</td>
+                <td><span class="tag-good">全链 0</span></td>
+                <td><span class="tag-good">0</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="kv-grid">
+          <article class="kv-card">
+            <h3>海外干净 VPS IP vs 共享出口 IP 实测对比</h3>
+            <p>
+              在独立海外 VPS 真实公网 IP 上复测同一套 251 节点探针，满载通过率从 <strong>26.2%（55/210）升至 30.0%（63/210）</strong>，主节点 <code>eth_getLogs</code> 延迟从 259–392ms 直接降到 <strong>32–50ms（提速约 10 倍）</strong>，同时可 100% 开启完整 SSRF 防护（<code>ALLOW_PRIVATE_RPC=false</code>）。
+            </p>
+          </article>
+          <article class="kv-card">
+            <h3>推荐的多厂商容灾选型组合</h3>
+            <p>
+              本次实测中稳定通过满载 <code>80 块 / 100 地址</code> 与 <code>8/8</code> 突发考验的服务商包括 <strong>PublicNode、Tenderly、dRPC、Arbitrum 官方节点、Flashbots、48.club、Sentio 与 Pocket Network</strong>。建议在 <code>*_RPC_URLS</code> 中逗号分散配置 3–5 家不同厂商节点。
+            </p>
+          </article>
+        </div>
+
+        <div class="code-card">
+          <div class="code-card-bar">
+            <span>推荐的多厂商 RPC 容灾配置范式（.env）</span>
+            <button class="copy-btn" type="button" data-copy="rpc-env-snippet-zh" data-copied="已复制">
+              <span class="copy-label">复制模板</span>
+            </button>
+          </div>
+          <pre id="rpc-env-snippet-zh"><code># 每条链分散配置 3-5 家独立 RPC 服务商（USDHook 内置粘性健康锁定与自动故障切换）
+SCANNER_INTERVAL_SECONDS=4
+SCANNER_IDLE_INTERVAL_SECONDS=15
+ALLOW_PRIVATE_RPC=false
+
+BASE_RPC_URLS=&lt;PRIMARY_BASE_RPC&gt;,&lt;FALLBACK_PUBLICNODE&gt;,&lt;FALLBACK_TENDERLY&gt;
+ARBITRUM_RPC_URLS=&lt;PRIMARY_ARB_RPC&gt;,&lt;FALLBACK_DRPC&gt;,&lt;FALLBACK_SENTIO&gt;
+POLYGON_RPC_URLS=&lt;PRIMARY_POLYGON_RPC&gt;,&lt;FALLBACK_PUBLICNODE&gt;,&lt;FALLBACK_TENDERLY&gt;
+BSC_RPC_URLS=&lt;PRIMARY_BSC_PAID_OR_48CLUB&gt;,&lt;FALLBACK_PUBLICNODE&gt;,&lt;FALLBACK_POCKET&gt;
+ETH_RPC_URLS=&lt;PRIMARY_ETH_RPC&gt;,&lt;FALLBACK_FLASHBOTS&gt;,&lt;FALLBACK_DRPC&gt;</code></pre>
+        </div>
+        <p class="prose-note">
+          公共 RPC 限流策略会随时间变化。详见 <a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT_ZH.md" target="_blank" rel="noopener noreferrer">中文生产部署与运维手册</a>，了解节点热重载、Prometheus 落后块告警与 SQLite WAL 定时备份。
+        </p>
+      </div>
+    </section>
+
+    <!-- Part 4 -->
+    <section class="section" id="faq">
+      <div class="container section-stack">
+        <div class="section-head">
+          <h2>压测与部署常见问题</h2>
+          <p>帮助运维与开发者快速评估 1C1G 硬件容量与公链节点选型。</p>
+        </div>
+
+        <div class="faq-static-grid">
+          <article class="faq-card">
+            <h3>1 核 1G 的廉价 VPS 跑 USDHook（Go + SQLite WAL）靠谱吗？</h3>
+            <p>非常充裕。在严格限制 <code>1.0 vCPU / 1024 MiB 内存 / 0 Swap</code> 的容器内，USDHook 跑出 <strong>290.2 QPS</strong> 混合 API 峰值、<strong>500 并发 SSE</strong>（仅 ~20 MiB 增量内存）与 <strong>639.8 条/秒</strong> HMAC 回调，全程 0 次 <code>SQLITE_BUSY</code>、0 次 OOM。建议生产按 <code>80–120 QPS</code> 规划。</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>USDHook 如何防止高并发写入导致 SQLite WAL 无限膨胀？</h3>
+            <p>依靠单写池分离（<code>MaxOpenConns(1)</code>）+ 只读连接池，配合 <code>wal_autocheckpoint(1000)</code>、64 MiB <code>journal_size_limit</code> 以及每 2 分钟非阻塞 <code>PRAGMA wal_checkpoint(PASSIVE)</code>，将 WAL 体积从 387 MiB 压稳在 <strong>4.08 MiB</strong>。</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>为什么免费公共 EVM RPC 节点里只有 26%–30% 能扛住支付扫链？</h3>
+            <p>公开免费节点普遍对 <code>eth_getLogs</code> 限流（429）、要求注册 Key（401/403）或限制查询块跨度（例如 BSC 官方 <code>bsc-dataseed</code> 节点）。用真实 <code>80 块 / 100 地址</code> 合约过滤条件提前探测，才能筛出真正可用的节点池。</p>
+          </article>
+
+          <article class="faq-card">
+            <h3>5 条 EVM 主网同时监控 1,500 个活跃地址需要多大服务器开销？</h3>
+            <p>实测 5 条链各 300 个观察地址（合计 1,500 地址）并行扫链时，1C1G 容器稳态 CPU 仅约 <strong>2.9%</strong>、峰值内存仅 <strong>47.78 MiB</strong>、零落后块。上限瓶颈在免费 RPC 限流与网络 RTT，而非 1C1G 服务器算力。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-banner">
+          <h2>3 分钟亲自部署或在线验证</h2>
+          <p>在自己的 1C1G VPS 拉取 26.3 MB 官方预构建镜像上线，或直接打开 Foundry Anvil 沙盒体验金额指纹、SSE 实时跳绿与真实 <code>evm_revert</code> 链重组回滚。</p>
+          <div class="hero-cta cta-actions-flush">
+            <a class="btn cta-btn-white" href="../demo/">在线体验 Live Demo →</a>
+            <a class="btn cta-btn-glass" href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">前往 GitHub 查看 Go 源码</a>
+            <a class="btn cta-btn-glass" href="../about/">查看 USDHook 官方实体档案</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand footer-brand" href="../">
+            <span class="brand-mark footer-brand-mark" aria-hidden="true">
+              <img src="../../assets/brand/usdhook-mark-white.svg" alt="" width="26" height="26" />
+            </span>
+            <span>USDHook</span>
+          </a>
+          <p class="footer-desc">
+            开源、自托管、100% 非托管多链稳定币（USDT / USDC）支付网关。永久 0% 抽成，零私钥落盘。
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>文档与接入</h3>
+          <ul>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/DEPLOYMENT_ZH.md" target="_blank" rel="noopener noreferrer">生产部署与运维手册</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/EASYPAY_ZH.md" target="_blank" rel="noopener noreferrer">易支付（EasyPay）接入指南</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">WooCommerce &amp; WHMCS 官方插件</a></li>
+            <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">REST API 与 Webhook 文档</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>项目链接</h3>
+          <ul>
+            <li><a href="../">返回中文首页</a></li>
+            <li><a href="./" aria-current="page">1C1G 与 RPC 压测报告</a></li>
+            <li><a href="../about/">关于 USDHook</a></li>
+            <li><a href="../demo/">在线体验 Live Demo</a></li>
+            <li><a href="../../benchmarks/" hreflang="en">Benchmarks (EN)</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>开发者与 AI 索引</h3>
+          <ul>
+            <li><a href="../../llms.txt">llms.txt（AI 摘要索引）</a></li>
+            <li><a href="../../llms-full.txt">llms-full.txt（完整技术规范）</a></li>
+            <li><a href="../../sitemap.xml">sitemap.xml</a></li>
+            <li><a href="../../.well-known/security.txt">security.txt</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 USDHook Contributors. 基于 AGPL-3.0 协议开源。</span>
+        <span>免责声明：USDHook 仅为开源区块链事件监听与通知软件，不托管用户资金，不构成资金传输服务。</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../../assets/app.js" defer></script>
+</body>
+</html>
