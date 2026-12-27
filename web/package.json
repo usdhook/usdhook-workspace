@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "check": "node ../scripts/brand-assets.mjs --check",
+    "brand:sync": "node ../scripts/brand-assets.mjs --sync",
     "preview": "vite preview"
   },
   "dependencies": {

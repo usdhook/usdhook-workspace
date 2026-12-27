@@ -15,6 +15,9 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Verify Brand Assets (Anti-Drift)
+        run: node scripts/brand-assets.mjs --check
+
       - name: Typecheck & Build Frontend SPA
         working-directory: web
         run: |

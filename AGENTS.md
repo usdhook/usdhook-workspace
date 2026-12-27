@@ -126,3 +126,8 @@ All frontend, console, and checkout UI changes across `usdhook-workspace` and `u
 5. **Modularity & Build Verification**
    - Keep React page and component files under ~300 lines; split subcomponents or hooks before exceeding this limit.
    - After any UI change, MUST run `npm run build` (and `go test ./...` whenever Go embedded assets or HTML templates are touched) and verify zero TypeScript or build errors.
+
+6. **Brand Assets Single Source of Truth (Anti-Drift)**
+   - Canonical USDHook vector mark & raster specs are governed by `scripts/brand-assets.mjs` (Indigo `#4F46E5 -> #312E81`, U-hook path, Settlement Emerald `#34D399` dot).
+   - NEVER manually overwrite individual favicons, brand SVGs, or `usdhook-brand-kit/` PNGs in isolation. After any brand update, run `node scripts/brand-assets.mjs --sync` and verify `node scripts/brand-assets.mjs --check` passes across `website/`, `web/public/`, `web/src/icons.tsx`, `docs/images/`, `cmd/faucet/`, and local `usdhook-brand-kit/`.
+   - CI (`.github/workflows/ci.yml`) and website deployment (`scripts/deploy-website-cf.mjs`) enforce `brand-assets.mjs --check` automatically.

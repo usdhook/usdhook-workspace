@@ -14,6 +14,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { runBrandCheck } from "./brand-assets.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -371,12 +372,18 @@ function verifySiteArtifacts() {
     }
   }
 
+  // 4. Brand asset SSOT & pixel-fingerprint anti-drift check
+  const brandRes = runBrandCheck();
+  if (!brandRes.ok) {
+    seoErrors.push(...brandRes.errors.map((e) => `brand-assets: ${e}`));
+  }
+
   if (seoErrors.length > 0) {
     fail(`Pre-deploy SEO/Brand guardrail failed:\n  - ${seoErrors.join("\n  - ")}`);
   }
 
   console.log(
-    `==> Verified website/ (${htmlFiles.length} HTML pages, ${REQUIRED_ENTRIES.length} required assets, 0 forbidden files, JSON-LD / canonical / brand checks passed).`,
+    `==> Verified website/ (${htmlFiles.length} HTML pages, ${REQUIRED_ENTRIES.length} required assets, 0 forbidden files, ${brandRes.checkedCount} brand targets, JSON-LD / canonical / brand checks passed).`,
   );
 }
 
