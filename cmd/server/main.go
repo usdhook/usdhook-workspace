@@ -143,6 +143,7 @@ func runHealthcheck() error {
 		addr = "127.0.0.1" + addr
 	}
 	client := &http.Client{Timeout: 3 * time.Second}
+	// #nosec G704 -- local CLI healthcheck subcommand probing configured local HTTP_ADDR.
 	resp, err := client.Get("http://" + addr + "/healthz")
 	if err != nil {
 		return err

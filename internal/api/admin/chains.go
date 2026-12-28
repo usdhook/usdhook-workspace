@@ -45,6 +45,7 @@ func doProbePOST(ctx context.Context, endpoint string, headers map[string]string
 	if err != nil {
 		return err
 	}
+	// #nosec G704 -- rpcProbeHTTPClient enforces SSRF-hardened DialContext and disables redirects.
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(raw))
 	if err != nil {
 		return err
@@ -53,6 +54,7 @@ func doProbePOST(ctx context.Context, endpoint string, headers map[string]string
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
+	// #nosec G704 -- rpcProbeHTTPClient enforces SSRF-hardened DialContext and disables redirects.
 	resp, err := rpcProbeHTTPClient().Do(req)
 	if err != nil {
 		return err

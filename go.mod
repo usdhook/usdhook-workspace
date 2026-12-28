@@ -4,7 +4,7 @@ go 1.23
 
 require (
 	filippo.io/edwards25519 v1.1.0
-	github.com/go-chi/chi/v5 v5.2.1
+	github.com/go-chi/chi/v5 v5.2.2
 	github.com/pressly/goose/v3 v3.24.1
 	github.com/shopspring/decimal v1.4.0
 	golang.org/x/crypto v0.32.0

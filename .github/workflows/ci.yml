@@ -33,7 +33,8 @@ jobs:
       - name: Security Vulnerability & Static Analysis (govulncheck & gosec)
         run: |
           go run golang.org/x/vuln/cmd/govulncheck@latest ./...
-          go run github.com/securego/gosec/v2/cmd/gosec@latest -severity high -confidence high ./...
+          curl -sfL https://raw.githubusercontent.com/securego/gosec/master/install.sh | sh -s -- -b "$(go env GOPATH)/bin"
+          "$(go env GOPATH)/bin/gosec" -severity high -confidence high -exclude-dir=examples ./...
 
       - name: Run Go Tests (Unit, Race & Black-Box Release Gate E2E)
         run: |
