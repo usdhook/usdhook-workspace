@@ -104,7 +104,7 @@ Before committing or tagging a release:
 
 ## UI/UX & Frontend Engineering Invariants
 
-All frontend, console, and checkout UI changes across `usdhook-workspace` and `usdhook-cloud` MUST obey these non-negotiable rules:
+All frontend, console, and checkout UI changes across USDHook CE and downstream frontends MUST obey these non-negotiable rules:
 
 1. **Unified Visual Baseline**
    - Default to a light-first Stripe/Linear aesthetic: `--bg: #f6f8fa`, `--surface: #ffffff`, `--primary: #4f46e5`.
@@ -112,7 +112,7 @@ All frontend, console, and checkout UI changes across `usdhook-workspace` and `u
    - NEVER introduce navy-blue dark palettes (`#0b1020`, `#111829`).
 
 2. **Design Token Parity**
-   - Both `usdhook-workspace` and `usdhook-cloud` MUST define and consume identical CSS custom property names:
+   - All USDHook console and checkout frontends MUST define and consume identical CSS custom property names:
      `--bg`, `--bg-subtle`, `--surface`, `--surface-hover`, `--border`, `--border-strong`, `--text`, `--text-secondary`, `--muted`, `--primary`, `--success`, `--warn`, `--danger`.
    - Do NOT introduce ad-hoc hex colors or repo-specific token aliases when a canonical token exists.
 
