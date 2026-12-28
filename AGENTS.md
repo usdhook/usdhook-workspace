@@ -42,6 +42,9 @@ To allow clean Go module reuse without fork/merge drift, core engine packages (`
   - `pkg/` **MUST NEVER** import `internal/`, `cmd/`, or `web/`.
   - `web/embed.go` embeds git-ignored `web/dist/`; external Go module consumers must never be forced to import `web/`.
   - Keep `tenant_id` columns and tenant-scoped composite indexes intact across core database tables and `domain.TxStore` methods (CE uses `"default"`).
+- **CE Simplicity vs. Downstream Scale-Out Extension Boundary**:
+  - Keep built-in `pkg/` implementations (`pkg/scanner/*`, `pkg/store/sqlite`, `pkg/order.MemoryLocker`) lightweight, zero-external-dependency, and safe for 1C1G single-node deployments using free/public RPCs (e.g., address-filtered `eth_getLogs` rather than high-bandwidth full-contract firehose scanning).
+  - Preserve clean, overridable port interfaces (`domain.ChainScanner`, `scanner.RegisterBuilder`, `domain.Store`, `domain.Locker`, `domain.QuotaGuard`, `domain.RateProvider`) so external embedders needing high-scale strategies (e.g., full-contract streaming scanners, WebSocket subscriptions, distributed locks, or PostgreSQL stores) can plug in their own implementations without forking or bloating `pkg/`.
 
 ## 4. Mandatory Engineering Invariants (Core Engine Contracts)
 
