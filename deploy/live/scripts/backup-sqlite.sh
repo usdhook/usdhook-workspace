@@ -41,7 +41,7 @@ docker run --rm --user 65532:65532 \
 
 # 2. Verify backup integrity immediately
 integrity="$(docker run --rm --user 65532:65532 \
-  -v "${BACKUP_DIR}:/backup:ro" \
+  -v "${BACKUP_DIR}:/backup" \
   keinos/sqlite3:3.49.1 \
   sqlite3 "/backup/${BACKUP_FILE}" "PRAGMA integrity_check;" 2>&1 || true)"
 
