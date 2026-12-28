@@ -18,10 +18,11 @@ jobs:
       - name: Verify Brand Assets (Anti-Drift)
         run: node scripts/brand-assets.mjs --check
 
-      - name: Typecheck & Build Frontend SPA
+      - name: Typecheck, Audit & Build Frontend SPA
         working-directory: web
         run: |
           npm ci
+          npm audit --omit=dev --audit-level=high
           npx tsc --noEmit
           npm run build
 
@@ -29,10 +30,17 @@ jobs:
         with:
           go-version: "1.23"
 
-      - name: Run Go Tests
+      - name: Security Vulnerability & Static Analysis (govulncheck & gosec)
+        run: |
+          go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+          go run github.com/securego/gosec/v2/cmd/gosec@latest -severity high -confidence high ./...
+
+      - name: Run Go Tests (Unit, Race & Black-Box Release Gate E2E)
         run: |
           go vet ./...
           go test -v -race -count=1 ./...
+          go test -fuzz=FuzzValidateWebhookURL -fuzztime=5s ./pkg/security
+          go test -fuzz=FuzzComputeEasyPayMD5 -fuzztime=5s ./pkg/security
 
       - name: Build Pure-Go Static Binary
         run: CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o usdhook ./cmd/server

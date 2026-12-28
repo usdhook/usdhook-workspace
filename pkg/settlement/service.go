@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/usdhook/usdhook-workspace/pkg/chain"
 	"github.com/usdhook/usdhook-workspace/pkg/domain"
 	"github.com/usdhook/usdhook-workspace/pkg/events"
+	"github.com/usdhook/usdhook-workspace/pkg/metrics"
 	"github.com/usdhook/usdhook-workspace/pkg/security"
 )
 
@@ -96,6 +98,7 @@ func (s *Service) HandleTransferEvents(ctx context.Context, chainID string, late
 			continue
 		}
 		if isIsolatedBusinessError(err) {
+			metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "isolated_error"})
 			slog.Error("isolated settlement business error; skipping event to avoid cursor stall",
 				"chain", chainID, "tx_hash", ev.TxHash, "log_index", ev.LogIndex, "err", err)
 			s.emitAlert(domain.AlertEvent{
@@ -149,6 +152,7 @@ func (s *Service) processEventInTx(ctx context.Context, tx domain.TxStore, chain
 		if wErr != nil {
 			return nil
 		}
+		metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "orphan"})
 		fx.alerts = append(fx.alerts, domain.AlertEvent{
 			TenantID:  w.TenantID,
 			ProjectID: w.ProjectID,
@@ -182,6 +186,7 @@ func (s *Service) processEventInTx(ctx context.Context, tx domain.TxStore, chain
 	}); err != nil {
 		return err
 	}
+	metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "matched"})
 
 	// Late payment inside grace period: alert merchant via order.late_paid without auto-fulfilling.
 	if o.Status == domain.OrderStatusExpired {
@@ -209,6 +214,9 @@ func (s *Service) processEventInTx(ctx context.Context, tx domain.TxStore, chain
 	}
 	if eventType != "" {
 		fx.enqueuedWebhook = true
+		if eventType == "order.paid" || eventType == "order.overpaid" || eventType == "order.underpaid" {
+			metrics.Default.IncCounter("usdhook_orders_settled_total", map[string]string{"chain": chainID, "status": strings.TrimPrefix(eventType, "order.")})
+		}
 		if eventType == "order.paid" || eventType == "order.overpaid" {
 			fx.alerts = append(fx.alerts, domain.AlertEvent{
 				TenantID:  o.TenantID,
@@ -326,6 +334,7 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 
 			isReorged := missingAfterGrace || res.reverted || res.blkNum == 0
 			if isReorged {
+				metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "reorg"})
 				slog.Warn("chain reorg or revert detected; rolling back tx",
 					"chain", chainID, "tenant_id", ct.TenantID, "order_id", *ct.OrderID,
 					"tx_hash", ct.TxHash, "reverted", res.reverted, "missing_after_grace", missingAfterGrace)
@@ -382,6 +391,9 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 			}
 			if eventType != "" {
 				fx.enqueuedWebhook = true
+				if eventType == "order.paid" || eventType == "order.overpaid" || eventType == "order.underpaid" {
+					metrics.Default.IncCounter("usdhook_orders_settled_total", map[string]string{"chain": chainID, "status": strings.TrimPrefix(eventType, "order.")})
+				}
 				if eventType == "order.paid" || eventType == "order.overpaid" {
 					fx.alerts = append(fx.alerts, domain.AlertEvent{
 						TenantID:  o.TenantID,
@@ -399,6 +411,7 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 			continue
 		}
 		if isIsolatedBusinessError(err) {
+			metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "isolated_error"})
 			slog.Error("isolated confirmation business error; continuing other orders",
 				"chain", chainID, "tx_hash", ct.TxHash, "order_id", *ct.OrderID, "err", err)
 			s.emitAlert(domain.AlertEvent{

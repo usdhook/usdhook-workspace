@@ -74,7 +74,7 @@ func NewScanner(rpcURLs []string, apiKey string) (*Scanner, error) {
 		headers = map[string]string{"TRON-PRO-API-KEY": k}
 	}
 	return &Scanner{
-		rpc:                      scanner.NewRPCClient(rpcURLs, 12*time.Second, headers),
+		rpc:                      scanner.NewRPCClient(rpcURLs, 12*time.Second, headers).WithChainID("tron"),
 		tokens:                   tokens,
 		txCache:                  scanner.NewLRUCache[string, txBlockInfo](5000),
 		lastSeenTS:               scanner.NewLRUCache[string, int64](4096),

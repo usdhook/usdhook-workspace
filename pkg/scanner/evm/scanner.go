@@ -46,7 +46,7 @@ func NewScanner(chainID string, rpcURLs []string) (*Scanner, error) {
 	return &Scanner{
 		chainID:         chainID,
 		expectedChainID: meta.EVMChainID,
-		rpc:             scanner.NewRPCClient(rpcURLs, 12*time.Second, nil),
+		rpc:             scanner.NewRPCClient(rpcURLs, 12*time.Second, nil).WithChainID(chainID),
 		contracts:       contracts,
 	}, nil
 }

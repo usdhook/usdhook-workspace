@@ -201,6 +201,12 @@ func runServe() error {
 	if cfg.SessionCookieSecure && strings.HasPrefix(strings.ToLower(cfg.AppBaseURL), "http://") {
 		logger.Warn("SESSION_COOKIE_SECURE=true with http:// APP_BASE_URL may prevent admin login over plain HTTP; use HTTPS in production or set SESSION_COOKIE_SECURE=false for local HTTP testing", "app_base_url", cfg.AppBaseURL)
 	}
+	if !cfg.DemoMode && strings.EqualFold(os.Getenv("ALLOW_PRIVATE_RPC"), "true") {
+		logger.Warn("security baseline warning: ALLOW_PRIVATE_RPC=true is enabled outside DEMO_MODE; disable it in production to enforce SSRF protection on RPC calls")
+	}
+	if !cfg.DemoMode && cfg.WebhookAllowHTTP && isPublicHTTPSURL(cfg.AppBaseURL) {
+		logger.Warn("security baseline warning: WEBHOOK_ALLOW_HTTP=true is enabled on a public HTTPS deployment; disable it in production to require HTTPS webhook endpoints", "app_base_url", cfg.AppBaseURL)
+	}
 	if cfg.DBDriver != "sqlite" {
 		return fmt.Errorf("DB_DRIVER=%s is planned for v0.2; v0.1 supports sqlite", cfg.DBDriver)
 	}

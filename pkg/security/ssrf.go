@@ -61,7 +61,10 @@ func ValidateWebhookURL(rawURL string, allowHTTP bool) error {
 	if scheme != "https" && !(allowHTTP && scheme == "http") {
 		return fmt.Errorf("%w: scheme %q not allowed", ErrBlockedWebhookURL, u.Scheme)
 	}
-	host := u.Hostname()
+	host := strings.TrimSpace(u.Hostname())
+	if host == "" {
+		return fmt.Errorf("%w: empty hostname", ErrBlockedWebhookURL)
+	}
 	if ip, err := netip.ParseAddr(host); err == nil {
 		if IsBlockedIP(ip) {
 			return fmt.Errorf("%w: IP %s is restricted", ErrBlockedWebhookURL, ip)

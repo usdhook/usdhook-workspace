@@ -168,6 +168,7 @@ func (d *Dispatcher) Run(ctx context.Context) {
 				tenantRing = append(tenantRing, tid)
 			}
 		}
+		metrics.Default.SetGauge("usdhook_webhook_queue_depth", nil, float64(totalQueued+globalInFlight))
 	}
 
 	dispatchReady := func() int {
@@ -226,6 +227,7 @@ func (d *Dispatcher) Run(ctx context.Context) {
 				break
 			}
 		}
+		metrics.Default.SetGauge("usdhook_webhook_queue_depth", nil, float64(totalQueued+globalInFlight))
 		return dispatched
 	}
 
@@ -568,6 +570,7 @@ func (d *Dispatcher) markFailure(ctx context.Context, item *domain.WebhookDelive
 	if permanent || item.AttemptCount > len(retrySchedule) {
 		item.Status = domain.WebhookStatusFailed
 		metrics.Default.IncCounter("usdhook_webhook_deliveries_total", map[string]string{"status": "failed"})
+		metrics.Default.IncCounter("usdhook_webhook_dead_letter_total", nil)
 		slog.Warn("webhook delivery permanently failed",
 			"tenant_id", item.TenantID, "webhook_id", item.ID, "order_id", item.OrderID,
 			"http_status", httpStatus, "attempts", item.AttemptCount, "err", errMsg)

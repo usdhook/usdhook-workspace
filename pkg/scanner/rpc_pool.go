@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/usdhook/usdhook-workspace/pkg/metrics"
 	"github.com/usdhook/usdhook-workspace/pkg/security"
 )
 
@@ -40,6 +41,7 @@ type endpointState struct {
 // RPCPool manages multiple RPC endpoints per chain with exponential-backoff circuit breaking.
 type RPCPool struct {
 	mu        sync.Mutex
+	chainID   string
 	endpoints []*endpointState
 	cursor    int
 }
@@ -54,6 +56,34 @@ func NewRPCPool(urls []string) *RPCPool {
 	return &RPCPool{endpoints: eps}
 }
 
+// SetChainID attaches a chain label for Prometheus RPC health and failover metrics.
+func (p *RPCPool) SetChainID(chainID string) {
+	p.mu.Lock()
+	p.chainID = strings.TrimSpace(chainID)
+	cid := p.chainID
+	healthy := p.healthyCountLocked(time.Now())
+	p.mu.Unlock()
+	if cid != "" {
+		metrics.Default.SetGauge("usdhook_rpc_healthy_endpoints", map[string]string{"chain": cid}, float64(healthy))
+	}
+}
+
+func (p *RPCPool) ChainID() string {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	return p.chainID
+}
+
+func (p *RPCPool) healthyCountLocked(now time.Time) int {
+	n := 0
+	for _, ep := range p.endpoints {
+		if now.After(ep.openUntil) {
+			n++
+		}
+	}
+	return n
+}
+
 func (p *RPCPool) Len() int {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -65,52 +95,84 @@ func (p *RPCPool) Len() int {
 // Only fails over to the next healthy endpoint when the pinned endpoint's circuit breaker opens.
 func (p *RPCPool) Pick() (string, error) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	if len(p.endpoints) == 0 {
+		p.mu.Unlock()
 		return "", errors.New("no RPC endpoints configured")
 	}
 	now := time.Now()
+	prevCursor := p.cursor
+	cid := p.chainID
+	var picked string
+	var failover bool
+	found := false
 	for i := 0; i < len(p.endpoints); i++ {
 		idx := (p.cursor + i) % len(p.endpoints)
 		ep := p.endpoints[idx]
 		if now.After(ep.openUntil) {
 			p.cursor = idx // stay pinned on this healthy node until it fails
-			return ep.url, nil
+			failover = idx != prevCursor
+			picked = ep.url
+			found = true
+			break
 		}
 	}
-	// All circuits open: probe the endpoint with the earliest openUntil.
-	bestIdx := 0
-	for i := 1; i < len(p.endpoints); i++ {
-		if p.endpoints[i].openUntil.Before(p.endpoints[bestIdx].openUntil) {
-			bestIdx = i
+	if !found {
+		// All circuits open: probe the endpoint with the earliest openUntil.
+		bestIdx := 0
+		for i := 1; i < len(p.endpoints); i++ {
+			if p.endpoints[i].openUntil.Before(p.endpoints[bestIdx].openUntil) {
+				bestIdx = i
+			}
+		}
+		p.cursor = bestIdx
+		failover = bestIdx != prevCursor
+		picked = p.endpoints[bestIdx].url
+	}
+	healthy := p.healthyCountLocked(now)
+	p.mu.Unlock()
+
+	if cid != "" {
+		metrics.Default.SetGauge("usdhook_rpc_healthy_endpoints", map[string]string{"chain": cid}, float64(healthy))
+		if failover {
+			metrics.Default.IncCounter("usdhook_rpc_failover_total", map[string]string{"chain": cid})
 		}
 	}
-	p.cursor = bestIdx
-	return p.endpoints[bestIdx].url, nil
+	return picked, nil
 }
 
 func (p *RPCPool) ReportSuccess(url string) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
+	cid := p.chainID
 	for _, ep := range p.endpoints {
 		if ep.url == url {
 			ep.failures = 0
 			ep.openUntil = time.Time{}
-			return
+			break
 		}
+	}
+	healthy := p.healthyCountLocked(time.Now())
+	p.mu.Unlock()
+	if cid != "" {
+		metrics.Default.SetGauge("usdhook_rpc_healthy_endpoints", map[string]string{"chain": cid}, float64(healthy))
 	}
 }
 
 func (p *RPCPool) ReportFailure(url string) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
+	cid := p.chainID
+	now := time.Now()
 	for _, ep := range p.endpoints {
 		if ep.url == url {
 			ep.failures++
 			backoff := min(time.Duration(1<<min(ep.failures, 6))*time.Second, 2*time.Minute)
-			ep.openUntil = time.Now().Add(backoff)
-			return
+			ep.openUntil = now.Add(backoff)
+			break
 		}
+	}
+	healthy := p.healthyCountLocked(now)
+	p.mu.Unlock()
+	if cid != "" {
+		metrics.Default.SetGauge("usdhook_rpc_healthy_endpoints", map[string]string{"chain": cid}, float64(healthy))
 	}
 }
 
@@ -143,6 +205,31 @@ func NewRPCClient(urls []string, timeout time.Duration, headers map[string]strin
 		Client:  httpClient,
 		Headers: headers,
 	}
+}
+
+// WithChainID attaches a chain label to the underlying RPCPool for Prometheus metrics.
+func (c *RPCClient) WithChainID(chainID string) *RPCClient {
+	if c != nil && c.Pool != nil {
+		c.Pool.SetChainID(chainID)
+	}
+	return c
+}
+
+func (c *RPCClient) recordRequestMetric(outcome string) {
+	if c == nil || c.Pool == nil {
+		return
+	}
+	if cid := c.Pool.ChainID(); cid != "" {
+		metrics.Default.IncCounter("usdhook_rpc_requests_total", map[string]string{"chain": cid, "outcome": outcome})
+	}
+}
+
+func isRateLimitRPCError(code int, msg string) bool {
+	if code == 429 {
+		return true
+	}
+	lower := strings.ToLower(msg)
+	return strings.Contains(lower, "rate limit") || strings.Contains(lower, "too many requests") || strings.Contains(lower, "429")
 }
 
 func DrainAndClose(body io.ReadCloser) {
@@ -191,12 +278,18 @@ func (c *RPCClient) CallJSONRPCWithEndpoint(ctx context.Context, method string, 
 		resp, err := c.Client.Do(req)
 		if err != nil {
 			c.Pool.ReportFailure(endpoint)
+			c.recordRequestMetric("error")
 			lastErr = err
 			continue
 		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			DrainAndClose(resp.Body)
 			c.Pool.ReportFailure(endpoint)
+			if resp.StatusCode == http.StatusTooManyRequests {
+				c.recordRequestMetric("rate_limited")
+			} else {
+				c.recordRequestMetric("error")
+			}
 			lastErr = fmt.Errorf("rpc %s status %d", method, resp.StatusCode)
 			continue
 		}
@@ -211,11 +304,17 @@ func (c *RPCClient) CallJSONRPCWithEndpoint(ctx context.Context, method string, 
 		DrainAndClose(resp.Body)
 		if decErr != nil {
 			c.Pool.ReportFailure(endpoint)
+			c.recordRequestMetric("error")
 			lastErr = decErr
 			continue
 		}
 		if env.Error != nil {
 			rpcErr := fmt.Errorf("rpc %s error %d: %s", method, env.Error.Code, env.Error.Message)
+			if isRateLimitRPCError(env.Error.Code, env.Error.Message) {
+				c.recordRequestMetric("rate_limited")
+			} else {
+				c.recordRequestMetric("error")
+			}
 			// Do not trip circuit breaker or fail over on client/range errors (-32005 / -32602 / dRPC 35).
 			if env.Error.Code == -32005 || env.Error.Code == -32602 || env.Error.Code == 35 {
 				return endpoint, rpcErr
@@ -225,6 +324,7 @@ func (c *RPCClient) CallJSONRPCWithEndpoint(ctx context.Context, method string, 
 			continue
 		}
 		c.Pool.ReportSuccess(endpoint)
+		c.recordRequestMetric("ok")
 		if result == nil || len(env.Result) == 0 || string(env.Result) == "null" {
 			return endpoint, nil
 		}
@@ -267,12 +367,18 @@ func (c *RPCClient) DoJSON(ctx context.Context, httpMethod, path string, body an
 		resp, err := c.Client.Do(req)
 		if err != nil {
 			c.Pool.ReportFailure(base)
+			c.recordRequestMetric("error")
 			lastErr = err
 			continue
 		}
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			DrainAndClose(resp.Body)
 			c.Pool.ReportFailure(base)
+			if resp.StatusCode == http.StatusTooManyRequests {
+				c.recordRequestMetric("rate_limited")
+			} else {
+				c.recordRequestMetric("error")
+			}
 			lastErr = fmt.Errorf("http %s %s status %d", httpMethod, path, resp.StatusCode)
 			continue
 		}
@@ -280,10 +386,12 @@ func (c *RPCClient) DoJSON(ctx context.Context, httpMethod, path string, body an
 		DrainAndClose(resp.Body)
 		if decErr != nil {
 			c.Pool.ReportFailure(base)
+			c.recordRequestMetric("error")
 			lastErr = decErr
 			continue
 		}
 		c.Pool.ReportSuccess(base)
+		c.recordRequestMetric("ok")
 		return nil
 	}
 	return lastErr

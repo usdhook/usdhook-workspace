@@ -71,7 +71,7 @@ func NewScanner(rpcURLs []string) (*Scanner, error) {
 		mintsBySym[tm.Symbol] = pk
 	}
 	return &Scanner{
-		rpc:          scanner.NewRPCClient(rpcURLs, 15*time.Second, nil),
+		rpc:          scanner.NewRPCClient(rpcURLs, 15*time.Second, nil).WithChainID("solana"),
 		tokens:       tokens,
 		tokensByMint: byMint,
 		mintsBySym:   mintsBySym,

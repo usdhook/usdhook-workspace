@@ -11,8 +11,47 @@ permissions:
   packages: write
 
 jobs:
+  release-gate:
+    name: Pre-Release Security & Full-Flow E2E Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Brand Assets (Anti-Drift)
+        run: node scripts/brand-assets.mjs --check
+
+      - name: Typecheck, Audit & Build Frontend SPA
+        working-directory: web
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          npm audit --omit=dev --audit-level=high
+          npx tsc --noEmit
+          npm run build
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+
+      - name: Security Vulnerability & Static Analysis
+        run: |
+          go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+          go run github.com/securego/gosec/v2/cmd/gosec@latest -severity high -confidence high ./...
+
+      - name: Run Full Go Test Suite & Black-Box E2E Release Gate
+        run: |
+          go vet ./...
+          go test -v -race -count=1 ./...
+
+      - name: Test E-Commerce Plugins
+        run: php plugins/tests/run_plugin_tests.php
+
   binaries:
     name: Build & Publish Binaries
+    needs: [release-gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -59,6 +98,7 @@ jobs:
 
   docker:
     name: Build & Push Multi-Arch Docker Image
+    needs: [release-gate]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
