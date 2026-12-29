@@ -53,6 +53,10 @@ type Scanner struct {
 	txCache    *scanner.LRUCache[string, txBlockInfo]
 	lastSeenTS *scanner.LRUCache[string, int64]
 
+	useJSONRPC        bool
+	contractsHex      map[string]chain.TokenMeta // lowercase 0x-prefixed 20-byte contract -> TokenMeta
+	verifiedEndpoints sync.Map                   // endpoint URL -> struct{}
+
 	getBlockMu               sync.Mutex
 	getBlockUnsupportedUntil map[string]time.Time
 	getBlockBackoff          time.Duration
@@ -64,9 +68,13 @@ func NewScanner(rpcURLs []string, apiKey string) (*Scanner, error) {
 		return nil, fmt.Errorf("tron chain metadata missing")
 	}
 	var tokens []chain.TokenMeta
+	contractsHex := make(map[string]chain.TokenMeta, len(meta.Tokens))
 	for _, tm := range meta.Tokens {
 		if tm.IsEnabled && tm.ContractAddress != "" {
 			tokens = append(tokens, tm)
+			if hexAddr, err := tronBase58ToHex20(tm.ContractAddress); err == nil {
+				contractsHex[hexAddr] = tm
+			}
 		}
 	}
 	var headers map[string]string
@@ -78,10 +86,15 @@ func NewScanner(rpcURLs []string, apiKey string) (*Scanner, error) {
 		tokens:                   tokens,
 		txCache:                  scanner.NewLRUCache[string, txBlockInfo](5000),
 		lastSeenTS:               scanner.NewLRUCache[string, int64](4096),
+		useJSONRPC:               allJSONRPCEndpoints(rpcURLs),
+		contractsHex:             contractsHex,
 		getBlockUnsupportedUntil: make(map[string]time.Time),
 		getBlockBackoff:          tronGetBlockRetryBackoff,
 	}, nil
 }
+
+// IsJSONRPCMode reports whether this scanner uses batch eth_getLogs over Tron /jsonrpc.
+func (s *Scanner) IsJSONRPCMode() bool { return s.useJSONRPC }
 
 func (s *Scanner) ChainID() string { return "tron" }
 
@@ -178,6 +191,9 @@ func (s *Scanner) callLightweightGetBlock(ctx context.Context, body map[string]a
 }
 
 func (s *Scanner) GetLatestBlock(ctx context.Context) (uint64, error) {
+	if s.useJSONRPC {
+		return s.getLatestBlockJSONRPC(ctx)
+	}
 	resp, ep, status := s.callLightweightGetBlock(ctx, map[string]any{"detail": false})
 	if status == probeOK && resp.BlockHeader.RawData.Number > 0 {
 		s.rpc.Pool.ReportSuccess(ep)
@@ -199,6 +215,9 @@ func (s *Scanner) GetLatestBlock(ctx context.Context) (uint64, error) {
 }
 
 func (s *Scanner) ScanBlockRange(ctx context.Context, fromBlock, toBlock uint64, watchAddresses []string) ([]domain.TransferEvent, error) {
+	if s.useJSONRPC {
+		return s.scanBlockRangeJSONRPC(ctx, fromBlock, toBlock, watchAddresses)
+	}
 	if len(watchAddresses) == 0 || len(s.tokens) == 0 {
 		return nil, nil
 	}
@@ -321,6 +340,9 @@ func (s *Scanner) advanceLastSeenTS(key string, ts int64) {
 }
 
 func (s *Scanner) GetTxStatus(ctx context.Context, txHash string) (uint64, string, bool, error) {
+	if s.useJSONRPC {
+		return s.getTxStatusJSONRPC(ctx, txHash)
+	}
 	var resp struct {
 		ID          string `json:"id"`
 		BlockNumber uint64 `json:"blockNumber"`
