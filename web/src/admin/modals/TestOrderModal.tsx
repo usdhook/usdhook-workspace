@@ -18,6 +18,7 @@ export function TestOrderModal({
   setTestAsset,
   selectedTestChainMeta,
   testCheckoutURL,
+  busy = false,
   onClose,
   onSubmit,
 }: {
@@ -34,6 +35,7 @@ export function TestOrderModal({
   setTestAsset: (v: string) => void;
   selectedTestChainMeta: CatalogChain | null;
   testCheckoutURL: string;
+  busy?: boolean;
   onClose: () => void;
   onSubmit: () => void;
 }) {
@@ -41,11 +43,11 @@ export function TestOrderModal({
     <Modal
       title={t.ctaTestOrder}
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={busy ? undefined : onSubmit}
       footer={
         <>
-          <button className="btn btn-secondary" onClick={onClose}>{t.close}</button>
-          <button className="btn btn-primary" onClick={onSubmit}>{t.confirm}</button>
+          <button className="btn btn-secondary" onClick={onClose} disabled={busy}>{t.close}</button>
+          <button className="btn btn-primary" onClick={onSubmit} disabled={busy}>{t.confirm}</button>
         </>
       }
     >

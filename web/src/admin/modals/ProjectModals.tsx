@@ -12,6 +12,7 @@ export function CreateProjectModal({
   setWebhookURL,
   easyPayEnabled,
   setEasyPayEnabled,
+  busy = false,
   onClose,
   onSubmit,
 }: {
@@ -22,6 +23,7 @@ export function CreateProjectModal({
   setWebhookURL: (v: string) => void;
   easyPayEnabled: boolean;
   setEasyPayEnabled: (v: boolean) => void;
+  busy?: boolean;
   onClose: () => void;
   onSubmit: () => void;
 }) {
@@ -29,11 +31,11 @@ export function CreateProjectModal({
     <Modal
       title={t.ctaNewProject}
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={busy ? undefined : onSubmit}
       footer={
         <>
-          <button className="btn btn-secondary" onClick={onClose}>{t.cancel}</button>
-          <button className="btn btn-primary" onClick={onSubmit}>{t.confirm}</button>
+          <button className="btn btn-secondary" onClick={onClose} disabled={busy}>{t.cancel}</button>
+          <button className="btn btn-primary" onClick={onSubmit} disabled={busy}>{t.confirm}</button>
         </>
       }
     >
@@ -64,6 +66,7 @@ export function EditProjectModal({
   setEditProjTTL,
   editProjGrace,
   setEditProjGrace,
+  busy = false,
   onClose,
   onSubmit,
 }: {
@@ -77,6 +80,7 @@ export function EditProjectModal({
   setEditProjTTL: (v: string) => void;
   editProjGrace: string;
   setEditProjGrace: (v: string) => void;
+  busy?: boolean;
   onClose: () => void;
   onSubmit: () => void;
 }) {
@@ -84,11 +88,11 @@ export function EditProjectModal({
     <Modal
       title={t.editProjTitle}
       onClose={onClose}
-      onSubmit={onSubmit}
+      onSubmit={busy ? undefined : onSubmit}
       footer={
         <>
-          <button className="btn btn-secondary" onClick={onClose}>{t.cancel}</button>
-          <button className="btn btn-primary" onClick={onSubmit}>{t.save}</button>
+          <button className="btn btn-secondary" onClick={onClose} disabled={busy}>{t.cancel}</button>
+          <button className="btn btn-primary" onClick={onSubmit} disabled={busy}>{t.save}</button>
         </>
       }
     >
@@ -167,6 +171,7 @@ export function SecretsModal({
     <Modal
       title={t.modalSecretsTitle}
       onClose={onClose}
+      dismissible={false}
       footer={<button className="btn btn-primary" onClick={onClose}>{t.close}</button>}
     >
       <div className="callout callout-warn">

@@ -52,6 +52,9 @@ export type CheckoutStrings = {
   paidSub: string;
   returnMerchant: string;
   redirectingIn: string;
+  stayOnPage: string;
+  txHashLabel: string;
+  copyTx: string;
   expiredTitle: string;
   expiredHint: string;
   cancelledTitle: string;
@@ -131,6 +134,9 @@ export const CORE_LOCALES: Record<'en' | 'zh' | 'zh-TW', CheckoutStrings> = {
     paidSub: 'Funds arrived directly in the merchant wallet.',
     returnMerchant: 'Return to Merchant',
     redirectingIn: 's until redirect to merchant...',
+    stayOnPage: 'Stay on this page',
+    txHashLabel: 'Transaction Hash',
+    copyTx: 'Copy',
     expiredTitle: 'Order Expired',
     expiredHint: 'If you already sent funds, our grace-period guard still records it. Contact the merchant.',
     cancelledTitle: 'Order Cancelled',
@@ -208,6 +214,9 @@ export const CORE_LOCALES: Record<'en' | 'zh' | 'zh-TW', CheckoutStrings> = {
     paidSub: '资金已安全到达商户钱包，您可以返回商户页面继续。',
     returnMerchant: '返回商户网站',
     redirectingIn: '秒后自动返回商户网站...',
+    stayOnPage: '留在当前页面',
+    txHashLabel: '交易哈希',
+    copyTx: '复制',
     expiredTitle: '订单已超时关闭',
     expiredHint: '若您在超时前已发出转账，系统宽限期仍会自动记录该笔入账，请联系商户核销。',
     cancelledTitle: '订单已取消',
@@ -285,6 +294,9 @@ export const CORE_LOCALES: Record<'en' | 'zh' | 'zh-TW', CheckoutStrings> = {
     paidSub: '資金已安全直達商戶錢包，您可以返回商戶網站繼續。',
     returnMerchant: '返回商戶網站',
     redirectingIn: '秒後自動返回商戶網站...',
+    stayOnPage: '留在此頁面',
+    txHashLabel: '交易雜湊',
+    copyTx: '複製',
     expiredTitle: '訂單已逾時關閉',
     expiredHint: '若您在逾時前已轉出款項，系統寬限期仍會自動記錄該筆入帳，請聯繫商戶核銷。',
     cancelledTitle: '訂單已取消',

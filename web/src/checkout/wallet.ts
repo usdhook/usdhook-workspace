@@ -62,8 +62,11 @@ export function buildPaymentURI(state: CheckoutState, merchantTitle: string): st
     return `solana:${state.receive_address}?amount=${encodeURIComponent(state.expected_amount)}&spl-token=${encodeURIComponent(state.contract_address)}&label=${encodeURIComponent(merchantTitle)}`;
   }
   if (state.chain_family === 'evm' || (!state.chain_family && state.evm_chain_id)) {
+    if (typeof state.decimals !== 'number' || !Number.isInteger(state.decimals) || state.decimals < 0) {
+      return null;
+    }
     try {
-      const raw = decimalToRawBigInt(state.expected_amount, state.decimals ?? 6).toString();
+      const raw = decimalToRawBigInt(state.expected_amount, state.decimals).toString();
       const chainPart = state.evm_chain_id ? `@${state.evm_chain_id}` : '';
       return `ethereum:${state.contract_address}${chainPart}/transfer?address=${state.receive_address}&uint256=${raw}`;
     } catch {
@@ -124,13 +127,19 @@ export async function executeBrowserWalletTransfer(
   if (!state.contract_address || !state.receive_address) {
     throw new Error(t.walletMissingAddr);
   }
-  const decimals = state.decimals ?? 6;
+  if (typeof state.decimals !== 'number' || !Number.isInteger(state.decimals) || state.decimals < 0) {
+    throw new Error(t.walletMissingAddr);
+  }
+  const decimals = state.decimals;
   const rawAmount = decimalToRawBigInt(state.expected_amount, decimals);
 
   if (state.chain_family === 'tron') {
     const win = window as any;
     if (win.tronLink?.request) {
-      await win.tronLink.request({ method: 'tron_requestAccounts' });
+      const reqRes = await win.tronLink.request({ method: 'tron_requestAccounts' });
+      if (reqRes && typeof reqRes === 'object' && 'code' in reqRes && reqRes.code !== 200) {
+        throw new Error(reqRes.message || t.walletTxFailed);
+      }
     }
     const tronWeb = win.tronWeb || win.tronLink?.tronWeb;
     if (!tronWeb || !tronWeb.ready) {

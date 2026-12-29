@@ -20,6 +20,7 @@ export function AdminModals({ c }: { c: AdminController }) {
           setWebhookURL={c.setWebhookURL}
           easyPayEnabled={c.easyPayEnabled}
           setEasyPayEnabled={c.setEasyPayEnabled}
+          busy={c.modalBusy}
           onClose={() => c.setModal(null)}
           onSubmit={c.createProject}
         />
@@ -36,6 +37,7 @@ export function AdminModals({ c }: { c: AdminController }) {
           setEditProjTTL={c.setEditProjTTL}
           editProjGrace={c.editProjGrace}
           setEditProjGrace={c.setEditProjGrace}
+          busy={c.modalBusy}
           onClose={() => c.setModal(null)}
           onSubmit={c.saveEditProject}
         />
@@ -82,6 +84,7 @@ export function AdminModals({ c }: { c: AdminController }) {
           setTestAsset={c.setTestAsset}
           selectedTestChainMeta={c.selectedTestChainMeta}
           testCheckoutURL={c.testCheckoutURL}
+          busy={c.modalBusy}
           onClose={() => c.setModal(null)}
           onSubmit={c.createTestOrder}
         />
@@ -104,6 +107,7 @@ export function AdminModals({ c }: { c: AdminController }) {
           setEditChainEnabled={c.setEditChainEnabled}
           rpcTestResult={c.rpcTestResult}
           rpcTesting={c.rpcTesting}
+          busy={c.modalBusy}
           runTestChainRPC={c.runTestChainRPC}
           onClose={() => c.setModal(null)}
           onSubmit={c.saveEditChain}
@@ -124,6 +128,7 @@ export function AdminModals({ c }: { c: AdminController }) {
           newTokEnabled={c.newTokEnabled}
           setNewTokEnabled={c.setNewTokEnabled}
           probingToken={c.probingToken}
+          busy={c.modalBusy}
           probeNewToken={c.probeNewToken}
           onClose={() => c.setModal(null)}
           onSubmit={c.createToken}
@@ -150,6 +155,7 @@ export function AdminModals({ c }: { c: AdminController }) {
           setNewChainTokExp={c.setNewChainTokExp}
           newChainEnabled={c.newChainEnabled}
           setNewChainEnabled={c.setNewChainEnabled}
+          busy={c.modalBusy}
           onClose={() => c.setModal(null)}
           onSubmit={c.createCustomChain}
         />

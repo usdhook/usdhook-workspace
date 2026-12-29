@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal } from '../../lib/ui';
 import { safeHttpUrl } from '../../lib/utils';
 import { IconAlert, IconExternal } from '../../icons';
@@ -39,6 +39,13 @@ export function AddWalletModal({
   const [selectedChains, setSelectedChains] = useState<string[]>(() => (walletChain ? [walletChain] : []));
   const [selectedAssets, setSelectedAssets] = useState<string[]>(['USDT', 'USDC', 'USDT0']);
   const [submitting, setSubmitting] = useState(false);
+  const prevFamilyRef = useRef<string | null>(null);
+
+  const projectNameMap = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const p of projects) m.set(p.ID, p.Name);
+    return m;
+  }, [projects]);
 
   const matchingChains = useMemo(
     () => (addrInfo.family ? chainCatalog.filter((c) => c.family === addrInfo.family) : chainCatalog),
@@ -46,7 +53,12 @@ export function AddWalletModal({
   );
 
   useEffect(() => {
-    if (!addrInfo.family) return;
+    if (!addrInfo.family) {
+      prevFamilyRef.current = null;
+      return;
+    }
+    if (prevFamilyRef.current === addrInfo.family) return;
+    prevFamilyRef.current = addrInfo.family;
     const famChains = chainCatalog.filter((c) => c.family === addrInfo.family);
     const activeFam = famChains.filter((c) => c.scanner_active);
     const defaults = activeFam.length > 0 ? activeFam : famChains.slice(0, 1);
@@ -80,30 +92,35 @@ export function AddWalletModal({
     return out;
   }, [activeChainMetas, selectedAssets]);
 
-  const existingSet = useMemo(() => {
-    const set = new Set<string>();
+  const { sameProjectSet, otherProjectMap } = useMemo(() => {
+    const same = new Set<string>();
+    const other = new Map<string, string>();
     const raw = walletAddr.trim();
-    if (!raw || !addrInfo.family) return set;
+    if (!raw || !addrInfo.family) return { sameProjectSet: same, otherProjectMap: other };
     const norm = addrInfo.family === 'evm' ? raw.toLowerCase() : raw;
     for (const w of existingWallets || []) {
       const wa = String(w.Address || '');
       const cmp = addrInfo.family === 'evm' ? wa.toLowerCase() : wa;
-      if (cmp === norm) set.add(`${w.Chain}:${w.Asset}`);
+      if (cmp !== norm) continue;
+      const key = `${w.Chain}:${w.Asset}`;
+      if (!walletProjID || w.ProjectID === walletProjID) {
+        same.add(key);
+      } else {
+        other.set(key, projectNameMap.get(w.ProjectID) || w.ProjectID);
+      }
     }
-    return set;
-  }, [existingWallets, walletAddr, addrInfo.family]);
+    return { sameProjectSet: same, otherProjectMap: other };
+  }, [existingWallets, walletAddr, addrInfo.family, walletProjID, projectNameMap]);
 
   const toggleChain = (chainID: string) => {
-    setSelectedChains((prev) => {
-      const next = prev.includes(chainID) ? prev.filter((id) => id !== chainID) : [...prev, chainID];
-      const nextMetas = matchingChains.filter((c) => next.includes(c.id));
-      const syms = Array.from(new Set(nextMetas.flatMap((c) => (c.tokens || []).map((tk) => tk.symbol))));
-      setSelectedAssets((prevAssets) => {
-        const kept = prevAssets.filter((s) => syms.includes(s));
-        return kept.length > 0 ? kept : syms;
-      });
-      return next;
-    });
+    const nextChains = selectedChains.includes(chainID)
+      ? selectedChains.filter((id) => id !== chainID)
+      : [...selectedChains, chainID];
+    const nextMetas = matchingChains.filter((c) => nextChains.includes(c.id));
+    const syms = Array.from(new Set(nextMetas.flatMap((c) => (c.tokens || []).map((tk) => tk.symbol))));
+    const kept = selectedAssets.filter((s) => syms.includes(s));
+    setSelectedChains(nextChains);
+    setSelectedAssets(kept.length > 0 ? kept : syms);
   };
 
   const selectAllEvm = () => {
@@ -225,7 +242,7 @@ export function AddWalletModal({
         </div>
       </div>
 
-      {targets.length > 1 && (
+      {targets.length > 0 && (
         <div className="wallet-batch-preview">
           <div className="wallet-batch-label">
             {t.modalWalletBatchPreview.replace('{n}', String(targets.length))}
@@ -233,11 +250,13 @@ export function AddWalletModal({
           <div className="wallet-batch-tags">
             {targets.map((tg) => {
               const key = `${tg.chain}:${tg.asset}`;
-              const dup = existingSet.has(key);
+              const dup = sameProjectSet.has(key);
+              const otherProj = otherProjectMap.get(key);
               return (
-                <span key={key} className={`wallet-batch-tag ${dup ? 'dup' : ''}`}>
+                <span key={key} className={`wallet-batch-tag ${otherProj ? 'warn' : dup ? 'dup' : ''}`}>
                   {tg.chain} · <span className="mono">{tg.asset}</span>
                   {dup && <span className="wallet-batch-dup">{t.modalWalletExistingTag}</span>}
+                  {!dup && otherProj && <span className="wallet-batch-dup">({otherProj})</span>}
                 </span>
               );
             })}

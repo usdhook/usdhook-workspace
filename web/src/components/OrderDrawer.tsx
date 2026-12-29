@@ -1,10 +1,23 @@
 import React from 'react';
 import { ChainDot, IconCheck, IconCopy, IconExternal, IconRefresh } from '../icons';
 import { Drawer, StatusBadge, UILang } from '../lib/ui';
+import { safeHttpUrl } from '../lib/utils';
+
+const DEFAULT_EXPLORER_TX_BASE: Record<string, string> = {
+  base: 'https://basescan.org/tx/',
+  polygon: 'https://polygonscan.com/tx/',
+  arbitrum: 'https://arbiscan.io/tx/',
+  bsc: 'https://bscscan.com/tx/',
+  ethereum: 'https://etherscan.io/tx/',
+  optimism: 'https://optimistic.etherscan.io/tx/',
+  tron: 'https://tronscan.org/#/transaction/',
+  solana: 'https://solscan.io/tx/',
+};
 
 export function OrderDrawer({
   order,
   projectName,
+  explorerTxBaseUrl,
   webhooks,
   lang,
   copiedKey,
@@ -18,6 +31,7 @@ export function OrderDrawer({
 }: {
   order: any | null;
   projectName: string;
+  explorerTxBaseUrl?: string;
   webhooks: any[];
   lang: UILang;
   copiedKey: string;
@@ -36,6 +50,8 @@ export function OrderDrawer({
   const relatedWebhooks = webhooks.filter((w) => w.OrderID === order.ID);
   const checkoutPath = `/checkout/${order.CheckoutToken}`;
   const checkoutFullUrl = typeof window !== 'undefined' ? `${window.location.origin}${checkoutPath}` : checkoutPath;
+  const txBase = explorerTxBaseUrl || DEFAULT_EXPLORER_TX_BASE[String(order.Chain || '').toLowerCase()] || '';
+  const explorerTxHref = order.TxHash && txBase ? safeHttpUrl(`${txBase}${encodeURIComponent(order.TxHash)}`) : undefined;
 
   return (
     <Drawer
@@ -142,9 +158,23 @@ export function OrderDrawer({
             </div>
             <div className="copy-field-val mono text-xs">{order.TxHash}</div>
           </div>
-          <button className="btn btn-secondary btn-sm" onClick={() => onCopy(`tx-${order.ID}`, order.TxHash)}>
-            {copiedKey === `tx-${order.ID}` ? <IconCheck size={13} /> : <IconCopy size={13} />}
-          </button>
+          <div className="copy-field-actions">
+            <button className="btn btn-secondary btn-sm" onClick={() => onCopy(`tx-${order.ID}`, order.TxHash)}>
+              {copiedKey === `tx-${order.ID}` ? <IconCheck size={13} /> : <IconCopy size={13} />}
+            </button>
+            {explorerTxHref && (
+              <a
+                href={explorerTxHref}
+                target="_blank"
+                rel="noreferrer"
+                className="btn btn-ghost btn-sm btn-icon-compact"
+                title={isZh ? '在区块浏览器查看' : 'View on Block Explorer'}
+                aria-label={isZh ? '在区块浏览器查看' : 'View on Block Explorer'}
+              >
+                <IconExternal size={13} />
+              </a>
+            )}
+          </div>
         </div>
       )}
 

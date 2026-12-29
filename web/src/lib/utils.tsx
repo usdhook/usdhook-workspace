@@ -54,16 +54,27 @@ export function formatMMSS(sec: number): string {
  */
 export function CountdownText({
   expiresAt,
+  deadlineMs,
   fallbackSeconds = 0,
   active,
   urgentThreshold = 120,
+  onExpire,
 }: {
   expiresAt?: string;
+  deadlineMs?: number | null;
   fallbackSeconds?: number;
   active: boolean;
   urgentThreshold?: number;
+  onExpire?: () => void;
 }) {
+  const onExpireRef = React.useRef(onExpire);
+  onExpireRef.current = onExpire;
+  const expiredFiredRef = React.useRef(false);
+
   const compute = () => {
+    if (typeof deadlineMs === 'number' && Number.isFinite(deadlineMs)) {
+      return Math.max(0, Math.floor((deadlineMs - Date.now()) / 1000));
+    }
     if (expiresAt) {
       const ms = Date.parse(expiresAt) - Date.now();
       if (!Number.isNaN(ms)) return Math.max(0, Math.floor(ms / 1000));
@@ -74,15 +85,34 @@ export function CountdownText({
   const [sec, setSec] = useState<number>(compute);
 
   useEffect(() => {
-    setSec(compute());
+    const initial = compute();
+    setSec(initial);
+    expiredFiredRef.current = initial <= 0;
     if (!active) return;
-    const id = window.setInterval(() => setSec(compute()), 1000);
-    return () => window.clearInterval(id);
-  }, [expiresAt, fallbackSeconds, active]);
+
+    const tick = () => {
+      const next = compute();
+      setSec(next);
+      if (next <= 0 && !expiredFiredRef.current) {
+        expiredFiredRef.current = true;
+        onExpireRef.current?.();
+      }
+    };
+
+    const id = window.setInterval(tick, 1000);
+    const onVis = () => {
+      if (document.visibilityState === 'visible') tick();
+    };
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [expiresAt, deadlineMs, fallbackSeconds, active]);
 
   const urgent = active && sec > 0 && sec <= urgentThreshold;
   return (
-    <span style={urgent ? { color: 'var(--warn)', fontWeight: 700 } : undefined}>
+    <span className={urgent ? 'countdown-urgent' : undefined}>
       {formatMMSS(sec)}
     </span>
   );

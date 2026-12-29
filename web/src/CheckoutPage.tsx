@@ -1,6 +1,6 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy } from 'react';
 import { CheckoutSkeleton } from './lib/ui';
-import { CountdownText, copyToClipboard } from './lib/utils';
+import { CountdownText } from './lib/utils';
 import {
   ChainDot,
   IconAlert,
@@ -12,18 +12,12 @@ import {
   IconRefresh,
   IconSun,
 } from './icons';
-import {
-  CHECKOUT_I18N,
-  detectCheckoutLang,
-  getCheckoutHtmlLang,
-  saveCheckoutLang,
-  toDemoLang,
-} from './checkout/i18n';
+import { toDemoLang } from './checkout/i18n';
 import { LanguageSelect } from './checkout/LanguageSelect';
 import { PaymentStage } from './checkout/PaymentStage';
 import { ConfirmingPanel, PaidPanel, TerminalAlertPanels } from './checkout/StatusPanels';
-import type { CheckoutChannel, CheckoutLang, CheckoutState, PayMode } from './checkout/types';
-import { executeBrowserWalletTransfer } from './checkout/wallet';
+import type { CheckoutChannel, CheckoutState } from './checkout/types';
+import { useCheckoutController } from './checkout/useCheckoutController';
 
 export type { CheckoutChannel, CheckoutState };
 
@@ -34,10 +28,19 @@ const DemoCheckoutPanel = lazy(() =>
 function renderAmountWithTail(amountStr: string) {
   const dotIdx = amountStr.indexOf('.');
   if (dotIdx === -1) return <span>{amountStr}</span>;
+  const frac = amountStr.slice(dotIdx + 1);
+  if (frac.length > 2) {
+    return (
+      <span>
+        {amountStr.slice(0, dotIdx + 3)}
+        <span className="amount-tail-highlight">{frac.slice(2)}</span>
+      </span>
+    );
+  }
   return (
     <span>
       {amountStr.slice(0, dotIdx + 1)}
-      <span className="amount-tail-highlight">{amountStr.slice(dotIdx + 1)}</span>
+      <span className="amount-tail-highlight">{frac}</span>
     </span>
   );
 }
@@ -55,172 +58,8 @@ export default function CheckoutPage({
   demoMode?: boolean;
   onSyncDemoLang?: (lang: 'zh' | 'en') => void;
 }) {
-  const [lang, setLang] = useState<CheckoutLang>(() => detectCheckoutLang());
-  const handleLangChange = (next: CheckoutLang) => {
-    setLang(next);
-    saveCheckoutLang(next);
-    onSyncDemoLang?.(toDemoLang(next));
-  };
-
-  const [payMode, setPayMode] = useState<PayMode>('transfer');
-  const [state, setState] = useState<CheckoutState | null>(null);
-  const [error, setError] = useState('');
-  const [copied, setCopied] = useState('');
-  const [walletBusy, setWalletBusy] = useState(false);
-  const [walletTxHash, setWalletTxHash] = useState('');
-  const [walletErr, setWalletErr] = useState('');
-  const [autoSelected, setAutoSelected] = useState(false);
-  const [connMode, setConnMode] = useState<'live' | 'polling' | 'offline'>('live');
-  const [selectingChannel, setSelectingChannel] = useState(false);
-  const [optimisticChannel, setOptimisticChannel] = useState<{ chain: string; asset: string } | null>(null);
-  const [reloadNonce, setReloadNonce] = useState(0);
-  const [lastUsedChannel, setLastUsedChannel] = useState<string>(() => localStorage.getItem('usdhook_last_channel') || '');
-  const terminalRef = useRef(false);
-
-  const hasEVMWallet = typeof window !== 'undefined' && Boolean((window as any).ethereum);
-  const hasTronWallet = typeof window !== 'undefined' && Boolean((window as any).tronWeb || (window as any).tronLink);
-  const t = CHECKOUT_I18N[lang];
-  const tRef = useRef(t);
-  tRef.current = t;
-
-  useEffect(() => {
-    document.documentElement.lang = getCheckoutHtmlLang(lang);
-    const titlePrefix = state?.project_name || 'USDHook';
-    document.title = `${titlePrefix} · ${t.checkout}`;
-  }, [lang, state?.project_name, t.checkout]);
-
-  useEffect(() => {
-    let es: EventSource | null = null;
-    let pollTimer: number | null = null;
-    terminalRef.current = false;
-
-    const isTerminalStatus = (s?: string) =>
-      s === 'paid' || s === 'overpaid' || s === 'expired' || s === 'cancelled';
-
-    const applyState = (next: CheckoutState) => {
-      setState(next);
-      setError('');
-      if (isTerminalStatus(next.status)) {
-        terminalRef.current = true;
-        es?.close();
-        if (pollTimer) {
-          window.clearInterval(pollTimer);
-          pollTimer = null;
-        }
-      }
-    };
-
-    const fetchState = async () => {
-      if (terminalRef.current) return;
-      try {
-        const res = await fetch(`/v1/checkout/${token}/state`);
-        if (!res.ok) throw new Error(tRef.current.orderNotFound);
-        applyState((await res.json()) as CheckoutState);
-        setConnMode((cur) => (cur === 'offline' ? 'polling' : cur));
-      } catch (e: any) {
-        if (!terminalRef.current) {
-          setConnMode('offline');
-        }
-        setError(e.message || tRef.current.checkoutError);
-      }
-    };
-
-    if (typeof EventSource !== 'undefined') {
-      setConnMode('live');
-      es = new EventSource(`/v1/checkout/${token}/events`);
-      es.onopen = () => setConnMode('live');
-      es.onmessage = (ev) => {
-        try {
-          setConnMode('live');
-          applyState(JSON.parse(ev.data) as CheckoutState);
-        } catch {
-          // ignore malformed frames
-        }
-      };
-      es.onerror = () => {
-        es?.close();
-        if (!terminalRef.current && !pollTimer) {
-          setConnMode('polling');
-          fetchState();
-          pollTimer = window.setInterval(fetchState, 4000);
-        }
-      };
-    } else {
-      setConnMode('polling');
-      fetchState();
-      pollTimer = window.setInterval(fetchState, 4000);
-    }
-
-    return () => {
-      es?.close();
-      if (pollTimer) window.clearInterval(pollTimer);
-    };
-  }, [token, reloadNonce]);
-
-  const copyText = (key: string, val: string) => {
-    void copyToClipboard(val);
-    setCopied(key);
-    setTimeout(() => setCopied(''), 1800);
-  };
-
-  const selectChannel = async (chain: string, asset: string) => {
-    setError('');
-    setWalletErr('');
-    setWalletTxHash('');
-    setOptimisticChannel({ chain, asset });
-    setSelectingChannel(true);
-    try {
-      const res = await fetch(`/v1/checkout/${token}/select`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chain, asset }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || t.selectNetworkFailed);
-        return;
-      }
-      setState(data);
-      const key = `${chain}:${asset}`;
-      setLastUsedChannel(key);
-      localStorage.setItem('usdhook_last_channel', key);
-    } catch (e: any) {
-      setError(e?.message || t.networkError);
-    } finally {
-      setOptimisticChannel(null);
-      setSelectingChannel(false);
-    }
-  };
-
-  useEffect(() => {
-    if (
-      !autoSelected &&
-      state &&
-      state.status === 'created' &&
-      !state.receive_address &&
-      state.available_channels &&
-      state.available_channels.length === 1 &&
-      (state.remaining_seconds || 0) > 0
-    ) {
-      setAutoSelected(true);
-      const only = state.available_channels[0];
-      void selectChannel(only.chain, only.asset);
-    }
-  }, [state, autoSelected]);
-
-  const payWithWallet = async () => {
-    if (!state) return;
-    setWalletErr('');
-    setWalletBusy(true);
-    try {
-      const txHash = await executeBrowserWalletTransfer(state, t);
-      setWalletTxHash(txHash);
-    } catch (e: any) {
-      setWalletErr(e?.message || t.walletTxFailed);
-    } finally {
-      setWalletBusy(false);
-    }
-  };
+  const c = useCheckoutController(token, onSyncDemoLang);
+  const { t, state, error } = c;
 
   if (error && !state) {
     return (
@@ -232,13 +71,7 @@ export default function CheckoutPage({
             </div>
             <h3 className="checkout-error-title">{t.checkoutError}</h3>
             <p className="checkout-error-desc">{error}</p>
-            <button
-              className="btn btn-secondary btn-sm"
-              onClick={() => {
-                setError('');
-                setReloadNonce((n) => n + 1);
-              }}
-            >
+            <button className="btn btn-secondary btn-sm" onClick={c.retryConnection}>
               <IconRefresh size={13} /> {t.retryBtn}
             </button>
           </div>
@@ -252,24 +85,27 @@ export default function CheckoutPage({
   }
 
   const rawChannels = state.available_channels || [];
-  const channels = lastUsedChannel
+  const channels = c.lastUsedChannel
     ? [...rawChannels].sort((a, b) => {
-        const aMatch = `${a.chain}:${a.asset}` === lastUsedChannel ? 0 : 1;
-        const bMatch = `${b.chain}:${b.asset}` === lastUsedChannel ? 0 : 1;
+        const aMatch = `${a.chain}:${a.asset}` === c.lastUsedChannel ? 0 : 1;
+        const bMatch = `${b.chain}:${b.asset}` === c.lastUsedChannel ? 0 : 1;
         return aMatch - bMatch;
       })
     : rawChannels;
 
   const isLocallyExpired =
     (state.status === 'created' || state.status === 'pending') &&
-    (state.expires_at ? Date.parse(state.expires_at) <= Date.now() : (state.remaining_seconds || 0) <= 0);
+    (c.locallyExpired ||
+      (typeof c.deadlineMs === 'number'
+        ? c.deadlineMs <= Date.now()
+        : (state.remaining_seconds || 0) <= 0));
   const isPayable = (state.status === 'created' || state.status === 'pending') && !isLocallyExpired;
   const isCancelled = state.status === 'cancelled';
   const isUnderpaid = state.status === 'underpaid';
   const isExpired = state.status === 'expired' || isLocallyExpired;
   const isConfirming = state.status === 'detected' || state.status === 'confirming';
   const isPaid = state.status === 'paid' || state.status === 'overpaid';
-  const stepConfirming = isConfirming || Boolean(walletTxHash);
+  const stepConfirming = isConfirming || Boolean(c.walletTxHash);
   const merchantTitle = state.project_name || 'USDHook';
   const networkDisplay = state.chain_name
     ? state.token_standard
@@ -281,13 +117,12 @@ export default function CheckoutPage({
       ? `...${state.contract_address.slice(-6)}`
       : state.contract_address || '';
   const activeWalletDetected =
-    state.chain_family === 'tron' ? hasTronWallet : state.chain_family === 'solana' ? false : hasEVMWallet;
+    state.chain_family === 'tron' ? c.hasTronWallet : state.chain_family === 'solana' ? false : c.hasEVMWallet;
 
   return (
     <div className="checkout-canvas">
       <div className="checkout-shell">
         <div className="checkout-card">
-          {/* Header */}
           <div className="checkout-header">
             <div className="checkout-merchant">
               {state.project_name ? (
@@ -304,17 +139,22 @@ export default function CheckoutPage({
               {isPayable && (
                 <span className="badge badge-neutral mono">
                   <IconClock size={12} />
-                  <CountdownText expiresAt={state.expires_at} fallbackSeconds={state.remaining_seconds} active={isPayable} />
+                  <CountdownText
+                    expiresAt={state.expires_at}
+                    deadlineMs={c.deadlineMs}
+                    fallbackSeconds={state.remaining_seconds}
+                    active={isPayable}
+                    onExpire={c.handleLocalExpire}
+                  />
                 </span>
               )}
-              <LanguageSelect lang={lang} onChange={handleLangChange} ariaLabel={t.switchLanguage} />
+              <LanguageSelect lang={c.lang} onChange={c.handleLangChange} ariaLabel={t.switchLanguage} />
               <button className="btn btn-ghost btn-sm btn-icon-compact" onClick={onToggleTheme} aria-label="Toggle theme">
                 {theme === 'light' ? <IconMoon size={14} /> : <IconSun size={14} />}
               </button>
             </div>
           </div>
 
-          {/* Amount Banner */}
           <div className="checkout-amount-banner">
             <div className="min-w-0">
               <div className="checkout-fiat">
@@ -327,14 +167,14 @@ export default function CheckoutPage({
                 </div>
               ) : (
                 <div className="checkout-amount-placeholder">
-                  {selectingChannel ? t.switchingNet : t.selectNet}
+                  {c.selectingChannel ? t.switchingNet : t.selectNet}
                 </div>
               )}
             </div>
             {isPayable && state.expected_amount && (
-              <button className="btn btn-secondary btn-sm" onClick={() => copyText('amount', state.expected_amount)}>
-                {copied === 'amount' ? <IconCheck size={14} /> : <IconCopy size={14} />}
-                {copied === 'amount' ? t.copied : t.copyAmount}
+              <button className="btn btn-secondary btn-sm" onClick={() => c.copyText('amount', state.expected_amount)}>
+                {c.copied === 'amount' ? <IconCheck size={14} /> : <IconCopy size={14} />}
+                {c.copied === 'amount' ? t.copied : t.copyAmount}
               </button>
             )}
             {isPayable && state.expected_amount && (
@@ -345,7 +185,6 @@ export default function CheckoutPage({
             )}
           </div>
 
-          {/* Main Body */}
           <div className="checkout-body">
             {!isExpired && !isCancelled && !isUnderpaid && (
               <div className="stepper">
@@ -369,20 +208,20 @@ export default function CheckoutPage({
                 <div className="checkout-section-label">{t.selectNet}</div>
                 {channels.length > 0 ? (
                   <div className="channel-pills">
-                    {channels.map((c) => {
-                      const active = optimisticChannel
-                        ? optimisticChannel.chain === c.chain && optimisticChannel.asset === c.asset
-                        : state.chain === c.chain && state.asset === c.asset;
-                      const isLastUsed = lastUsedChannel === `${c.chain}:${c.asset}` && channels.length > 1;
+                    {channels.map((ch) => {
+                      const active = c.optimisticChannel
+                        ? c.optimisticChannel.chain === ch.chain && c.optimisticChannel.asset === ch.asset
+                        : state.chain === ch.chain && state.asset === ch.asset;
+                      const isLastUsed = c.lastUsedChannel === `${ch.chain}:${ch.asset}` && channels.length > 1;
                       return (
                         <button
-                          key={`${c.chain}-${c.asset}`}
+                          key={`${ch.chain}-${ch.asset}`}
                           className={`channel-pill ${active ? 'active' : ''}`}
-                          disabled={selectingChannel}
-                          onClick={() => selectChannel(c.chain, c.asset)}
+                          disabled={c.selectingChannel || c.walletBusy}
+                          onClick={() => c.selectChannel(ch.chain, ch.asset)}
                         >
-                          <ChainDot chain={c.chain} />
-                          <span>{c.label}</span>
+                          <ChainDot chain={ch.chain} />
+                          <span>{ch.label}</span>
                           {isLastUsed && !active && (
                             <span className="channel-last-used">· {t.lastUsed}</span>
                           )}
@@ -413,37 +252,48 @@ export default function CheckoutPage({
                 merchantTitle={merchantTitle}
                 networkDisplay={networkDisplay}
                 contractTail={contractTail}
-                payMode={payMode}
-                setPayMode={setPayMode}
+                payMode={c.payMode}
+                setPayMode={c.setPayMode}
                 activeWalletDetected={activeWalletDetected}
-                selectingChannel={selectingChannel}
-                copied={copied}
-                copyText={copyText}
-                walletBusy={walletBusy}
-                walletErr={walletErr}
-                walletTxHash={walletTxHash}
-                onPayWithWallet={payWithWallet}
-                connMode={connMode}
-                onRetryConnection={() => setReloadNonce((n) => n + 1)}
+                selectingChannel={c.selectingChannel}
+                copied={c.copied}
+                copyText={c.copyText}
+                walletBusy={c.walletBusy}
+                walletErr={c.walletErr}
+                walletTxHash={c.walletTxHash}
+                onPayWithWallet={c.payWithWallet}
+                connMode={c.connMode}
+                onRetryConnection={c.retryConnection}
               />
             )}
 
             {isConfirming && <ConfirmingPanel state={state} t={t} />}
-            {isPaid && <PaidPanel state={state} t={t} lang={lang} demoMode={demoMode} />}
+            {isPaid && (
+              <PaidPanel
+                state={state}
+                t={t}
+                lang={c.lang}
+                demoMode={demoMode}
+                copied={c.copied}
+                copyText={c.copyText}
+              />
+            )}
             <TerminalAlertPanels
               state={state}
               t={t}
-              lang={lang}
+              lang={c.lang}
               isUnderpaid={isUnderpaid}
               isExpired={isExpired}
               isCancelled={isCancelled}
+              copied={c.copied}
+              copyText={c.copyText}
             />
           </div>
         </div>
 
         {demoMode && (
           <Suspense fallback={null}>
-            <DemoCheckoutPanel orderId={state.order_id} checkoutToken={token} orderStatus={state.status} lang={toDemoLang(lang)} />
+            <DemoCheckoutPanel orderId={state.order_id} checkoutToken={token} orderStatus={state.status} lang={toDemoLang(c.lang)} />
           </Suspense>
         )}
 

@@ -87,6 +87,7 @@ export default function AdminPage({
         totpCode={c.totpCode}
         setTotpCode={c.setTotpCode}
         authErr={c.authErr}
+        busy={c.authBusy}
         onToggleLang={c.toggleLang}
         onToggleTheme={onToggleTheme}
         onSubmit={c.doAuth}
@@ -239,6 +240,11 @@ export default function AdminPage({
       <OrderDrawer
         order={c.liveInspectedOrder}
         projectName={c.liveInspectedOrder ? c.projectNameById(c.liveInspectedOrder.ProjectID) : ''}
+        explorerTxBaseUrl={
+          c.liveInspectedOrder?.Chain
+            ? c.chainConfigs.find((ch) => ch.chain_id === c.liveInspectedOrder.Chain)?.explorer_tx_base_url
+            : undefined
+        }
         webhooks={c.webhooks}
         lang={lang}
         copiedKey={c.copiedKey}

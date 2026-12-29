@@ -17,6 +17,7 @@ type AdminAuthViewProps = {
   totpCode: string;
   setTotpCode: (v: string) => void;
   authErr: string;
+  busy?: boolean;
   onToggleLang: () => void;
   onToggleTheme: () => void;
   onSubmit: (endpoint: '/admin/api/login' | '/admin/api/setup') => void;
@@ -37,6 +38,7 @@ export function AdminAuthView({
   totpCode,
   setTotpCode,
   authErr,
+  busy = false,
   onToggleLang,
   onToggleTheme,
   onSubmit,
@@ -75,7 +77,7 @@ export function AdminAuthView({
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && onSubmit(needSetup ? '/admin/api/setup' : '/admin/api/login')}
+              onKeyDown={(e) => e.key === 'Enter' && !busy && onSubmit(needSetup ? '/admin/api/setup' : '/admin/api/login')}
               placeholder={needSetup ? t.passSetupPlaceholder : t.passLoginPlaceholder}
             />
           </div>
@@ -87,7 +89,7 @@ export function AdminAuthView({
                 className="input mono"
                 value={totpCode}
                 onChange={(e) => setTotpCode(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && onSubmit('/admin/api/login')}
+                onKeyDown={(e) => e.key === 'Enter' && !busy && onSubmit('/admin/api/login')}
                 placeholder={t.totpPlaceholder}
                 autoFocus
               />
@@ -103,13 +105,14 @@ export function AdminAuthView({
 
           <button
             className="btn btn-primary btn-lg btn-full auth-submit-btn"
+            disabled={busy}
             onClick={() => onSubmit(needSetup ? '/admin/api/setup' : '/admin/api/login')}
           >
-            {needSetup ? t.setupBtn : t.loginBtn}
+            {busy ? '...' : needSetup ? t.setupBtn : t.loginBtn}
           </button>
 
           {demoMode && (
-            <button className="btn btn-ghost btn-lg btn-full auth-demo-btn" onClick={onDemoLogin}>
+            <button className="btn btn-ghost btn-lg btn-full auth-demo-btn" disabled={busy} onClick={onDemoLogin}>
               {t.demoLoginBtn}
             </button>
           )}
