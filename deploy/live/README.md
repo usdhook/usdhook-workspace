@@ -76,14 +76,6 @@ docker run --rm --user 65532:65532 \
 
 > 切记将 `deploy/live/.env` 中的 `APP_MASTER_KEY` 离线备份，否则即使有 SQLite 备份也无法解密已加密的 API/Webhook 密钥。
 
-### 3. 开箱即用的运维脚本（`deploy/live/scripts/`）
-
-仓库已内置 3 个零额外内存占用的 Shell 脚本（建议 `chmod +x scripts/*.sh`）：
-
-- **每 5 分钟巡检告警（`scripts/monitor-metrics.sh`）**：自动检查 `/healthz`、分链扫块滞后、健康 RPC 节点归零（`usdhook_rpc_healthy_endpoints == 0`）、Webhook 死信增长、Reorg 告警、磁盘使用率与 SQLite WAL 膨胀，自带 30 分钟同类告警去重，异常自动推送 Telegram。
-- **在线热备 + 完整性校验 + 异地同步（`scripts/backup-sqlite.sh`）**：执行 SQLite `.backup` 后立即跑 `PRAGMA integrity_check;`，并支持通过 `RCLONE_REMOTE=r2:bucket/path` 自动加密上传至 Cloudflare R2。
-- **安全发版 + 失败自动回滚（`scripts/deploy-safe.sh`）**：发版前自动备份并记录旧镜像 ID，新镜像拉起后自动校验 `/readyz`、`/robots.txt` 与 `/metrics` 鉴权，任一项失败立即自动回滚旧版本并推送 Telegram 告警。
-
 ### 2. 基于 `/metrics` 的分链扫块滞后巡检
 
 通过 `usdhook_scanner_lag_blocks` 指标即可巡检各链扫块是否落后：
@@ -119,3 +111,11 @@ curl -fsS -H "Authorization: Bearer ${METRICS_TOKEN}" "https://${APP_DOMAIN}/met
 END { exit alert ? 1 : 0 }
 '
 ```
+
+### 3. 开箱即用的运维脚本（`deploy/live/scripts/`）
+
+仓库已内置 3 个零额外内存占用的 Shell 脚本（建议 `chmod +x scripts/*.sh`）：
+
+- **每 5 分钟巡检告警（`scripts/monitor-metrics.sh`）**：自动检查 `/healthz`（含 2s 重试）、分链扫块滞后与健康 RPC 节点归零（内置连续 2 次防抖 `DEBOUNCE_STREAK=2`）、Webhook 死信增长（兼容重启归零）、磁盘使用率与 SQLite WAL 膨胀，自带 30 分钟同类告警去重；Reorg/Revert 告警默认关闭（`ALERT_ON_REORG=false`），异常自动推送 Telegram。
+- **在线热备 + 完整性校验 + 异地同步（`scripts/backup-sqlite.sh`）**：执行 SQLite `.backup` 后立即跑 `PRAGMA integrity_check;`，并支持通过 `RCLONE_REMOTE=r2:bucket/path` 自动加密上传至 Cloudflare R2。
+- **安全发版 + 失败自动回滚（`scripts/deploy-safe.sh`）**：发版前自动备份并记录旧镜像 ID，新镜像拉起后自动校验 `/readyz`、`/robots.txt` 与 `/metrics` 鉴权，任一项失败立即自动回滚旧版本并推送 Telegram 告警。
