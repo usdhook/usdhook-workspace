@@ -1,8 +1,8 @@
 import React, { Suspense, lazy } from 'react';
+import { AssetIcon } from './components/cryptoIcons';
 import { CheckoutSkeleton } from './lib/ui';
 import { CountdownText } from './lib/utils';
 import {
-  ChainDot,
   IconAlert,
   IconCheck,
   IconClock,
@@ -12,6 +12,7 @@ import {
   IconRefresh,
   IconSun,
 } from './icons';
+import { ChannelSelector } from './checkout/ChannelSelector';
 import { toDemoLang } from './checkout/i18n';
 import { LanguageSelect } from './checkout/LanguageSelect';
 import { PaymentStage } from './checkout/PaymentStage';
@@ -163,7 +164,10 @@ export default function CheckoutPage({
               {state.expected_amount && state.asset ? (
                 <div className="checkout-crypto mono" dir="ltr">
                   {renderAmountWithTail(state.expected_amount)}
-                  <span className="checkout-crypto-unit">{state.asset}</span>
+                  <span className="checkout-crypto-unit">
+                    <AssetIcon asset={state.asset} size={18} />
+                    <span>{state.asset}</span>
+                  </span>
                 </div>
               ) : (
                 <div className="checkout-amount-placeholder">
@@ -207,28 +211,15 @@ export default function CheckoutPage({
               <div>
                 <div className="checkout-section-label">{t.selectNet}</div>
                 {channels.length > 0 ? (
-                  <div className="channel-pills">
-                    {channels.map((ch) => {
-                      const active = c.optimisticChannel
-                        ? c.optimisticChannel.chain === ch.chain && c.optimisticChannel.asset === ch.asset
-                        : state.chain === ch.chain && state.asset === ch.asset;
-                      const isLastUsed = c.lastUsedChannel === `${ch.chain}:${ch.asset}` && channels.length > 1;
-                      return (
-                        <button
-                          key={`${ch.chain}-${ch.asset}`}
-                          className={`channel-pill ${active ? 'active' : ''}`}
-                          disabled={c.selectingChannel || c.walletBusy}
-                          onClick={() => c.selectChannel(ch.chain, ch.asset)}
-                        >
-                          <ChainDot chain={ch.chain} />
-                          <span>{ch.label}</span>
-                          {isLastUsed && !active && (
-                            <span className="channel-last-used">· {t.lastUsed}</span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <ChannelSelector
+                    channels={channels}
+                    activeChain={c.optimisticChannel ? c.optimisticChannel.chain : state.chain}
+                    activeAsset={c.optimisticChannel ? c.optimisticChannel.asset : state.asset}
+                    lastUsedChannel={c.lastUsedChannel}
+                    lastUsedLabel={t.lastUsed}
+                    disabled={c.selectingChannel || c.walletBusy}
+                    onSelect={c.selectChannel}
+                  />
                 ) : (
                   <div className="callout callout-warn">
                     <IconAlert size={15} />

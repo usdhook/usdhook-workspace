@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChainDot, IconCheck, IconCopy, IconExternal, IconRefresh } from '../icons';
+import { AssetIcon, ChainAssetBadge } from './cryptoIcons';
+import { IconCheck, IconCopy, IconExternal, IconRefresh } from '../icons';
 import { Drawer, StatusBadge, UILang } from '../lib/ui';
 import { safeHttpUrl } from '../lib/utils';
 
@@ -114,10 +115,7 @@ export function OrderDrawer({
           <div className="kv-label">{isZh ? '链与币种' : 'Chain / Asset'}</div>
           <div className="kv-value">
             {order.Chain ? (
-              <span className="inline-flex-gap-6">
-                <ChainDot chain={order.Chain} />
-                {order.Chain.toUpperCase()} / {order.Asset}
-              </span>
+              <ChainAssetBadge chain={order.Chain} asset={order.Asset} size={16} />
             ) : (
               <span className="text-muted">{isZh ? '待买家选择' : 'Awaiting selection'}</span>
             )}
@@ -125,11 +123,25 @@ export function OrderDrawer({
         </div>
         <div className="kv-item">
           <div className="kv-label">{isZh ? '应付金额' : 'Expected Amount'}</div>
-          <div className="kv-value mono">{order.ExpectedAmount ? `${order.ExpectedAmount} ${order.Asset || ''}` : '-'}</div>
+          <div className="kv-value mono">
+            {order.ExpectedAmount ? (
+              <span className="crypto-inline">
+                {order.Asset && <AssetIcon asset={order.Asset} size={15} />}
+                <span>{order.ExpectedAmount} {order.Asset || ''}</span>
+              </span>
+            ) : '-'}
+          </div>
         </div>
         <div className="kv-item">
           <div className="kv-label">{isZh ? '实付金额' : 'Paid Amount'}</div>
-          <div className="kv-value mono">{order.PaidAmount ? `${order.PaidAmount} ${order.Asset || ''}` : '-'}</div>
+          <div className="kv-value mono">
+            {order.PaidAmount ? (
+              <span className="crypto-inline">
+                {order.Asset && <AssetIcon asset={order.Asset} size={15} />}
+                <span>{order.PaidAmount} {order.Asset || ''}</span>
+              </span>
+            ) : '-'}
+          </div>
         </div>
       </div>
 

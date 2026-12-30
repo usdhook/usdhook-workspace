@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChainDot, IconCheck, IconCopy, IconReceipt } from '../../icons';
+import { ChainAssetBadge } from '../../components/cryptoIcons';
+import { IconCheck, IconCopy, IconReceipt } from '../../icons';
 import { EmptyState, StatusBadge } from '../../lib/ui';
 import type { AdminStrings } from '../i18n';
 import type { Lang } from '../types';
@@ -98,12 +99,7 @@ export function FinanceLedgerTable({
                     </td>
                     <td className="font-medium">{row.project_name || row.project_id}</td>
                     <td>
-                      <span className="inline-flex-gap-6">
-                        <ChainDot chain={row.chain} />
-                        <span>
-                          {row.chain.toUpperCase()} / {row.asset}
-                        </span>
-                      </span>
+                      <ChainAssetBadge chain={row.chain} asset={row.asset} size={15} />
                     </td>
                     <td className="mono text-sm">
                       <div>{row.expected_amount}</div>

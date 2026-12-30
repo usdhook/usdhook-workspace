@@ -1,5 +1,6 @@
 import React from 'react';
-import { ChainDot, IconCheck, IconCopy, IconWallet } from '../../icons';
+import { ChainAssetBadge } from '../../components/cryptoIcons';
+import { IconCheck, IconCopy, IconWallet } from '../../icons';
 import { EmptyState } from '../../lib/ui';
 import type { AdminStrings } from '../i18n';
 import type { Lang } from '../types';
@@ -63,12 +64,7 @@ export function FinanceWalletTotals({
                 return (
                   <tr key={copyId}>
                     <td>
-                      <span className="inline-flex-gap-6">
-                        <ChainDot chain={w.chain} />
-                        <span className="font-medium">
-                          {w.chain.toUpperCase()} / {w.asset}
-                        </span>
-                      </span>
+                      <ChainAssetBadge chain={w.chain} asset={w.asset} size={16} className="font-medium" />
                     </td>
                     <td>
                       <span className="fin-copy-cell">

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { AssetIcon, ChainIcon, formatChainName } from '../components/cryptoIcons';
 import { safeHttpUrl } from '../lib/utils';
 import { IconCheck, IconCopy, IconExternal } from '../icons';
 import type { CheckoutStrings } from './i18n';
@@ -104,7 +105,21 @@ export function PaidPanel({
           {paidAmountDisplay && (
             <div className="paid-receipt-row">
               <span className="paid-receipt-label">{t.receivedLabel}</span>
-              <strong className="mono">{paidAmountDisplay}</strong>
+              <span className="crypto-pair">
+                <span className="crypto-inline">
+                  {state.asset && <AssetIcon asset={state.asset} size={14} />}
+                  <strong className="mono">{paidAmountDisplay}</strong>
+                </span>
+                {state.chain && (
+                  <>
+                    <span className="crypto-pair-sep">·</span>
+                    <span className="crypto-inline text-muted">
+                      <ChainIcon chain={state.chain} size={13} />
+                      <span>{formatChainName(state.chain, state.chain_name)}</span>
+                    </span>
+                  </>
+                )}
+              </span>
             </div>
           )}
           {state.tx_hash && (

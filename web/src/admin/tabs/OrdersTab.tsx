@@ -1,6 +1,7 @@
 import React from 'react';
+import { ChainAssetBadge } from '../../components/cryptoIcons';
 import { EmptyState, RowActionItem, RowActionMenu, StatusBadge } from '../../lib/ui';
-import { ChainDot, IconExternal, IconReceipt, IconSearch } from '../../icons';
+import { IconExternal, IconReceipt, IconSearch } from '../../icons';
 import type { AdminStrings } from '../i18n';
 import type { Lang } from '../types';
 
@@ -177,9 +178,7 @@ export function OrdersTab({
                   <td className="mono">{o.FiatAmount} {o.FiatCurrency}</td>
                   <td>
                     {o.Chain ? (
-                      <span className="inline-flex-gap-6">
-                        <ChainDot chain={o.Chain} /> {o.Chain.toUpperCase()} / {o.Asset}
-                      </span>
+                      <ChainAssetBadge chain={o.Chain} asset={o.Asset} size={16} />
                     ) : (
                       <span className="text-muted">{t.awaitSelect}</span>
                     )}

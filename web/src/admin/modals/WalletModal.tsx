@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AssetIcon, ChainIcon, formatChainName } from '../../components/cryptoIcons';
 import { Modal } from '../../lib/ui';
 import { safeHttpUrl } from '../../lib/utils';
 import { IconAlert, IconExternal } from '../../icons';
@@ -214,8 +215,11 @@ export function AddWalletModal({
                 className={`wallet-pick-chip ${checked ? 'selected' : ''}`}
                 onClick={() => toggleChain(c.id)}
               >
-                <span className="wallet-pick-title">
-                  {c.name}{!c.scanner_active ? t.modalWalletRpcOffTag : ''}
+                <span className="wallet-pick-head">
+                  <ChainIcon chain={c.id} size={18} />
+                  <span className="wallet-pick-title">
+                    {c.name}{!c.scanner_active ? t.modalWalletRpcOffTag : ''}
+                  </span>
                 </span>
                 <span className="wallet-pick-meta">
                   {(c.tokens || []).map((tk) => tk.symbol).join(' / ')}
@@ -236,6 +240,7 @@ export function AddWalletModal({
               className={`wallet-asset-pill ${selectedAssets.includes(sym) ? 'selected' : ''}`}
               onClick={() => toggleAsset(sym)}
             >
+              <AssetIcon asset={sym} size={16} />
               <span className="mono">{sym}</span>
             </button>
           ))}
@@ -254,7 +259,10 @@ export function AddWalletModal({
               const otherProj = otherProjectMap.get(key);
               return (
                 <span key={key} className={`wallet-batch-tag ${otherProj ? 'warn' : dup ? 'dup' : ''}`}>
-                  {tg.chain} · <span className="mono">{tg.asset}</span>
+                  <ChainIcon chain={tg.chain} size={14} />
+                  <span>{formatChainName(tg.chain)}</span>
+                  <AssetIcon asset={tg.asset} size={14} />
+                  <span className="mono">{tg.asset}</span>
                   {dup && <span className="wallet-batch-dup">{t.modalWalletExistingTag}</span>}
                   {!dup && otherProj && <span className="wallet-batch-dup">({otherProj})</span>}
                 </span>

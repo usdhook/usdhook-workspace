@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { AssetIcon, ChainIcon } from '../../components/cryptoIcons';
 import { IconFolder } from '../../icons';
 import { EmptyState } from '../../lib/ui';
 import type { AdminStrings } from '../i18n';
@@ -156,6 +157,8 @@ export function FinanceBreakdownCard({ lang, t, breakdown }: FinanceBreakdownCar
                   <div className="fin-rank-top">
                     <span className="fin-rank-label">
                       <span className="fin-swatch" style={{ background: s.color }} />
+                      {tab === 'chain' && <ChainIcon chain={s.key} size={15} />}
+                      {tab === 'asset' && <AssetIcon asset={s.key} size={15} />}
                       <span className="fin-rank-name" title={s.label}>
                         {s.label}
                       </span>

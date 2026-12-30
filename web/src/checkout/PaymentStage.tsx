@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
+import { AssetIcon, ChainAssetBadge, ChainIcon } from '../components/cryptoIcons';
 import { CollapsibleSection } from '../lib/ui';
 import { safeHttpUrl } from '../lib/utils';
 import {
-  ChainDot,
   IconAlert,
   IconCheck,
   IconCopy,
@@ -86,7 +86,12 @@ export function PaymentStage({
           <code className="mono contract-tail-code">{contractTail}</code>
         </span>
       }
-      summary={`${state.asset}${state.token_standard ? ` · ${state.token_standard}` : ''}`}
+      summary={
+        <span className="crypto-inline">
+          <AssetIcon asset={state.asset} size={14} />
+          <span>{`${state.asset}${state.token_standard ? ` · ${state.token_standard}` : ''}`}</span>
+        </span>
+      }
     >
       <div className="copy-field copy-field-subtle">
         <div className="min-w-0">
@@ -158,7 +163,7 @@ export function PaymentStage({
           <div className="copy-field">
             <div className="min-w-0">
               <div className="copy-field-label copy-field-label-flex">
-                <ChainDot chain={state.chain} />
+                <ChainIcon chain={state.chain} size={16} />
                 <span>{t.depositAddr} ({networkDisplay})</span>
               </div>
               <div className="copy-field-val mono">{state.receive_address}</div>
@@ -203,7 +208,9 @@ export function PaymentStage({
           <div className="wallet-stage-desc">{t.walletDesc}</div>
           <div className="copy-field copy-field-surface">
             <div className="min-w-0">
-              <div className="copy-field-label">{networkDisplay} · {state.asset}</div>
+              <div className="copy-field-label">
+                <ChainAssetBadge chain={state.chain} chainLabel={networkDisplay} asset={state.asset} size={15} />
+              </div>
               <div className="copy-field-val mono text-sm">{state.receive_address}</div>
             </div>
           </div>

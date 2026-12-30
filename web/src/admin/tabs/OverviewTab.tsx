@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { EmptyState, safeFetchJSON, StatusBadge } from '../../lib/ui';
 import { formatUSD, resolveLocalTimezone, type FinanceReport } from '../finance/financeTypes';
-import { ChainDot, IconAlert, IconCheck, IconExternal, IconReceipt, IconShield, IconSparkles, IconWebhook } from '../../icons';
+import { ChainAssetBadge, ChainIcon, formatChainName } from '../../components/cryptoIcons';
+import { IconAlert, IconCheck, IconExternal, IconReceipt, IconShield, IconSparkles, IconWebhook } from '../../icons';
 import type { AdminStrings } from '../i18n';
 import type { ChainConfigItem, Lang, NavPage, ScannerHealth } from '../types';
 
@@ -190,8 +191,8 @@ export function OverviewTab(props: OverviewTabProps) {
                 >
                   <div className="scanner-item-head">
                     <div className="scanner-item-title">
-                      <ChainDot chain={s.chain} />
-                      <span>{s.chain.toUpperCase()}</span>
+                      <ChainIcon chain={s.chain} size={18} />
+                      <span>{formatChainName(s.chain)}</span>
                     </div>
                     <StatusBadge status={s.status} lang={lang} />
                   </div>
@@ -243,9 +244,7 @@ export function OverviewTab(props: OverviewTabProps) {
                   <td className="font-medium">{o.MerchantOrderID}</td>
                   <td>
                     {o.Chain ? (
-                      <span className="inline-flex-gap-6">
-                        <ChainDot chain={o.Chain} /> {o.Chain.toUpperCase()} / {o.Asset}
-                      </span>
+                      <ChainAssetBadge chain={o.Chain} asset={o.Asset} size={16} />
                     ) : (
                       <span className="text-muted">{t.awaitSelect}</span>
                     )}

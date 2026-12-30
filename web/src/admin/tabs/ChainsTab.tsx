@@ -1,8 +1,8 @@
 import React from 'react';
+import { AssetIcon, ChainIcon } from '../../components/cryptoIcons';
 import { EmptyState, RowActionMenu } from '../../lib/ui';
 import { safeHttpUrl } from '../../lib/utils';
 import {
-  ChainDot,
   IconAlert,
   IconCheck,
   IconChevronDown,
@@ -66,7 +66,7 @@ export function ChainsTab({
                 <span className="chain-chevron">
                   {isExpanded ? <IconChevronDown size={15} /> : <IconChevronRight size={15} />}
                 </span>
-                <ChainDot chain={c.chain_id} />
+                <ChainIcon chain={c.chain_id} size={20} />
                 <div className="min-w-0">
                   <div className="chain-title-row">
                     <h3 className="panel-title">{c.name}</h3>
@@ -134,10 +134,13 @@ export function ChainsTab({
                     {c.tokens.map((tk) => (
                       <tr key={tk.id}>
                         <td className="font-semibold">
-                          {tk.symbol}
-                          {tk.aliases && tk.aliases.length > 0 && (
-                            <span className="token-aliases">({tk.aliases.join(', ')})</span>
-                          )}
+                          <span className="crypto-inline">
+                            <AssetIcon asset={tk.symbol} size={16} />
+                            <span>{tk.symbol}</span>
+                            {tk.aliases && tk.aliases.length > 0 && (
+                              <span className="token-aliases">({tk.aliases.join(', ')})</span>
+                            )}
+                          </span>
                         </td>
                         <td>
                           <div className="inline-flex-gap-6">

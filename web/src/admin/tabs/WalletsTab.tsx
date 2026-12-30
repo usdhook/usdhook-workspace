@@ -1,6 +1,7 @@
 import React from 'react';
+import { ChainAssetBadge } from '../../components/cryptoIcons';
 import { EmptyState, RowActionMenu } from '../../lib/ui';
-import { ChainDot, IconWallet } from '../../icons';
+import { IconWallet } from '../../icons';
 import type { AdminStrings } from '../i18n';
 import type { CatalogChain, ChainConfigItem, NavPage } from '../types';
 
@@ -63,9 +64,13 @@ export function WalletsTab({
                   <td className="font-medium">{projectNameById(w.ProjectID)}</td>
                   <td>
                     <div className="wallet-chain-cell">
-                      <span className="inline-flex-gap-6 font-medium">
-                        <ChainDot chain={w.Chain} /> {cm ? `${cm.name} (${cm.token_standard})` : w.Chain.toUpperCase()} / {w.Asset}
-                      </span>
+                      <ChainAssetBadge
+                        chain={w.Chain}
+                        chainLabel={cm ? `${cm.name} (${cm.token_standard})` : undefined}
+                        asset={w.Asset}
+                        size={17}
+                        className="font-medium"
+                      />
                       {tm && (
                         <span className="mono wallet-contract-sub">
                           {tm.contract_address.slice(0, 8)}...{tm.contract_address.slice(-6)}

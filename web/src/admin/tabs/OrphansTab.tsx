@@ -1,6 +1,7 @@
 import React from 'react';
+import { ChainAssetBadge } from '../../components/cryptoIcons';
 import { EmptyState } from '../../lib/ui';
-import { ChainDot, IconCheck } from '../../icons';
+import { IconCheck } from '../../icons';
 import type { AdminStrings } from '../i18n';
 
 type OrphansTabProps = {
@@ -65,9 +66,7 @@ export function OrphansTab({
                     {tx.TxHash}
                   </td>
                   <td>
-                    <span className="inline-flex-gap-6">
-                      <ChainDot chain={tx.Chain} /> {tx.Chain.toUpperCase()} / {tx.Asset}
-                    </span>
+                    <ChainAssetBadge chain={tx.Chain} asset={tx.Asset} size={16} />
                   </td>
                   <td className="mono font-semibold">{tx.Amount}</td>
                   <td>
