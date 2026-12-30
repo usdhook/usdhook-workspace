@@ -50,6 +50,16 @@ func TestValidateWebhookURL(t *testing.T) {
 	if err := ValidateWebhookURL("https://127.0.0.1/hook", false); !errors.Is(err, ErrBlockedWebhookURL) {
 		t.Fatalf("expected loopback IP to be blocked, got %v", err)
 	}
+	for _, blockedURL := range []string{
+		"https://localhost/hook",
+		"https://sub.localhost/hook",
+		"https://service.local/hook",
+		"https://metadata.google.internal/computeMetadata/v1/",
+	} {
+		if err := ValidateWebhookURL(blockedURL, true); !errors.Is(err, ErrBlockedWebhookURL) {
+			t.Fatalf("expected %s to be blocked statically, got %v", blockedURL, err)
+		}
+	}
 }
 
 func TestExtendedSSRFCIDRsAndHTTPURL(t *testing.T) {

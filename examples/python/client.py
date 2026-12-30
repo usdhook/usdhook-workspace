@@ -39,13 +39,19 @@ def create_order(payload: dict, idempotency_key: str) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
-def verify_webhook(timestamp: str, raw_body: str, signature_header: str) -> bool:
+def verify_webhook(timestamp: str, raw_body: str, signature_header: str, max_age_seconds: int = 300) -> bool:
+    try:
+        ts_num = int(timestamp)
+    except (TypeError, ValueError):
+        return False
+    if abs(int(time.time()) - ts_num) > max_age_seconds:
+        return False
     expected = hmac.new(
         WEBHOOK_SECRET.encode("utf-8"),
         f"{timestamp}.{raw_body}".encode("utf-8"),
         hashlib.sha256,
     ).hexdigest()
-    return hmac.compare_digest(expected, signature_header or "")
+    return hmac.compare_digest(expected, (signature_header or "").strip().lower())
 
 
 if __name__ == "__main__":

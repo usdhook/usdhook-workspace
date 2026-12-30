@@ -113,7 +113,7 @@ Returns the latest status, `paid_amount`, `tx_hash`, and `confirmations` for an 
 
 * `GET /v1/checkout/{checkout_token}/state` — Fetch current checkout state and available chains.
 * `POST /v1/checkout/{checkout_token}/select` — Switch payment chain/asset (`{"chain":"base","asset":"USDC"}`).
-* `GET /v1/checkout/{checkout_token}/events` — Server-Sent Events (`text/event-stream`) stream pushing state updates every 2 seconds until terminal status (`paid`, `overpaid`, `expired`, `cancelled`).
+* `GET /v1/checkout/{checkout_token}/events` — Event-driven Server-Sent Events (`text/event-stream`) stream pushing state updates immediately on order transitions (with `: ping` heartbeats every 25 seconds) until terminal status (`paid`, `overpaid`, `expired`, `cancelled`).
 
 ### Health & Metrics
 

@@ -36,12 +36,21 @@ export async function createOrder(payload, idempotencyKey) {
   return data;
 }
 
-export function verifyWebhookSignature(timestamp, rawBody, signatureHeader) {
+export function verifyWebhookSignature(timestamp, rawBody, signatureHeader, maxAgeSeconds = 300) {
+  const tsNum = Number(timestamp);
+  if (!Number.isFinite(tsNum) || Math.abs(Math.floor(Date.now() / 1000) - tsNum) > maxAgeSeconds) {
+    return false;
+  }
   const expected = crypto
     .createHmac('sha256', WEBHOOK_SECRET)
     .update(`${timestamp}.${rawBody}`)
     .digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(signatureHeader || ''));
+  const expectedBuf = Buffer.from(expected, 'utf8');
+  const providedBuf = Buffer.from(String(signatureHeader || '').trim().toLowerCase(), 'utf8');
+  if (expectedBuf.length !== providedBuf.length) {
+    return false;
+  }
+  return crypto.timingSafeEqual(expectedBuf, providedBuf);
 }
 
 // Quick test when executed directly: node examples/nodejs/index.mjs

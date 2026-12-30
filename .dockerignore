@@ -1,4 +1,5 @@
 .git
+.agents/
 .env
 .env.*
 **/.env

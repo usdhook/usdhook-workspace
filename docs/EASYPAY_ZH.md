@@ -22,6 +22,8 @@ USDHook 原生兼容标准 **易支付（`submit.php` / `mapi.php`）** 协议�
 | `usdt`、`usdt_trc20`、`trc20` | 自动锁定 Tron（TRC-20 `USDT`） |
 | `usdt_bsc`、`bep20` | 自动锁定 BNB Smart Chain（BEP-20 `USDT`） |
 | `usdc_base` | 自动锁定 Base（ERC-20 `USDC`） |
+| `usdc_sol`、`usdc_solana` | 自动锁定 Solana（SPL `USDC`） |
+| `usdt_sol`、`usdt_solana` | 自动锁定 Solana（SPL `USDT`） |
 | *留空或其他常见值（如 `alipay` / `wxpay` / `qqpay`）* | 打开托管收银台，由买家自选你在后台已启用的任意公链与稳定币 |
 
 > **小技巧**：很多旧版发卡/面板插件的易支付驱动只允许在下拉框中选择 `alipay` 或 `wxpay`。直接选任意一项即可，USDHook 收到非加密 `type` 时会自动进入**多链自由选择收银台**，无需魔改发卡站源码。

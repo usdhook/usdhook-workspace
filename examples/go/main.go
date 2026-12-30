@@ -21,6 +21,14 @@ func signHMAC(secret, message string) string {
 }
 
 func VerifyWebhook(webhookSecret, timestamp, rawBody, signature string) bool {
+	tsNum, err := strconv.ParseInt(timestamp, 10, 64)
+	if err != nil {
+		return false
+	}
+	diff := time.Now().Unix() - tsNum
+	if diff < -300 || diff > 300 {
+		return false
+	}
 	expected := signHMAC(webhookSecret, timestamp+"."+rawBody)
 	return hmac.Equal([]byte(expected), []byte(signature))
 }

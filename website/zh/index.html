@@ -124,14 +124,14 @@
         "about": {
           "@id": "https://usdhook.com/#software"
         },
-        "dateModified": "2026-12-27"
+        "dateModified": "2026-12-30"
       },
       {
         "@type": ["SoftwareApplication", "SoftwareSourceCode"],
         "@id": "https://usdhook.com/#software",
         "name": "USDHook",
-        "softwareVersion": "0.2.1",
-        "dateModified": "2026-12-27",
+        "softwareVersion": "0.2.7",
+        "dateModified": "2026-12-30",
         "applicationCategory": "FinanceApplication",
         "applicationSubCategory": "多链稳定币支付网关",
         "operatingSystem": "Linux, Docker, macOS, Windows",
@@ -412,7 +412,7 @@
             <div class="track-foot">
               <div class="track-actions">
                 <a class="btn btn-primary btn-sm" href="#quickstart">3 分钟 Docker 部署 →</a>
-                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">下载发布包 (v0.2.1)</a>
+                <a class="btn btn-secondary btn-sm" href="https://github.com/usdhook/usdhook-workspace/releases" target="_blank" rel="noopener noreferrer">下载发布包 (v0.2.7)</a>
               </div>
               <p class="track-note">适合独立开发者、SaaS、发卡站及所有对稳定性与自主可控有要求的关键生产业务。</p>
             </div>
@@ -1013,7 +1013,7 @@ docker compose -f docker-compose.test.yml up dev
           <pre class="tab-panel" role="tabpanel" id="panel-easypay" aria-labelledby="tab-easypay" hidden><code><span class="code-c"># 独角数卡（Dujiaoka）/ V2Board / XBoard 及所有易支付插件零改动配置</span>
 接口地址（Gateway）：https://pay.yourdomain.com/easypay/submit.php
 MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
-商户 ID（PID）：    &lt;后台项目 ID&gt;
+商户 ID（PID）：    &lt;后台项目 API Key，如 uh_live_...&gt;
 商户密钥（KEY）：   &lt;后台独立的 easypay_secret，支持随时轮换&gt;</code></pre>
         </div>
       </div>
@@ -1243,6 +1243,8 @@ MAPI 地址：         https://pay.yourdomain.com/easypay/mapi.php
             <li><a href="https://console.usdhook.com" target="_blank" rel="noopener noreferrer">USDHook Cloud（免费限额公测）</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace" target="_blank" rel="noopener noreferrer">GitHub 开源仓库</a></li>
             <li><a href="https://github.com/usdhook/usdhook-workspace/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">AGPL-3.0 开源协议</a></li>
+            <li><a href="./terms/">服务条款与使用规范</a></li>
+            <li><a href="./privacy/">隐私政策</a></li>
             <li><a href="../" hreflang="en">English Website</a></li>
           </ul>
         </div>

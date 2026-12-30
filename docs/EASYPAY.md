@@ -22,6 +22,8 @@ USDHook natively implements the standard **EasyPay (`submit.php` / `mapi.php`)**
 | `usdt`, `usdt_trc20`, `trc20` | Pre-selects Tron (`USDT` TRC-20) |
 | `usdt_bsc`, `bep20` | Pre-selects BNB Smart Chain (`USDT` BEP-20) |
 | `usdc_base` | Pre-selects Base (`USDC` ERC-20) |
+| `usdc_sol`, `usdc_solana` | Pre-selects Solana (`USDC` SPL) |
+| `usdt_sol`, `usdt_solana` | Pre-selects Solana (`USDT` SPL) |
 | *(empty or other, e.g. `alipay` / `wxpay`)* | Opens the multi-chain checkout so the payer can choose any enabled network & stablecoin |
 
 > **Tip**: If your store's built-in EasyPay driver only offers `alipay` or `wxpay` in its dropdown, pick either one — USDHook automatically falls back to the multi-chain selector without modifying your store code.

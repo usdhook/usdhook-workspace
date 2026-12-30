@@ -63,6 +63,9 @@ type Scanner struct {
 }
 
 func NewScanner(rpcURLs []string, apiKey string) (*Scanner, error) {
+	if HasMixedProtocolEndpoints(rpcURLs) {
+		return nil, fmt.Errorf("tron rpc_urls cannot mix JSON-RPC endpoints (e.g. /jsonrpc) with legacy REST endpoints")
+	}
 	meta, ok := chain.GetChain("tron")
 	if !ok {
 		return nil, fmt.Errorf("tron chain metadata missing")

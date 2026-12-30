@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: USDHook REST API
-  version: 0.1.0
+  version: 0.2.7
   summary: 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway API
   description: |
     USDHook provides HMAC-SHA256 authenticated merchant APIs for creating and querying
@@ -58,7 +58,7 @@ paths:
                     example: usdhook
                   version:
                     type: string
-                    example: 0.1.0
+                    example: 0.2.7
 
   /v1/project:
     get:
@@ -426,6 +426,14 @@ components:
         paid_amount:
           type: string
           example: "0"
+        tx_hash:
+          type: string
+          description: Latest non-reorged on-chain transaction hash (returned by `GET /v1/orders/{order_id}`).
+          example: "0x1234567890abcdef"
+        confirmations:
+          type: integer
+          description: Current confirmation count of the latest non-reorged transaction (returned by `GET /v1/orders/{order_id}`).
+          example: 12
         expires_at:
           type: string
           format: date-time

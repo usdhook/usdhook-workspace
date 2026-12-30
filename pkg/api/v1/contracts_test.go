@@ -134,12 +134,20 @@ func TestV1Handler_CacheInvalidation_TenantStatus_CheckoutURL_ErrorMapping(t *te
 		t.Fatalf("expected new secret accepted after InvalidateProjectCache, got %d %s", rr.Code, rr.Body.String())
 	}
 
-	// 3. TenantStatusChecker returning ErrTenantSuspended -> 403 Forbidden.
+	// 3. TenantStatusChecker returning ErrTenantSuspended -> 403 Forbidden on both API and unpaid checkout state.
 	h.SetTenantStatusChecker(func(_ context.Context, _ string) error {
 		return domain.ErrTenantSuspended
 	})
 	if rr := signedCreate(sec2, "M-3"); rr.Code != http.StatusForbidden {
 		t.Fatalf("expected 403 for suspended tenant, got %d", rr.Code)
+	}
+	if chkToken, _ := resp["checkout_token"].(string); chkToken != "" {
+		chkReq := httptest.NewRequest(http.MethodGet, "/checkout/"+chkToken+"/state", nil)
+		chkRR := httptest.NewRecorder()
+		router.ServeHTTP(chkRR, chkReq)
+		if chkRR.Code != http.StatusForbidden {
+			t.Fatalf("expected 403 on unpaid checkout state for suspended tenant, got %d %s", chkRR.Code, chkRR.Body.String())
+		}
 	}
 
 	// 4. Reject reserved metadata._protocol key to prevent EasyPay webhook hijacking.
@@ -177,6 +185,29 @@ func TestV1Handler_CacheInvalidation_TenantStatus_CheckoutURL_ErrorMapping(t *te
 		handleDomainError(rec, tc.err)
 		if rec.Code != tc.want {
 			t.Fatalf("handleDomainError(%v): got %d, want %d", tc.err, rec.Code, tc.want)
+		}
+	}
+
+	// 6. GET /orders/{order_id} includes tx_hash and confirmations fields.
+	if ordID, _ := resp["order_id"].(string); ordID != "" {
+		tsGet := strconv.FormatInt(time.Now().Unix(), 10)
+		getPath := "/orders/" + ordID
+		getReq := httptest.NewRequest(http.MethodGet, getPath, nil)
+		getReq.Header.Set("X-API-Key", proj.APIKey)
+		getReq.Header.Set("X-Timestamp", tsGet)
+		getReq.Header.Set("X-Signature", security.SignHMACSHA256([]byte(sec2), []byte(tsGet+".GET."+getPath+".")))
+		getRR := httptest.NewRecorder()
+		router.ServeHTTP(getRR, getReq)
+		if getRR.Code != http.StatusOK {
+			t.Fatalf("expected 200 on GET /orders/{id}, got %d %s", getRR.Code, getRR.Body.String())
+		}
+		var ordResp map[string]any
+		_ = json.Unmarshal(getRR.Body.Bytes(), &ordResp)
+		if _, hasTx := ordResp["tx_hash"]; !hasTx {
+			t.Fatalf("expected tx_hash field in GET /orders/{id} response, got %+v", ordResp)
+		}
+		if _, hasConfs := ordResp["confirmations"]; !hasConfs {
+			t.Fatalf("expected confirmations field in GET /orders/{id} response, got %+v", ordResp)
 		}
 	}
 }

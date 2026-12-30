@@ -65,6 +65,13 @@ func ValidateWebhookURL(rawURL string, allowHTTP bool) error {
 	if host == "" {
 		return fmt.Errorf("%w: empty hostname", ErrBlockedWebhookURL)
 	}
+	normHost := strings.TrimRight(strings.ToLower(host), ".")
+	if normHost == "localhost" ||
+		strings.HasSuffix(normHost, ".localhost") ||
+		strings.HasSuffix(normHost, ".local") ||
+		strings.HasSuffix(normHost, ".internal") {
+		return fmt.Errorf("%w: hostname %q is restricted", ErrBlockedWebhookURL, host)
+	}
 	if ip, err := netip.ParseAddr(host); err == nil {
 		if IsBlockedIP(ip) {
 			return fmt.Errorf("%w: IP %s is restricted", ErrBlockedWebhookURL, ip)

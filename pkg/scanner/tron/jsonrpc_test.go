@@ -47,6 +47,12 @@ func TestIsJSONRPCEndpoint(t *testing.T) {
 	if allJSONRPCEndpoints([]string{"https://tron-evm-rpc.publicnode.com", "https://api.trongrid.io"}) {
 		t.Errorf("expected mixed JSON-RPC and legacy URLs to return false")
 	}
+	if !HasMixedProtocolEndpoints([]string{"https://tron-evm-rpc.publicnode.com", "https://api.trongrid.io"}) {
+		t.Errorf("expected mixed JSON-RPC and legacy URLs to be detected")
+	}
+	if _, err := NewScanner([]string{"https://tron-evm-rpc.publicnode.com", "https://api.trongrid.io"}, ""); err == nil {
+		t.Errorf("expected NewScanner to reject mixed JSON-RPC and legacy REST URLs")
+	}
 	if !allJSONRPCEndpoints([]string{"https://tron-evm-rpc.publicnode.com", "https://tron.rpc.sentio.xyz", "https://api.trongrid.io/jsonrpc"}) {
 		t.Errorf("expected all-JSON-RPC list to return true")
 	}

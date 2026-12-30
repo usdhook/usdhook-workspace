@@ -44,6 +44,9 @@ sandbox/cache/
 go.work
 go.work.sum
 
+# Local agent skills / scratch configs (never commit)
+.agents/
+
 # IDE & OS
 .idea/
 .vscode/

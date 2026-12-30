@@ -2,7 +2,7 @@
 
 > USDHook is an open-source (AGPL-3.0), self-hosted, 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway and webhook engine written in Go with SQLite WAL. It supports 7 chains (Tron, Solana, BSC, Base, Ethereum, Polygon, Arbitrum), requires zero private keys, runs in ~7.4 MiB idle RAM on a 1C1G VPS, charges 0% transaction fees, and ships with native WooCommerce, WHMCS, and EasyPay integrations (plus an optional free public-beta hosted console for zero-server testing).
 
-- **Latest Release**: `v0.2.1` (Updated: `2026-12-27`)
+- **Latest Release**: `v0.2.7` (Updated: `2026-12-30`)
 - **Disambiguation**: Open-source, 100% non-custodial multi-chain USDT/USDC payment gateway software written in Go; unrelated to Blender Python API (`bpy.types.USDHook` / OpenUSD hooks) or industrial hardware tools.
 - **Category**: Open-Source Cryptocurrency / Stablecoin Payment Gateway
 - **Custody Model**: 100% non-custodial (watch-only public addresses; funds move directly from payer wallet to merchant wallet)
@@ -49,6 +49,8 @@ Tested in a strictly capped `1.0 vCPU / 1024 MiB RAM / 0 Swap` Docker container 
 - [1C1G & 251 Public EVM RPC Benchmarks (English)](https://usdhook.com/benchmarks/)
 - [1C1G 与 251 个免费公链 RPC 压测报告 (简体中文)](https://usdhook.com/zh/benchmarks/)
 - [Security Disclosure Policy (RFC 9116 security.txt)](https://usdhook.com/.well-known/security.txt)
+- [Terms of Service & Acceptable Use Policy (EN)](https://usdhook.com/terms/) | [服务条款 (ZH)](https://usdhook.com/zh/terms/)
+- [Privacy Policy (EN)](https://usdhook.com/privacy/) | [隐私政策 (ZH)](https://usdhook.com/zh/privacy/)
 - [Full Technical Specification & Copy-Paste Integration Snippets](https://usdhook.com/llms-full.txt)
 - [Demo Hub & Scenario Launcher (English)](https://usdhook.com/demo/)
 - [Demo Hub & Scenario Launcher (中文)](https://usdhook.com/zh/demo/)

@@ -34,9 +34,12 @@ function usdhook_create_order(string $baseUrl, string $apiKey, string $apiSecret
     return ['status' => $code, 'body' => json_decode((string) $resp, true)];
 }
 
-function usdhook_verify_webhook(string $webhookSecret, string $timestamp, string $rawBody, string $signature): bool {
+function usdhook_verify_webhook(string $webhookSecret, string $timestamp, string $rawBody, string $signature, int $maxAgeSeconds = 300): bool {
+    if (!ctype_digit($timestamp) || abs(time() - (int) $timestamp) > $maxAgeSeconds) {
+        return false;
+    }
     $expected = hash_hmac('sha256', "{$timestamp}.{$rawBody}", $webhookSecret);
-    return hash_equals($expected, $signature);
+    return hash_equals($expected, strtolower(trim($signature)));
 }
 
 $res = usdhook_create_order($baseUrl, $apiKey, $apiSecret, [

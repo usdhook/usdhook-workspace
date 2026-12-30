@@ -268,7 +268,7 @@ No. Calling USDHook over HTTP REST APIs (`/v1/orders`, `/v1/project`), receiving
 
 ### Which e-commerce plugins and billing systems work out of the box?
 
-USDHook v0.2.0 ships with official zero-dependency PHP plugins for **WooCommerce v1.0.0** (full Checkout Blocks and HPOS compatibility, GPL-2.0+) and **WHMCS v1.0.0** (8.x and 9.x, MIT), downloadable as ready-to-install ZIPs from GitHub Releases. It also includes a native EasyPay compatibility layer for Dujiaoka, V2Board, and XBoard, plus Node.js, Python, Go, PHP, and Cloudflare Worker examples.
+USDHook v0.2.7 ships with official zero-dependency PHP plugins for **WooCommerce v1.0.0** (full Checkout Blocks and HPOS compatibility, GPL-2.0+) and **WHMCS v1.0.0** (8.x and 9.x, MIT), downloadable as ready-to-install ZIPs from GitHub Releases. It also includes a native EasyPay compatibility layer for Dujiaoka, V2Board, and XBoard, plus Node.js, Python, Go, PHP, and Cloudflare Worker examples.
 
 ### Should I self-host USDHook Open-Source or use USDHook Cloud (Free Public Beta)?
 
@@ -278,7 +278,7 @@ For production revenue, developers, or custom backends, self-host **USDHook Open
 
 ## Roadmap
 
-* **`v0.2.0` (Current)**: 7 chains / 12 stablecoins, pure-Go single binary + SQLite WAL, Reorg guard, Orphan Ledger, CSV reconciliation export, Prometheus `/metrics`, OpenAPI 3.1 spec, `GET /v1/project` & fiat-verified webhooks, EasyPay compatibility, official **WooCommerce v1.0.0** (HPOS + Checkout Blocks) & **WHMCS v1.0.0** (8.x/9.x) plugins, Cloudflare Worker verifier, Telegram Bot template, Foundry Anvil sandbox.
+* **`v0.2.7` (Current)**: 7 chains / 12 stablecoins (incl. Tron JSON-RPC 100-address batch scanner), pure-Go single binary + SQLite WAL, Reorg guard, Orphan Ledger, Finance & Asset Dashboard + CSV reconciliation export, rich bilingual Telegram alerts, Prometheus `/metrics`, OpenAPI 3.1 spec, `GET /v1/project` & fiat-verified webhooks, EasyPay compatibility, official **WooCommerce v1.0.0** (HPOS + Checkout Blocks) & **WHMCS v1.0.0** (8.x/9.x) plugins, Cloudflare Worker verifier, Telegram Bot template, Foundry Anvil sandbox.
 * **Upcoming**: Multi-currency invoice reporting, payment links, xPub watch-only HD address derivation, and additional L2 / stablecoin networks.
 
 ---

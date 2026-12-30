@@ -71,6 +71,28 @@ func allJSONRPCEndpoints(urls []string) bool {
 	return found
 }
 
+// HasMixedProtocolEndpoints reports whether urls mixes Tron EVM JSON-RPC endpoints
+// with legacy TronGrid REST endpoints, which cannot safely share one scanner mode.
+func HasMixedProtocolEndpoints(urls []string) bool {
+	hasJSONRPC := false
+	hasLegacy := false
+	for _, raw := range urls {
+		raw = strings.TrimSpace(raw)
+		if raw == "" {
+			continue
+		}
+		if IsJSONRPCEndpoint(raw) {
+			hasJSONRPC = true
+		} else {
+			hasLegacy = true
+		}
+		if hasJSONRPC && hasLegacy {
+			return true
+		}
+	}
+	return false
+}
+
 // tronBase58ToHex20 converts a canonical Tron Base58Check address (T...) to a lowercase
 // 20-byte 0x-prefixed hex address as used by Tron's /jsonrpc API.
 func tronBase58ToHex20(b58 string) (string, error) {

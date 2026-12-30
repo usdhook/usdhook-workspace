@@ -32,6 +32,9 @@ import (
 
 type ctxKey string
 
+// ServiceVersion is reported by GET /v1/ping (can be overridden at build time via -ldflags).
+var ServiceVersion = "0.2.7"
+
 const (
 	projectCtxKey      ctxKey = "auth_project"
 	maxSSEPerIP               = 16
@@ -102,7 +105,7 @@ func (h *Handler) Routes() chi.Router {
 	r.Group(func(r chi.Router) {
 		r.Use(middleware.Timeout(60 * time.Second))
 		r.Get("/ping", func(w http.ResponseWriter, _ *http.Request) {
-			httputil.WriteJSON(w, http.StatusOK, map[string]string{"service": "usdhook", "version": "0.1.0"})
+			httputil.WriteJSON(w, http.StatusOK, map[string]string{"service": "usdhook", "version": ServiceVersion})
 		})
 		r.Group(func(r chi.Router) {
 			r.Use(h.hmacAuthMiddleware)
@@ -269,7 +272,18 @@ func (h *Handler) getOrder(w http.ResponseWriter, r *http.Request) {
 		httputil.WriteErr(w, http.StatusNotFound, "order not found")
 		return
 	}
-	httputil.WriteJSON(w, http.StatusOK, h.formatOrderResponse(r.Context(), proj, o))
+	resp := h.formatOrderResponse(r.Context(), proj, o)
+	confs, latestTxHash := 0, ""
+	if txs, tErr := h.store.ListTransactionsByOrder(r.Context(), o.ID); tErr == nil {
+		for _, ct := range txs {
+			if !ct.IsReorged {
+				confs, latestTxHash = ct.Confirmations, ct.TxHash
+			}
+		}
+	}
+	resp["tx_hash"] = latestTxHash
+	resp["confirmations"] = confs
+	httputil.WriteJSON(w, http.StatusOK, resp)
 }
 
 func (h *Handler) getCheckoutState(w http.ResponseWriter, r *http.Request) {
@@ -421,6 +435,11 @@ func (h *Handler) buildCheckoutState(ctx context.Context, token string) (map[str
 	o, err := h.store.GetOrderByCheckoutToken(ctx, token)
 	if err != nil {
 		return nil, err
+	}
+	if h.tenantStatusChecker != nil && o.Status != domain.OrderStatusPaid && o.Status != domain.OrderStatusOverpaid {
+		if err := h.tenantStatusChecker(ctx, o.TenantID); err != nil {
+			return nil, err
+		}
 	}
 	txs, _ := h.store.ListTransactionsByOrder(ctx, o.ID)
 	confs, latestTxHash := 0, ""

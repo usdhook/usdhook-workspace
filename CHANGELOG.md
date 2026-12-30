@@ -4,6 +4,52 @@ All notable changes to **USDHook** are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.7] - 2026-12-30
+
+Pre-launch security, API contract, and operations hardening release.
+
+### Added
+
+- **Order Lookup Chain Metadata**: `GET /v1/orders/{order_id}` now includes latest non-reorged `tx_hash` and `confirmations` alongside order status and amounts (`docs/API.md`, `docs/openapi.yaml`).
+- **Website Legal & Compliance Pages**: Added standalone bilingual `/terms/` and `/privacy/` pages (Terms of Service, Privacy Policy, Acceptable Use Policy, 100% non-custodial disclosure, and AGPL-3.0 boundary) linked from site footers and `sitemap.xml`.
+
+### Fixed
+
+- **Suspended Tenant Checkout Guard**: `buildCheckoutState` now invokes `tenantStatusChecker` on unpaid orders so suspended accounts are immediately blocked on existing checkout links while preserving receipts for already-settled orders.
+- **Tron RPC Protocol Safety**: `tron.NewScanner` now rejects mixed JSON-RPC and legacy REST URL pools instead of silently falling back to REST mode.
+- **Static Localhost SSRF Defense**: `security.ValidateWebhookURL` now statically rejects `localhost`, `*.localhost`, `*.local`, and `*.internal` hostnames at configuration time.
+- **API Version & Docs Parity**: Exposed `v1.ServiceVersion` on `GET /v1/ping`, fixed EasyPay PID example on the website homepage (`API Key` instead of `project_id`), hardened SDK example webhook verifiers with ±300s replay checks and safe buffer length comparisons, and aligned `v0.2.7` version metadata across docs and `llms*.txt`.
+
+## [0.2.6] - 2026-12-29
+
+- Blocked reserved `metadata._protocol` key injection on `POST /v1/orders` to prevent EasyPay webhook protocol hijacking.
+- Hardened TOTP replay guard, webhook dispatcher graceful drain, and CE/hosted checkout parity.
+
+## [0.2.5] - 2026-12-29
+
+- Upgraded chain & stablecoin SVG logos and added a compact checkout channel selector across 7 chains / 12 tokens.
+- Added strict CSP headers, cross-day finance conversion alignment, and checkout channel selection race fixes.
+
+## [0.2.4] - 2026-12-28
+
+- Added rich bilingual (EN / ZH) Telegram alerts with hot-reloadable alert language and the Finance & Asset Dashboard (`/admin` analytics + CSV ledger export).
+- Hardened self-hosted live monitoring (`deploy/live/scripts/monitor-metrics.sh`) with consecutive-failure debouncing.
+
+## [0.2.3] - 2026-12-28
+
+- Added Tron EVM-compatible JSON-RPC 100-address batch scanning (`eth_getLogs`) with automatic legacy TronGrid REST fallback.
+- Upgraded `github.com/go-chi/chi/v5` to `v5.2.2` (`GO-2025-3770`), externalized `theme-init.js` for strict CSP, and split admin/checkout React hooks.
+
+## [0.2.2] - 2026-12-27
+
+- Added brand asset single-source-of-truth verifier (`scripts/brand-assets.mjs`), CI/deploy anti-drift guardrails, and monochrome/wordmark brand assets.
+- Published 1C1G container and 251 public EVM RPC benchmark pages (`/benchmarks/`, `/about/`, `/.well-known/security.txt`).
+
+## [0.2.1] - 2026-12-26
+
+- Bounded SQLite WAL growth with periodic passive/truncate checkpoints and eliminated multi-tenant webhook head-of-line blocking via fair round-robin dispatching.
+- Added multi-chain batch wallet creation in Admin Console and hardened Tron scanner polling.
+
 ## [0.2.0] - 2026-12-25
 
 Official e-commerce plugins, API verification enhancements, light-first UI overhaul, and website deployment hardening.

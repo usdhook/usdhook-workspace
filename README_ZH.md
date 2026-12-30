@@ -190,7 +190,7 @@ USDHook 会为每个活跃订单分配唯一的 4 位随机小数金额指纹（
 
 ### USDHook 开箱支持哪些网店插件与发卡/面板系统？
 
-USDHook v0.2.0 官方自带零依赖 PHP 插件：**WooCommerce v1.0.0**（完整兼容 Checkout Blocks 与 HPOS，GPL-2.0+）和 **WHMCS v1.0.0**（支持 8.x/9.x，MIT），可直接从 GitHub Releases 下载安装包。同时原生兼容易支付协议，零改动对接独角数卡、V2Board、XBoard，并提供 Node.js、Python、Go、PHP 与 Cloudflare Worker 示例。
+USDHook v0.2.7 官方自带零依赖 PHP 插件：**WooCommerce v1.0.0**（完整兼容 Checkout Blocks 与 HPOS，GPL-2.0+）和 **WHMCS v1.0.0**（支持 8.x/9.x，MIT），可直接从 GitHub Releases 下载安装包。同时原生兼容易支付协议，零改动对接独角数卡、V2Board、XBoard，并提供 Node.js、Python、Go、PHP 与 Cloudflare Worker 示例。
 
 ### 我应该选择开源自托管版，还是 USDHook Cloud 免费公测版？
 
@@ -200,7 +200,7 @@ USDHook v0.2.0 官方自带零依赖 PHP 插件：**WooCommerce v1.0.0**（完�
 
 ## 公开路线图（Roadmap）
 
-* **`v0.2.0`（当前版本）**：7 条链 / 12 种稳定币合约、纯 Go 单二进制 + SQLite WAL、防分叉回滚、孤儿补单、CSV 财务对账导出、Prometheus `/metrics`、OpenAPI 3.1 规范、`GET /v1/project` 与法币核验 Webhook、原生兼容易支付、官方 **WooCommerce v1.0.0**（HPOS + Checkout Blocks）与 **WHMCS v1.0.0**（8.x/9.x）插件、Cloudflare Worker 验签工具、Telegram Bot 模板、Foundry Anvil 本地沙盒。
+* **`v0.2.7`（当前版本）**：7 条链 / 12 种稳定币合约（含 Tron JSON-RPC 百地址批量扫链）、纯 Go 单二进制 + SQLite WAL、防分叉回滚、孤儿补单、财务资产看板与 CSV 对账导出、中英双语 Telegram 告警、Prometheus `/metrics`、OpenAPI 3.1 规范、`GET /v1/project` 与法币核验 Webhook、原生兼容易支付、官方 **WooCommerce v1.0.0**（HPOS + Checkout Blocks）与 **WHMCS v1.0.0**（8.x/9.x）插件、Cloudflare Worker 验签工具、Telegram Bot 模板、Foundry Anvil 本地沙盒。
 * **后续规划**：无代码收款链接（Payment Links）、多币种财务对账报表、只读 xPub HD 地址派生、更多 L2 与稳定币网络支持。
 
 ---

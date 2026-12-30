@@ -6,7 +6,7 @@ Security is foundational to **USDHook**. Because USDHook is a payment gateway de
 
 | Version | Supported |
 | :--- | :--- |
-| `v0.2.x` (`v0.2.1`) / `main` | Yes |
+| `v0.2.x` (`v0.2.7`) / `main` | Yes |
 
 ## Reporting a Vulnerability
 
