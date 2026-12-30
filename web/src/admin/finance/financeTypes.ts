@@ -30,6 +30,7 @@ export type FinancePeriodSummary = {
   prev_period_usd: string;
   delta_pct: string | null;
   total_created_orders: number;
+  converted_created_orders?: number;
   success_rate_pct: string;
   aov_usd: string;
   by_asset: Record<string, string>;
@@ -193,21 +194,21 @@ export function formatPaidTime(iso?: string | null, lang: Lang = 'en'): string {
 }
 
 const ASSET_COLORS: Record<string, string> = {
-  USDT: '#10b981',
-  USDC: '#2563eb',
-  DAI: '#f59e0b',
-  FDUSD: '#06b6d4',
+  USDT: 'var(--fin-asset-usdt)',
+  USDC: 'var(--fin-asset-usdc)',
+  DAI: 'var(--fin-asset-dai)',
+  FDUSD: 'var(--fin-asset-fdusd)',
 };
 
 const SERIES_PALETTE = [
-  '#4f46e5',
-  '#10b981',
-  '#f59e0b',
-  '#06b6d4',
-  '#8b5cf6',
-  '#ec4899',
-  '#f97316',
-  '#64748b',
+  'var(--fin-series-1)',
+  'var(--fin-series-2)',
+  'var(--fin-series-3)',
+  'var(--fin-series-4)',
+  'var(--fin-series-5)',
+  'var(--fin-series-6)',
+  'var(--fin-series-7)',
+  'var(--fin-series-8)',
 ];
 
 export function getSeriesColor(key: string, idx: number): string {
@@ -278,7 +279,7 @@ export const FINANCE_I18N_DEFAULTS = {
     finLedgerTitle: '收款明细账本',
     finLedgerSub: '点击任意订单行打开详情抽屉 · 差额非零行自动高亮',
     finLedgerEmptyTitle: '暂无明细记录',
-    finLedgerEmptyDesc: '当前筛选条件下没有已确认或异常入账的订单明细。',
+    finLedgerEmptyDesc: '当前筛选条件下没有已结算（paid / overpaid）的订单明细。',
     finThExpectedPaid: '应付 / 实付',
     finThDiff: '差额',
     finThPaidAt: '入账时间',
@@ -347,7 +348,7 @@ export const FINANCE_I18N_DEFAULTS = {
     finLedgerTitle: 'Settlement Ledger',
     finLedgerSub: 'Click any row to open Order Inspector · Non-zero diffs highlighted',
     finLedgerEmptyTitle: 'No Ledger Entries',
-    finLedgerEmptyDesc: 'No settled or exception orders match the current filters.',
+    finLedgerEmptyDesc: 'No settled (paid / overpaid) orders match the current filters.',
     finThExpectedPaid: 'Expected / Paid',
     finThDiff: 'Diff',
     finThPaidAt: 'Paid At',

@@ -71,7 +71,20 @@ func TestHTTPAPI_FullIntegration(t *testing.T) {
 	if got := resp.Header.Get("X-Robots-Tag"); !strings.Contains(got, "noindex") {
 		t.Fatalf("expected X-Robots-Tag noindex header, got %q", got)
 	}
+	if csp := resp.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "default-src 'self'") || !strings.Contains(csp, "script-src 'self'") || !strings.Contains(csp, "frame-ancestors 'none'") {
+		t.Fatalf("expected strict Content-Security-Policy on /healthz, got %q", csp)
+	}
 	resp.Body.Close()
+
+	// Checkout route must also emit CSP without blocking merchant iframe embedding
+	chkResp, err := http.Get(ts.URL + "/checkout/nonexistent-token")
+	if err != nil {
+		t.Fatalf("GET /checkout/nonexistent-token: %v", err)
+	}
+	if csp := chkResp.Header.Get("Content-Security-Policy"); !strings.Contains(csp, "default-src 'self'") || !strings.Contains(csp, "object-src 'none'") || strings.Contains(csp, "frame-ancestors 'none'") {
+		t.Fatalf("unexpected Content-Security-Policy on /checkout/: %q", csp)
+	}
+	chkResp.Body.Close()
 
 	robotsResp, err := http.Get(ts.URL + "/robots.txt")
 	if err != nil || robotsResp.StatusCode != http.StatusOK {

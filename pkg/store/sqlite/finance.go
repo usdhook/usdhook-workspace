@@ -513,8 +513,19 @@ func (s *Store) GetFinanceReport(ctx context.Context, rawFilter domain.FinanceFi
 			_ = uRows.Close()
 			return nil, err
 		}
-		expAmt, _ := decimal.NewFromString(expStr)
-		paidAmt, _ := decimal.NewFromString(paidStr)
+		expAmt := decimal.Zero
+		if expStr != "" {
+			var parseErr error
+			if expAmt, parseErr = decimal.NewFromString(expStr); parseErr != nil {
+				_ = uRows.Close()
+				return nil, fmt.Errorf("parse underpaid expected_amount %q: %w", expStr, parseErr)
+			}
+		}
+		paidAmt, parseErr := decimal.NewFromString(paidStr)
+		if parseErr != nil {
+			_ = uRows.Close()
+			return nil, fmt.Errorf("parse underpaid paid_amount %q: %w", paidStr, parseErr)
+		}
 		underpaidCount++
 		underpaidPaid = underpaidPaid.Add(paidAmt)
 		if short := expAmt.Sub(paidAmt); short.IsPositive() {
@@ -619,9 +630,10 @@ func (s *Store) GetFinanceReport(ctx context.Context, rawFilter domain.FinanceFi
 			VolumeUSD:          periodVol.String(),
 			OrderCount:         periodCount,
 			PrevPeriodUSD:      prevPeriodVol.String(),
-			DeltaPct:           computeDeltaPct(periodVol, prevPeriodVol),
-			TotalCreatedOrders: totalCreated,
-			SuccessRatePct:     successRate,
+			DeltaPct:               computeDeltaPct(periodVol, prevPeriodVol),
+			TotalCreatedOrders:     totalCreated,
+			ConvertedCreatedOrders: convertedCreated,
+			SuccessRatePct:         successRate,
 			AOVUSD:             aovUSD,
 			ByAsset:            decimalMapToStrings(periodByAsset),
 		},

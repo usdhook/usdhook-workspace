@@ -40,6 +40,7 @@ export function useCheckoutController(
   );
 
   const terminalRef = useRef(false);
+  const selectingRef = useRef(false);
   const applyStateRef = useRef<(next: CheckoutState) => void>(() => {});
   const fetchStateRef = useRef<() => Promise<void>>(async () => {});
   const copyTimerRef = useRef<number | null>(null);
@@ -185,6 +186,8 @@ export function useCheckoutController(
   };
 
   const selectChannel = async (chain: string, asset: string) => {
+    if (selectingRef.current || selectingChannel || walletBusy) return;
+    selectingRef.current = true;
     setError('');
     setWalletErr('');
     setWalletTxHash('');
@@ -196,18 +199,36 @@ export function useCheckoutController(
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chain, asset }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: any = null;
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = null;
+        }
+      }
       if (!res.ok) {
-        setError(data.error || t.selectNetworkFailed);
+        setError(
+          data?.error ||
+            (res.status >= 500
+              ? `${t.selectNetworkFailed} (HTTP ${res.status})`
+              : t.selectNetworkFailed),
+        );
         return;
       }
-      applyStateRef.current(data);
+      if (!data || typeof data !== 'object') {
+        setError(t.selectNetworkFailed);
+        return;
+      }
+      applyStateRef.current(data as CheckoutState);
       const key = `${chain}:${asset}`;
       setLastUsedChannel(key);
       localStorage.setItem('usdhook_last_channel', key);
     } catch (e: any) {
       setError(e?.message || t.networkError);
     } finally {
+      selectingRef.current = false;
       setOptimisticChannel(null);
       setSelectingChannel(false);
     }

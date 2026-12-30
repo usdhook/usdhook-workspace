@@ -69,9 +69,10 @@ type FinancePeriodSummary struct {
 	VolumeUSD          string            `json:"volume_usd"`
 	OrderCount         int               `json:"order_count"`
 	PrevPeriodUSD      string            `json:"prev_period_usd"`
-	DeltaPct           *string           `json:"delta_pct"`
-	TotalCreatedOrders int               `json:"total_created_orders"`
-	SuccessRatePct     string            `json:"success_rate_pct"`
+	DeltaPct               *string           `json:"delta_pct"`
+	TotalCreatedOrders     int               `json:"total_created_orders"`
+	ConvertedCreatedOrders int               `json:"converted_created_orders"`
+	SuccessRatePct         string            `json:"success_rate_pct"`
 	AOVUSD             string            `json:"aov_usd"`
 	ByAsset            map[string]string `json:"by_asset"`
 }

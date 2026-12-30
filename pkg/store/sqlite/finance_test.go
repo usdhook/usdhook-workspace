@@ -497,3 +497,83 @@ func TestFinanceReport_DSTFallBackYesterdayNoOverlap(t *testing.T) {
 		t.Fatalf("expected PrevSameTimeUSD=20 without today overlap on 25h DST day, got %s", rep.Today.PrevSameTimeUSD)
 	}
 }
+
+func TestFinanceReport_CrossDayConvertedCreatedOrders(t *testing.T) {
+	ctx := context.Background()
+	st := openFinanceTestStore(t)
+	seedTenantAndProject(t, st, "default", "proj_1", "CrossDay Shop")
+
+	// Reference now: 2026-07-10 12:00:00 UTC. Today window: [2026-07-10 00:00, 2026-07-11 00:00) UTC.
+	now := time.Date(2026, 7, 10, 12, 0, 0, 0, time.UTC)
+	yesterdayCreated := time.Date(2026, 7, 9, 23, 50, 0, 0, time.UTC)
+	todayPaid := time.Date(2026, 7, 10, 0, 5, 0, 0, time.UTC)
+	todayCreated := time.Date(2026, 7, 10, 8, 0, 0, 0, time.UTC)
+	todayPaid2 := time.Date(2026, 7, 10, 8, 10, 0, 0, time.UTC)
+
+	orders := []*domain.Order{
+		// Created yesterday, paid today -> counts in today's OrderCount (paid_at), NOT in TotalCreatedOrders / ConvertedCreatedOrders.
+		{
+			ID: "ord_crossday", TenantID: "default", ProjectID: "proj_1", MerchantOrderID: "CD-1",
+			CheckoutToken: "tok_cd_1", FiatCurrency: "USD", FiatAmount: decimal.RequireFromString("30"),
+			LockedRate: decimal.RequireFromString("1"), Chain: "base", Asset: "USDC",
+			ReceiveAddress: "0x1111111111111111111111111111111111111111",
+			ExpectedAmount: decimal.RequireFromString("30"), PaidAmount: decimal.RequireFromString("30"),
+			Status: domain.OrderStatusPaid, Version: 1,
+			ExpiresAt: yesterdayCreated.Add(time.Hour), GraceUntil: yesterdayCreated.Add(2 * time.Hour),
+			PaidAt: &todayPaid, CreatedAt: yesterdayCreated, UpdatedAt: todayPaid,
+		},
+		// Created today and paid today -> counts in both OrderCount and ConvertedCreatedOrders.
+		{
+			ID: "ord_today_paid", TenantID: "default", ProjectID: "proj_1", MerchantOrderID: "CD-2",
+			CheckoutToken: "tok_cd_2", FiatCurrency: "USD", FiatAmount: decimal.RequireFromString("40"),
+			LockedRate: decimal.RequireFromString("1"), Chain: "base", Asset: "USDC",
+			ReceiveAddress: "0x1111111111111111111111111111111111111111",
+			ExpectedAmount: decimal.RequireFromString("40"), PaidAmount: decimal.RequireFromString("40"),
+			Status: domain.OrderStatusPaid, Version: 1,
+			ExpiresAt: todayCreated.Add(time.Hour), GraceUntil: todayCreated.Add(2 * time.Hour),
+			PaidAt: &todayPaid2, CreatedAt: todayCreated, UpdatedAt: todayPaid2,
+		},
+		// Created today and expired -> counts in TotalCreatedOrders only.
+		{
+			ID: "ord_today_exp", TenantID: "default", ProjectID: "proj_1", MerchantOrderID: "CD-3",
+			CheckoutToken: "tok_cd_3", FiatCurrency: "USD", FiatAmount: decimal.RequireFromString("25"),
+			LockedRate: decimal.RequireFromString("1"), Chain: "base", Asset: "USDC",
+			ReceiveAddress: "0x1111111111111111111111111111111111111111",
+			ExpectedAmount: decimal.RequireFromString("25"), PaidAmount: decimal.Zero,
+			Status: domain.OrderStatusExpired, Version: 1,
+			ExpiresAt: todayCreated.Add(time.Hour), GraceUntil: todayCreated.Add(2 * time.Hour),
+			CreatedAt: todayCreated.Add(time.Minute), UpdatedAt: todayCreated.Add(time.Hour),
+		},
+	}
+	for _, o := range orders {
+		if err := st.CreateOrder(ctx, o); err != nil {
+			t.Fatalf("create order %s: %v", o.ID, err)
+		}
+	}
+
+	from, to, loc, _, err := domain.ResolveFinanceRange("today", "", "", "UTC", now)
+	if err != nil {
+		t.Fatalf("ResolveFinanceRange: %v", err)
+	}
+	rep, err := st.GetFinanceReport(ctx, domain.FinanceFilter{
+		TenantID: "default", From: from, To: to, Now: now, Location: loc, Granularity: "auto",
+	})
+	if err != nil {
+		t.Fatalf("GetFinanceReport: %v", err)
+	}
+	// OrderCount (by paid_at) = 2 (ord_crossday + ord_today_paid).
+	if rep.Period.OrderCount != 2 {
+		t.Fatalf("expected Period.OrderCount=2 (by paid_at), got %d", rep.Period.OrderCount)
+	}
+	// TotalCreatedOrders (by created_at) = 2 (ord_today_paid + ord_today_exp).
+	if rep.Period.TotalCreatedOrders != 2 {
+		t.Fatalf("expected Period.TotalCreatedOrders=2, got %d", rep.Period.TotalCreatedOrders)
+	}
+	// ConvertedCreatedOrders (created today & settled) = 1 (ord_today_paid only), independent of OrderCount!
+	if rep.Period.ConvertedCreatedOrders != 1 {
+		t.Fatalf("expected Period.ConvertedCreatedOrders=1, got %d", rep.Period.ConvertedCreatedOrders)
+	}
+	if rep.Period.SuccessRatePct != "50.00" {
+		t.Fatalf("expected SuccessRatePct=50.00, got %s", rep.Period.SuccessRatePct)
+	}
+}

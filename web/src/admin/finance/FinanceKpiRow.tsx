@@ -84,7 +84,7 @@ export function FinanceKpiRow({
         </div>
         <div className="kpi-value mono">{`${parseNum(period.success_rate_pct).toFixed(1)}%`}</div>
         <div className="kpi-sub mono">
-          {ft(t, lang, 'finPaidTotal')}: {period.order_count} / {period.total_created_orders}
+          {ft(t, lang, 'finPaidTotal')}: {period.converted_created_orders ?? period.order_count} / {period.total_created_orders}
         </div>
       </div>
 

@@ -43,6 +43,10 @@ func SafeCSVCell(s string) string {
 
 // SecurityHeadersMiddleware adds baseline hardening headers on all responses.
 func SecurityHeadersMiddleware(next http.Handler) http.Handler {
+	const (
+		cspDefault  = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+		cspCheckout = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'"
+	)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("X-Robots-Tag", "noindex, nofollow, noarchive")
@@ -50,6 +54,9 @@ func SecurityHeadersMiddleware(next http.Handler) http.Handler {
 		h.Set("Referrer-Policy", "no-referrer")
 		if !strings.HasPrefix(r.URL.Path, "/checkout/") {
 			h.Set("X-Frame-Options", "DENY")
+			h.Set("Content-Security-Policy", cspDefault)
+		} else {
+			h.Set("Content-Security-Policy", cspCheckout)
 		}
 		next.ServeHTTP(w, r)
 	})
