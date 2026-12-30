@@ -70,16 +70,34 @@ func NewRouter(deps RouterDeps) http.Handler {
 
 	healthHandler := func(w http.ResponseWriter, r *http.Request) {
 		if err := deps.Store.Ping(r.Context()); err != nil {
+			if r.Method == http.MethodHead {
+				w.WriteHeader(http.StatusServiceUnavailable)
+				return
+			}
 			httputil.WriteJSON(w, http.StatusServiceUnavailable, map[string]string{"status": "unhealthy"})
+			return
+		}
+		if r.Method == http.MethodHead {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.WriteHeader(http.StatusOK)
+			return
+		}
+		httputil.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	}
+	liveHandler := func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodHead {
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.WriteHeader(http.StatusOK)
 			return
 		}
 		httputil.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	}
 	r.Get("/healthz", healthHandler)
+	r.Head("/healthz", healthHandler)
 	r.Get("/readyz", healthHandler)
-	r.Get("/livez", func(w http.ResponseWriter, _ *http.Request) {
-		httputil.WriteJSON(w, http.StatusOK, map[string]string{"status": "ok"})
-	})
+	r.Head("/readyz", healthHandler)
+	r.Get("/livez", liveHandler)
+	r.Head("/livez", liveHandler)
 	r.With(metricsAuthMiddleware(deps.Store, deps.MetricsToken)).Get("/metrics", metrics.Default.Handler())
 
 	if deps.V1Handler != nil {

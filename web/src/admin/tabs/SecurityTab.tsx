@@ -17,6 +17,8 @@ type SecurityTabProps = {
   setTotpVerifyCode: (v: string) => void;
   disableTotpPass: string;
   setDisableTotpPass: (v: string) => void;
+  disableTotpCode: string;
+  setDisableTotpCode: (v: string) => void;
   copiedKey: string;
   copyVal: (key: string, val: string) => void;
   startTOTPSetup: () => void;
@@ -38,6 +40,8 @@ export function SecurityTab({
   setTotpVerifyCode,
   disableTotpPass,
   setDisableTotpPass,
+  disableTotpCode,
+  setDisableTotpCode,
   copiedKey,
   copyVal,
   startTOTPSetup,
@@ -119,6 +123,15 @@ export function SecurityTab({
                   value={disableTotpPass}
                   onChange={(e) => setDisableTotpPass(e.target.value)}
                   placeholder={t.passLoginPlaceholder}
+                />
+              </div>
+              <div className="field">
+                <label>{t.totpCode}</label>
+                <input
+                  className="input mono"
+                  value={disableTotpCode}
+                  onChange={(e) => setDisableTotpCode(e.target.value)}
+                  placeholder="123456"
                 />
               </div>
               <div>

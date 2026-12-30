@@ -241,6 +241,8 @@ export function AdminTabContent({ c, demoMode }: { c: AdminController; demoMode:
           setTotpVerifyCode={c.setTotpVerifyCode}
           disableTotpPass={c.disableTotpPass}
           setDisableTotpPass={c.setDisableTotpPass}
+          disableTotpCode={c.disableTotpCode}
+          setDisableTotpCode={c.setDisableTotpCode}
           copiedKey={c.copiedKey}
           copyVal={c.copyVal}
           startTOTPSetup={c.startTOTPSetup}

@@ -60,6 +60,9 @@ export function useCheckoutController(
   useEffect(() => {
     let es: EventSource | null = null;
     let pollTimer: number | null = null;
+    let esReconnectTimer: number | null = null;
+    let esRetryMs = 3000;
+    let lastWakeSyncMs = 0;
     let closed = false;
     terminalRef.current = false;
     setLocallyExpired(false);
@@ -67,12 +70,20 @@ export function useCheckoutController(
     const isTerminalStatus = (s?: string) =>
       s === 'paid' || s === 'overpaid' || s === 'expired' || s === 'cancelled';
 
-    const stopStreams = () => {
-      es?.close();
-      es = null;
+    const stopPolling = () => {
       if (pollTimer) {
         window.clearInterval(pollTimer);
         pollTimer = null;
+      }
+    };
+
+    const stopStreams = () => {
+      es?.close();
+      es = null;
+      stopPolling();
+      if (esReconnectTimer) {
+        window.clearTimeout(esReconnectTimer);
+        esReconnectTimer = null;
       }
     };
 
@@ -115,7 +126,7 @@ export function useCheckoutController(
         }
         if (!res.ok) throw new Error(tRef.current.checkoutError);
         applyState((await res.json()) as CheckoutState);
-        setConnMode((cur) => (cur === 'offline' ? 'polling' : cur));
+        setConnMode((cur) => (cur === 'offline' ? (es ? 'live' : 'polling') : cur));
       } catch (e: any) {
         if (!closed && !terminalRef.current) {
           setConnMode('offline');
@@ -132,10 +143,23 @@ export function useCheckoutController(
       pollTimer = window.setInterval(fetchState, 4000);
     };
 
-    if (typeof EventSource !== 'undefined') {
+    const connectSSE = () => {
+      if (closed || terminalRef.current) return;
+      if (typeof EventSource === 'undefined') {
+        startPolling();
+        return;
+      }
+      if (es) {
+        es.close();
+        es = null;
+      }
       setConnMode('live');
       es = new EventSource(`/v1/checkout/${token}/events`);
-      es.onopen = () => setConnMode('live');
+      es.onopen = () => {
+        esRetryMs = 3000;
+        setConnMode('live');
+        stopPolling();
+      };
       es.onmessage = (ev) => {
         try {
           setConnMode('live');
@@ -147,17 +171,29 @@ export function useCheckoutController(
       es.onerror = () => {
         es?.close();
         es = null;
+        if (closed || terminalRef.current) return;
         startPolling();
+        if (!esReconnectTimer) {
+          const delay = esRetryMs;
+          esRetryMs = Math.min(esRetryMs * 2, 30000);
+          esReconnectTimer = window.setTimeout(() => {
+            esReconnectTimer = null;
+            if (!closed && !terminalRef.current) connectSSE();
+          }, delay);
+        }
       };
-    } else {
-      startPolling();
-    }
+    };
+
+    connectSSE();
 
     const onWake = () => {
       if (closed || terminalRef.current) return;
       if (document.visibilityState !== 'visible') return;
+      const nowMs = Date.now();
+      if (nowMs - lastWakeSyncMs < 1500) return;
+      lastWakeSyncMs = nowMs;
       void fetchState();
-      if (!es && !pollTimer) startPolling();
+      if (!es && !pollTimer) connectSSE();
     };
     window.addEventListener('focus', onWake);
     document.addEventListener('visibilitychange', onWake);

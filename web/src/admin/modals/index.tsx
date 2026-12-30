@@ -33,6 +33,8 @@ export function AdminModals({ c }: { c: AdminController }) {
           setEditProjName={c.setEditProjName}
           editProjWebhook={c.editProjWebhook}
           setEditProjWebhook={c.setEditProjWebhook}
+          editProjEvents={c.editProjEvents}
+          setEditProjEvents={c.setEditProjEvents}
           editProjTTL={c.editProjTTL}
           setEditProjTTL={c.setEditProjTTL}
           editProjGrace={c.editProjGrace}

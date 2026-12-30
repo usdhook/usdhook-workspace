@@ -106,6 +106,12 @@ export function useAdminController(demoMode: boolean) {
   const openOrderDrawer = (o: any) => {
     setInspectedOrder(o);
     syncOrderIdToURL(o?.ID || null);
+    if (o?.ID && !o.TxHash && o.Status !== 'created' && o.Status !== 'pending') {
+      void safeFetchJSON(`/admin/api/orders/${encodeURIComponent(o.ID)}`).then((res) => {
+        if (!res.ok || !res.data?.ID) return;
+        setInspectedOrder((cur: any) => (cur?.ID === o.ID ? { ...cur, ...res.data } : cur));
+      });
+    }
   };
 
   const closeOrderDrawer = () => {
@@ -385,10 +391,16 @@ export function useAdminController(demoMode: boolean) {
   );
   const failedWebhooksCount = useMemo(() => webhooks.filter((w) => w.Status === 'failed').length, [webhooks]);
 
-  const liveInspectedOrder = useMemo(
-    () => (inspectedOrder ? orders.find((o) => o.ID === inspectedOrder.ID) || inspectedOrder : null),
-    [inspectedOrder, orders]
-  );
+  const liveInspectedOrder = useMemo(() => {
+    if (!inspectedOrder) return null;
+    const latest = orders.find((o) => o.ID === inspectedOrder.ID);
+    if (!latest) return inspectedOrder;
+    return {
+      ...latest,
+      TxHash: latest.TxHash || inspectedOrder.TxHash,
+      Confirmations: latest.Confirmations ?? inspectedOrder.Confirmations,
+    };
+  }, [inspectedOrder, orders]);
   const liveInspectedWebhook = useMemo(
     () => (inspectedWebhook ? webhooks.find((w) => w.ID === inspectedWebhook.ID) || inspectedWebhook : null),
     [inspectedWebhook, webhooks]

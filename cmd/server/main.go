@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -371,10 +372,15 @@ func runServe() error {
 		MetricsToken:     cfg.MetricsToken,
 	})
 
+	srvBaseCtx, cancelSSE := context.WithCancel(context.Background())
+	defer cancelSSE()
+
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
 		Handler:           router,
 		ReadHeaderTimeout: 10 * time.Second,
+		IdleTimeout:       60 * time.Second,
+		BaseContext:       func(net.Listener) context.Context { return srvBaseCtx },
 	}
 
 	// Start background workers with ordered graceful shutdown
@@ -429,7 +435,9 @@ func runServe() error {
 
 	select {
 	case <-ctx.Done():
-		logger.Info("shutdown signal received, draining HTTP then workers")
+		logger.Info("shutdown signal received, closing SSE streams and draining HTTP then workers")
+		orderHub.Close()
+		cancelSSE()
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
 		_ = srv.Shutdown(shutdownCtx)
@@ -437,6 +445,8 @@ func runServe() error {
 		wg.Wait()
 		return nil
 	case err := <-errCh:
+		orderHub.Close()
+		cancelSSE()
 		cancelWorkers()
 		wg.Wait()
 		return err

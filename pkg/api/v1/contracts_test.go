@@ -142,7 +142,29 @@ func TestV1Handler_CacheInvalidation_TenantStatus_CheckoutURL_ErrorMapping(t *te
 		t.Fatalf("expected 403 for suspended tenant, got %d", rr.Code)
 	}
 
-	// 4. Domain error mapping checks (409 OptimisticLock, 429 QuotaExceeded, 403 TenantSuspended).
+	// 4. Reject reserved metadata._protocol key to prevent EasyPay webhook hijacking.
+	h.SetTenantStatusChecker(nil)
+	for _, keyName := range []string{"_protocol", "_PROTOCOL", " _Protocol "} {
+		badBody, _ := json.Marshal(map[string]any{
+			"merchant_order_id": "M-BAD-PROTO",
+			"fiat_currency":     "USD",
+			"fiat_amount":       "10.00",
+			"metadata":          map[string]any{keyName: "easypay"},
+		})
+		tsBad := strconv.FormatInt(time.Now().Unix(), 10)
+		badReq := httptest.NewRequest(http.MethodPost, "/orders", bytes.NewReader(badBody))
+		badReq.Header.Set("Content-Type", "application/json")
+		badReq.Header.Set("X-API-Key", proj.APIKey)
+		badReq.Header.Set("X-Timestamp", tsBad)
+		badReq.Header.Set("X-Signature", security.SignHMACSHA256([]byte(sec2), []byte(tsBad+".POST./orders."+string(badBody))))
+		badRR := httptest.NewRecorder()
+		router.ServeHTTP(badRR, badReq)
+		if badRR.Code != http.StatusBadRequest {
+			t.Fatalf("expected 400 for reserved metadata key %q, got %d %s", keyName, badRR.Code, badRR.Body.String())
+		}
+	}
+
+	// 5. Domain error mapping checks (409 OptimisticLock, 429 QuotaExceeded, 403 TenantSuspended).
 	for _, tc := range []struct {
 		err  error
 		want int

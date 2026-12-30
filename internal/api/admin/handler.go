@@ -24,6 +24,53 @@ import (
 	"github.com/usdhook/usdhook-workspace/pkg/settlement"
 )
 
+const (
+	maxAdminTOTPFailures     = 5
+	adminTOTPLockoutDuration = 15 * time.Minute
+	maxAdminTOTPLockEntries  = 4096
+	webhookResendCooldown    = 10 * time.Second
+)
+
+type totpFailEntry struct {
+	failures    int
+	lockedUntil time.Time
+	lastSeen    time.Time
+}
+
+var allowedWebhookEvents = map[string]struct{}{
+	"*":               {},
+	"order.detected":  {},
+	"order.paid":      {},
+	"order.overpaid":  {},
+	"order.underpaid": {},
+	"order.late_paid": {},
+	"order.expired":   {},
+	"order.cancelled": {},
+}
+
+func normalizeWebhookEvents(raw []string) ([]string, error) {
+	if len(raw) == 0 {
+		return nil, nil
+	}
+	seen := make(map[string]struct{}, len(raw))
+	out := make([]string, 0, len(raw))
+	for _, ev := range raw {
+		e := strings.ToLower(strings.TrimSpace(ev))
+		if e == "" {
+			continue
+		}
+		if _, ok := allowedWebhookEvents[e]; !ok {
+			return nil, fmt.Errorf("unsupported webhook event: %s", ev)
+		}
+		if _, dup := seen[e]; dup {
+			continue
+		}
+		seen[e] = struct{}{}
+		out = append(out, e)
+	}
+	return out, nil
+}
+
 type Handler struct {
 	store              domain.Store
 	orders             *order.Service
@@ -40,6 +87,10 @@ type Handler struct {
 	onSettingsReload   func()
 	usingExampleKey    bool
 	totpGuard          *security.TOTPReplayGuard
+	totpFailMu         sync.Mutex
+	totpFails          map[string]*totpFailEntry
+	resendMu           sync.Mutex
+	resendCooldown     map[string]time.Time
 	setupMu            sync.Mutex
 }
 
@@ -49,8 +100,88 @@ func NewHandler(store domain.Store, orders *order.Service, settle *settlement.Se
 	return &Handler{
 		store: store, orders: orders, settlement: settle, masterKey: masterKey,
 		appBaseURL: appBaseURL, cookieSecure: cookieSecure, webhookAllowHTTP: webhookAllowHTTP,
-		totpGuard: security.NewTOTPReplayGuard(),
+		totpGuard:      security.NewTOTPReplayGuard(),
+		totpFails:      make(map[string]*totpFailEntry),
+		resendCooldown: make(map[string]time.Time),
 	}
+}
+
+func (h *Handler) checkTOTPLocked(userID string, now time.Time) bool {
+	h.totpFailMu.Lock()
+	defer h.totpFailMu.Unlock()
+	e, ok := h.totpFails[userID]
+	if !ok {
+		return false
+	}
+	if !e.lockedUntil.IsZero() && now.Before(e.lockedUntil) {
+		return true
+	}
+	if !e.lockedUntil.IsZero() && !now.Before(e.lockedUntil) {
+		delete(h.totpFails, userID)
+	}
+	return false
+}
+
+func (h *Handler) recordTOTPFailure(userID string, now time.Time) {
+	h.totpFailMu.Lock()
+	defer h.totpFailMu.Unlock()
+	if h.totpFails == nil {
+		h.totpFails = make(map[string]*totpFailEntry)
+	}
+	if len(h.totpFails) >= maxAdminTOTPLockEntries {
+		for k, v := range h.totpFails {
+			if now.Sub(v.lastSeen) > adminTOTPLockoutDuration {
+				delete(h.totpFails, k)
+			}
+		}
+		if len(h.totpFails) >= maxAdminTOTPLockEntries {
+			for k := range h.totpFails {
+				delete(h.totpFails, k)
+				if len(h.totpFails) < maxAdminTOTPLockEntries*3/4 {
+					break
+				}
+			}
+		}
+	}
+	e, ok := h.totpFails[userID]
+	if !ok || now.Sub(e.lastSeen) > adminTOTPLockoutDuration {
+		e = &totpFailEntry{}
+		h.totpFails[userID] = e
+	}
+	e.failures++
+	e.lastSeen = now
+	if e.failures >= maxAdminTOTPFailures {
+		e.lockedUntil = now.Add(adminTOTPLockoutDuration)
+	}
+}
+
+func (h *Handler) resetTOTPFailures(userID string) {
+	h.totpFailMu.Lock()
+	delete(h.totpFails, userID)
+	h.totpFailMu.Unlock()
+}
+
+func (h *Handler) allowWebhookResend(webhookID string, now time.Time) bool {
+	h.resendMu.Lock()
+	defer h.resendMu.Unlock()
+	if h.resendCooldown == nil {
+		h.resendCooldown = make(map[string]time.Time)
+	}
+	if len(h.resendCooldown) >= 2048 {
+		for k, ts := range h.resendCooldown {
+			if now.Sub(ts) > webhookResendCooldown {
+				delete(h.resendCooldown, k)
+			}
+		}
+		if len(h.resendCooldown) >= 2048 {
+			clear(h.resendCooldown)
+		}
+	}
+	if last, ok := h.resendCooldown[webhookID]; ok && now.Sub(last) < webhookResendCooldown {
+		return false
+	}
+	h.resendCooldown[webhookID] = now
+	return true
 }
 
 func (h *Handler) SetWebhookNudge(fn func())                  { h.onWebhook = fn }
@@ -103,9 +234,10 @@ func (h *Handler) Routes() chi.Router {
 
 		r.Get("/orders", h.listOrders)
 		r.Post("/orders/test", h.createTestOrder)
+		r.Get("/orders/export.csv", h.exportOrdersCSV)
+		r.Get("/orders/{order_id}", h.getOrder)
 		r.Post("/orders/{order_id}/cancel", h.cancelOrder)
 		r.Post("/orders/{order_id}/mark-paid", h.manualMarkPaid)
-		r.Get("/orders/export.csv", h.exportOrdersCSV)
 		r.Get("/finance/report", h.getFinanceReport)
 		r.Get("/finance/ledger", h.listFinanceLedger)
 		r.Get("/finance/export.csv", h.exportFinanceCSV)
@@ -218,15 +350,22 @@ func (h *Handler) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if u.TOTPEnabled {
+		now := time.Now().UTC()
+		if h.checkTOTPLocked(u.ID, now) {
+			writeJSON(w, http.StatusTooManyRequests, map[string]any{"error": "too many invalid 2fa attempts; please try again later", "totp_required": true})
+			return
+		}
 		if strings.TrimSpace(req.TOTPCode) == "" {
 			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "totp code required", "totp_required": true})
 			return
 		}
 		secretBytes, err := security.DecryptAESGCM(h.masterKey, u.TOTPSecretEnc)
-		if err != nil || !h.totpGuard.VerifyOnce(u.ID, string(secretBytes), strings.TrimSpace(req.TOTPCode), time.Now().UTC()) {
+		if err != nil || !h.totpGuard.VerifyOnce(u.ID, string(secretBytes), strings.TrimSpace(req.TOTPCode), now) {
+			h.recordTOTPFailure(u.ID, now)
 			writeJSON(w, http.StatusUnauthorized, map[string]any{"error": "invalid totp code", "totp_required": true})
 			return
 		}
+		h.resetTOTPFailures(u.ID)
 	}
 	csrf, err := h.issueSession(w, r, u.ID)
 	if err != nil {
@@ -320,11 +459,18 @@ func (h *Handler) setupTOTP(w http.ResponseWriter, r *http.Request) {
 			writeErr(w, http.StatusUnauthorized, "password is incorrect")
 			return
 		}
+		now := time.Now().UTC()
+		if h.checkTOTPLocked(u.ID, now) {
+			writeErr(w, http.StatusTooManyRequests, "too many invalid 2fa attempts; please try again later")
+			return
+		}
 		curSecret, decErr := security.DecryptAESGCM(h.masterKey, u.TOTPSecretEnc)
-		if decErr != nil || !h.totpGuard.VerifyOnce(u.ID, string(curSecret), strings.TrimSpace(req.TOTPCode), time.Now().UTC()) {
+		if decErr != nil || !h.totpGuard.VerifyOnce(u.ID, string(curSecret), strings.TrimSpace(req.TOTPCode), now) {
+			h.recordTOTPFailure(u.ID, now)
 			writeErr(w, http.StatusUnauthorized, "valid current totp_code required")
 			return
 		}
+		h.resetTOTPFailures(u.ID)
 	}
 	secret, err := security.GenerateTOTPSecret()
 	if err != nil {
@@ -359,11 +505,18 @@ func (h *Handler) enableTOTP(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, "totp setup not initiated")
 		return
 	}
+	now := time.Now().UTC()
+	if h.checkTOTPLocked(u.ID, now) {
+		writeErr(w, http.StatusTooManyRequests, "too many invalid 2fa attempts; please try again later")
+		return
+	}
 	secretBytes, err := security.DecryptAESGCM(h.masterKey, u.TOTPSecretEnc)
-	if err != nil || !h.totpGuard.VerifyOnce(u.ID, string(secretBytes), strings.TrimSpace(req.Code), time.Now().UTC()) {
+	if err != nil || !h.totpGuard.VerifyOnce(u.ID, string(secretBytes), strings.TrimSpace(req.Code), now) {
+		h.recordTOTPFailure(u.ID, now)
 		writeErr(w, http.StatusBadRequest, "invalid totp code")
 		return
 	}
+	h.resetTOTPFailures(u.ID)
 	u.TOTPEnabled, u.UpdatedAt = true, time.Now().UTC()
 	if err := h.store.UpdateAdminUser(r.Context(), u); err != nil {
 		writeErr(w, http.StatusInternalServerError, "failed to enable totp")
@@ -376,6 +529,8 @@ func (h *Handler) disableTOTP(w http.ResponseWriter, r *http.Request) {
 	sess, _ := SessionFromContext(r.Context())
 	var req struct {
 		Password string `json:"password"`
+		Code     string `json:"code"`
+		TOTPCode string `json:"totp_code"`
 	}
 	if err := httputil.DecodeJSON(w, r, &req, 16<<10); err != nil {
 		writeErr(w, http.StatusBadRequest, "invalid json")
@@ -389,6 +544,28 @@ func (h *Handler) disableTOTP(w http.ResponseWriter, r *http.Request) {
 	if bcrypt.CompareHashAndPassword([]byte(u.PasswordHash), []byte(req.Password)) != nil {
 		writeErr(w, http.StatusUnauthorized, "password is incorrect")
 		return
+	}
+	if u.TOTPEnabled {
+		now := time.Now().UTC()
+		if h.checkTOTPLocked(u.ID, now) {
+			writeErr(w, http.StatusTooManyRequests, "too many invalid 2fa attempts; please try again later")
+			return
+		}
+		code := strings.TrimSpace(req.Code)
+		if code == "" {
+			code = strings.TrimSpace(req.TOTPCode)
+		}
+		if code == "" {
+			writeErr(w, http.StatusBadRequest, "6-digit totp code required")
+			return
+		}
+		secretBytes, decErr := security.DecryptAESGCM(h.masterKey, u.TOTPSecretEnc)
+		if decErr != nil || !h.totpGuard.VerifyOnce(u.ID, string(secretBytes), code, now) {
+			h.recordTOTPFailure(u.ID, now)
+			writeErr(w, http.StatusBadRequest, "invalid totp code")
+			return
+		}
+		h.resetTOTPFailures(u.ID)
 	}
 	u.TOTPEnabled, u.TOTPSecretEnc, u.UpdatedAt = false, "", time.Now().UTC()
 	if err := h.store.UpdateAdminUser(r.Context(), u); err != nil {
@@ -415,12 +592,18 @@ func (h *Handler) listProjects(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) createProject(w http.ResponseWriter, r *http.Request) {
 	var req struct {
-		Name           string `json:"name"`
-		WebhookURL     string `json:"webhook_url"`
-		EasyPayEnabled bool   `json:"easypay_enabled"`
+		Name           string   `json:"name"`
+		WebhookURL     string   `json:"webhook_url"`
+		WebhookEvents  []string `json:"webhook_events"`
+		EasyPayEnabled bool     `json:"easypay_enabled"`
 	}
 	if err := httputil.DecodeJSON(w, r, &req, 32<<10); err != nil || strings.TrimSpace(req.Name) == "" {
 		writeErr(w, http.StatusBadRequest, "project name is required")
+		return
+	}
+	whEvents, err := normalizeWebhookEvents(req.WebhookEvents)
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if req.WebhookURL != "" {
@@ -459,7 +642,7 @@ func (h *Handler) createProject(w http.ResponseWriter, r *http.Request) {
 	p := &domain.Project{
 		ID: "proj_" + pidHex, TenantID: "default", Name: strings.TrimSpace(req.Name),
 		APIKey: "uh_live_" + apiKeyHex, APISecretEnc: apiSecretEnc, WebhookURL: strings.TrimSpace(req.WebhookURL),
-		WebhookSecretEnc: whSecretEnc, EasyPayEnabled: req.EasyPayEnabled, EasyPaySecretEnc: epSecretEnc,
+		WebhookSecretEnc: whSecretEnc, WebhookEvents: whEvents, EasyPayEnabled: req.EasyPayEnabled, EasyPaySecretEnc: epSecretEnc,
 		OrderTTLSeconds: 1800, GracePeriodSeconds: 1800, CreatedAt: time.Now().UTC(),
 	}
 	if err := h.store.CreateProject(r.Context(), p); err != nil {
@@ -480,11 +663,13 @@ func (h *Handler) updateProject(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Name               *string `json:"name"`
-		WebhookURL         *string `json:"webhook_url"`
-		EasyPayEnabled     *bool   `json:"easypay_enabled"`
-		OrderTTLSeconds    *int    `json:"order_ttl_seconds"`
-		GracePeriodSeconds *int    `json:"grace_period_seconds"`
+		Name               *string  `json:"name"`
+		WebhookURL         *string  `json:"webhook_url"`
+		WebhookEvents      []string `json:"webhook_events"`
+		WebhookEventsSet   bool     `json:"webhook_events_set"`
+		EasyPayEnabled     *bool    `json:"easypay_enabled"`
+		OrderTTLSeconds    *int     `json:"order_ttl_seconds"`
+		GracePeriodSeconds *int     `json:"grace_period_seconds"`
 	}
 	if err := httputil.DecodeJSON(w, r, &req, 32<<10); err != nil {
 		writeErr(w, http.StatusBadRequest, "invalid json")
@@ -502,6 +687,14 @@ func (h *Handler) updateProject(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		proj.WebhookURL = u
+	}
+	if req.WebhookEventsSet || len(req.WebhookEvents) > 0 {
+		whEvents, evErr := normalizeWebhookEvents(req.WebhookEvents)
+		if evErr != nil {
+			writeErr(w, http.StatusBadRequest, evErr.Error())
+			return
+		}
+		proj.WebhookEvents = whEvents
 	}
 	if req.OrderTTLSeconds != nil {
 		if *req.OrderTTLSeconds < 60 || *req.OrderTTLSeconds > 86400 {
@@ -537,6 +730,7 @@ func (h *Handler) updateProject(w http.ResponseWriter, r *http.Request) {
 		"project_id": proj.ID, "name": proj.Name, "webhook_url": proj.WebhookURL,
 		"easypay_enabled": proj.EasyPayEnabled, "easypay_secret": newEasyPaySecret,
 		"order_ttl_seconds": proj.OrderTTLSeconds, "grace_period_seconds": proj.GracePeriodSeconds,
+		"webhook_events": proj.WebhookEvents,
 	})
 }
 
@@ -771,6 +965,31 @@ func (h *Handler) listOrders(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{"items": list, "total": total, "limit": limit, "offset": offset})
 }
 
+func (h *Handler) getOrder(w http.ResponseWriter, r *http.Request) {
+	o, err := h.store.GetOrderByID(r.Context(), "default", chi.URLParam(r, "order_id"))
+	if err != nil {
+		writeErr(w, http.StatusNotFound, "order not found")
+		return
+	}
+	txHash := ""
+	confirmations := 0
+	if txs, tErr := h.store.ListTransactionsByOrder(r.Context(), o.ID); tErr == nil {
+		for _, tx := range txs {
+			if tx.IsReorged {
+				continue
+			}
+			txHash = tx.TxHash
+			confirmations = tx.Confirmations
+		}
+	}
+	type orderDetailResp struct {
+		*domain.Order
+		TxHash        string `json:"TxHash,omitempty"`
+		Confirmations int    `json:"Confirmations,omitempty"`
+	}
+	writeJSON(w, http.StatusOK, orderDetailResp{Order: o, TxHash: txHash, Confirmations: confirmations})
+}
+
 func (h *Handler) cancelOrder(w http.ResponseWriter, r *http.Request) {
 	if err := h.settlement.CancelOrder(r.Context(), "default", chi.URLParam(r, "order_id")); err != nil {
 		writeErr(w, http.StatusBadRequest, err.Error())
@@ -895,12 +1114,22 @@ func (h *Handler) listWebhooks(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) resendWebhook(w http.ResponseWriter, r *http.Request) {
-	d, err := h.store.GetWebhookDeliveryByID(r.Context(), chi.URLParam(r, "webhook_id"))
+	whID := chi.URLParam(r, "webhook_id")
+	d, err := h.store.GetWebhookDeliveryByID(r.Context(), whID)
 	if err != nil || d.TenantID != "default" {
 		writeErr(w, http.StatusNotFound, "webhook delivery not found")
 		return
 	}
-	d.Status, d.AttemptCount, d.LockedUntil, d.NextRetryAt, d.LastError = domain.WebhookStatusPending, 0, nil, time.Now().UTC(), ""
+	if d.Status == domain.WebhookStatusDelivering {
+		writeErr(w, http.StatusConflict, "webhook delivery is currently in flight")
+		return
+	}
+	now := time.Now().UTC()
+	if !h.allowWebhookResend(whID, now) {
+		writeErr(w, http.StatusTooManyRequests, "please wait before resending this webhook again")
+		return
+	}
+	d.Status, d.AttemptCount, d.LockedUntil, d.NextRetryAt, d.LastError = domain.WebhookStatusPending, 0, nil, now, ""
 	if err := h.store.UpdateWebhookDelivery(r.Context(), d); err != nil {
 		writeErr(w, http.StatusInternalServerError, "failed to re-enqueue webhook")
 		return

@@ -57,6 +57,7 @@ export function useAdminSettings({
   const [totpSetup, setTotpSetup] = useState<{ secret: string; otpauth_uri: string } | null>(null);
   const [totpVerifyCode, setTotpVerifyCode] = useState('');
   const [disableTotpPass, setDisableTotpPass] = useState('');
+  const [disableTotpCode, setDisableTotpCode] = useState('');
 
   const hydrateSettings = (data: any) => {
     setRateMarkupBps(String(data.rate_markup_bps ?? 0));
@@ -184,11 +185,17 @@ export function useAdminSettings({
   };
 
   const disableTOTP = async () => {
-    const data = await apiMutate('/admin/api/security/totp/disable', 'POST', { password: disableTotpPass }, 'Failed to disable 2FA');
+    const data = await apiMutate(
+      '/admin/api/security/totp/disable',
+      'POST',
+      { password: disableTotpPass, code: disableTotpCode.trim() },
+      'Failed to disable 2FA'
+    );
     if (!data) return;
     if (data.csrf_token) setCsrf(data.csrf_token);
     setTotpEnabled(false);
     setDisableTotpPass('');
+    setDisableTotpCode('');
     showToast('success', t.toastTotpDisabled);
   };
 
@@ -200,7 +207,7 @@ export function useAdminSettings({
     saveTelegramSettings, sendTestTelegram,
     scannerIntervalSec, setScannerIntervalSec, scannerIdleIntervalSec, setScannerIdleIntervalSec, saveScannerSettings,
     curPass, setCurPass, newPass, setNewPass, changePassword,
-    totpSetup, totpVerifyCode, setTotpVerifyCode, disableTotpPass, setDisableTotpPass,
+    totpSetup, totpVerifyCode, setTotpVerifyCode, disableTotpPass, setDisableTotpPass, disableTotpCode, setDisableTotpCode,
     startTOTPSetup, enableTOTP, disableTOTP,
   };
 }

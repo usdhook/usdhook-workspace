@@ -68,6 +68,11 @@ func TestHTTPAPI_FullIntegration(t *testing.T) {
 	if err != nil || resp.StatusCode != http.StatusOK {
 		t.Fatalf("expected 200 /healthz, got %v %v", resp, err)
 	}
+	if headResp, headErr := http.Head(ts.URL + "/healthz"); headErr != nil || headResp.StatusCode != http.StatusOK {
+		t.Fatalf("expected 200 HEAD /healthz, got %v %v", headResp, headErr)
+	} else {
+		headResp.Body.Close()
+	}
 	if got := resp.Header.Get("X-Robots-Tag"); !strings.Contains(got, "noindex") {
 		t.Fatalf("expected X-Robots-Tag noindex header, got %q", got)
 	}

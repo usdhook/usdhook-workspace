@@ -74,6 +74,7 @@ export function useAdminOperations({
   const [editProjID, setEditProjID] = useState('');
   const [editProjName, setEditProjName] = useState('');
   const [editProjWebhook, setEditProjWebhook] = useState('');
+  const [editProjEvents, setEditProjEvents] = useState<string[]>([]);
   const [editProjTTL, setEditProjTTL] = useState('1800');
   const [editProjGrace, setEditProjGrace] = useState('1800');
 
@@ -145,6 +146,7 @@ export function useAdminOperations({
     setEditProjID(p.ID);
     setEditProjName(p.Name || '');
     setEditProjWebhook(p.WebhookURL || '');
+    setEditProjEvents(Array.isArray(p.WebhookEvents) ? p.WebhookEvents : []);
     setEditProjTTL(String(p.OrderTTLSeconds || 1800));
     setEditProjGrace(String(p.GracePeriodSeconds ?? 1800));
     setModal('edit_project');
@@ -160,6 +162,8 @@ export function useAdminOperations({
         {
           name: editProjName.trim(),
           webhook_url: editProjWebhook.trim(),
+          webhook_events: editProjEvents,
+          webhook_events_set: true,
           order_ttl_seconds: parseInt(editProjTTL, 10),
           grace_period_seconds: parseInt(editProjGrace, 10),
         },
@@ -417,7 +421,7 @@ export function useAdminOperations({
 
   return {
     projName, setProjName, webhookURL, setWebhookURL, easyPayEnabled, setEasyPayEnabled, createdSecrets, createProject,
-    editProjName, setEditProjName, editProjWebhook, setEditProjWebhook, editProjTTL, setEditProjTTL, editProjGrace, setEditProjGrace,
+    editProjName, setEditProjName, editProjWebhook, setEditProjWebhook, editProjEvents, setEditProjEvents, editProjTTL, setEditProjTTL, editProjGrace, setEditProjGrace,
     openEditProject, saveEditProject, rotateProjectSecrets, toggleProjectEasyPay,
     walletProjID, setWalletProjID, walletChain, handleWalletChainChange, walletAsset, setWalletAsset, walletAddr, setWalletAddr,
     selectedWalletChainMeta, selectedWalletTokenMeta, addWalletsBatch, toggleWallet, deleteWallet,

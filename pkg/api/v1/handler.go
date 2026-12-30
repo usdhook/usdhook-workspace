@@ -222,6 +222,17 @@ func (h *Handler) createOrder(w http.ResponseWriter, r *http.Request) {
 		httputil.WriteErr(w, http.StatusBadRequest, "invalid json body")
 		return
 	}
+	if len(bytes.TrimSpace(req.Metadata)) > 0 {
+		var metaObj map[string]any
+		if json.Unmarshal(req.Metadata, &metaObj) == nil {
+			for k := range metaObj {
+				if strings.EqualFold(strings.TrimSpace(k), "_protocol") {
+					httputil.WriteErr(w, http.StatusBadRequest, "metadata cannot contain reserved key _protocol")
+					return
+				}
+			}
+		}
+	}
 	amt, err := decimal.NewFromString(req.FiatAmount)
 	if err != nil {
 		httputil.WriteErr(w, http.StatusBadRequest, "invalid fiat_amount")

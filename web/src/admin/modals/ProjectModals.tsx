@@ -55,6 +55,16 @@ export function CreateProjectModal({
   );
 }
 
+const ALL_WEBHOOK_EVENTS = [
+  'order.detected',
+  'order.paid',
+  'order.overpaid',
+  'order.underpaid',
+  'order.late_paid',
+  'order.expired',
+  'order.cancelled',
+] as const;
+
 export function EditProjectModal({
   lang,
   t,
@@ -62,6 +72,8 @@ export function EditProjectModal({
   setEditProjName,
   editProjWebhook,
   setEditProjWebhook,
+  editProjEvents,
+  setEditProjEvents,
   editProjTTL,
   setEditProjTTL,
   editProjGrace,
@@ -76,6 +88,8 @@ export function EditProjectModal({
   setEditProjName: (v: string) => void;
   editProjWebhook: string;
   setEditProjWebhook: (v: string) => void;
+  editProjEvents: string[];
+  setEditProjEvents: (v: string[]) => void;
   editProjTTL: string;
   setEditProjTTL: (v: string) => void;
   editProjGrace: string;
@@ -84,6 +98,12 @@ export function EditProjectModal({
   onClose: () => void;
   onSubmit: () => void;
 }) {
+  const toggleEvent = (ev: string) => {
+    const active = editProjEvents.length === 0 ? [...ALL_WEBHOOK_EVENTS] : [...editProjEvents];
+    const next = active.includes(ev) ? active.filter((x) => x !== ev) : [...active, ev];
+    if (next.length === 0) return;
+    setEditProjEvents(next.length === ALL_WEBHOOK_EVENTS.length ? [] : next);
+  };
   return (
     <Modal
       title={t.editProjTitle}
@@ -120,6 +140,20 @@ export function EditProjectModal({
               {t.gracePeriod} <span className="mono text-primary">({formatDurationHuman(editProjGrace, lang)})</span>
             </label>
             <input className="input mono" type="number" value={editProjGrace} onChange={(e) => setEditProjGrace(e.target.value)} />
+          </div>
+        </div>
+        <div className="field">
+          <label>{lang === 'zh' ? '订阅 Webhook 事件（留空/全选表示接收全部事件）' : 'Subscribed Webhook Events (all selected = subscribe all)'}</label>
+          <div className="inline-wrap-8">
+            {ALL_WEBHOOK_EVENTS.map((ev) => {
+              const checked = editProjEvents.length === 0 || editProjEvents.includes(ev);
+              return (
+                <label key={ev} className="checkbox-row">
+                  <input type="checkbox" checked={checked} onChange={() => toggleEvent(ev)} />
+                  <span className="mono text-xs">{ev}</span>
+                </label>
+              );
+            })}
           </div>
         </div>
       </CollapsibleSection>
