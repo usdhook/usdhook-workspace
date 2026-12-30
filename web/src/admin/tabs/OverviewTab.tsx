@@ -1,15 +1,7 @@
-import React from 'react';
-import { EmptyState, StatusBadge } from '../../lib/ui';
-import {
-  ChainDot,
-  IconAlert,
-  IconCheck,
-  IconExternal,
-  IconReceipt,
-  IconShield,
-  IconSparkles,
-  IconWebhook,
-} from '../../icons';
+import React, { useEffect, useState } from 'react';
+import { EmptyState, safeFetchJSON, StatusBadge } from '../../lib/ui';
+import { formatUSD, resolveLocalTimezone, type FinanceReport } from '../finance/financeTypes';
+import { ChainDot, IconAlert, IconCheck, IconExternal, IconReceipt, IconShield, IconSparkles, IconWebhook } from '../../icons';
 import type { AdminStrings } from '../i18n';
 import type { ChainConfigItem, Lang, NavPage, ScannerHealth } from '../types';
 
@@ -44,32 +36,26 @@ type OverviewTabProps = {
   openEditChain: (c: ChainConfigItem) => void;
   openOrderDrawer: (o: any) => void;
   onOpenTestOrder: () => void;
+  refreshTick: number;
 };
 
-export function OverviewTab({
-  lang,
-  t,
-  demoMode,
-  showOnboarding,
-  onboardingSteps,
-  onboardingDoneCount,
-  onDismissOnboarding,
-  orphans,
-  degradedScanners,
-  failedWebhooksCount,
-  chainConfigs,
-  scanners,
-  scannerLagLimit,
-  kpis,
-  ordersTotal,
-  wallets,
-  projects,
-  orders,
-  setPage,
-  openEditChain,
-  openOrderDrawer,
-  onOpenTestOrder,
-}: OverviewTabProps) {
+export function OverviewTab(props: OverviewTabProps) {
+  const {
+    lang, t, demoMode, showOnboarding, onboardingSteps, onboardingDoneCount, onDismissOnboarding,
+    orphans, degradedScanners, failedWebhooksCount, chainConfigs, scanners, scannerLagLimit,
+    kpis, ordersTotal, wallets, projects, orders, setPage, openEditChain, openOrderDrawer, onOpenTestOrder,
+    refreshTick,
+  } = props;
+  const [fin, setFin] = useState<FinanceReport | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const tz = encodeURIComponent(resolveLocalTimezone());
+    void safeFetchJSON(`/admin/api/finance/report?preset=30d&tz=${tz}`).then((res) => {
+      if (alive && res.ok && res.data) setFin(res.data as FinanceReport);
+    });
+    return () => { alive = false; };
+  }, [refreshTick]);
+
   return (
     <>
       {showOnboarding && (
@@ -143,6 +129,19 @@ export function OverviewTab({
           )}
         </div>
       )}
+
+      <div className="kpi-grid-2">
+        <div className="kpi-card clickable" onClick={() => setPage('finance')}>
+          <div className="kpi-label">{t.kpiTodayRevenue}</div>
+          <div className="kpi-value mono">{fin ? formatUSD(fin.today?.volume_usd) : '—'}</div>
+          <div className="kpi-sub">{t.kpiTodayRevenueSub.replace('{n}', String(fin?.today?.order_count ?? 0))}</div>
+        </div>
+        <div className="kpi-card clickable" onClick={() => setPage('finance')}>
+          <div className="kpi-label">{t.kpi30dRevenue}</div>
+          <div className="kpi-value mono">{fin ? formatUSD(fin.period?.volume_usd) : '—'}</div>
+          <div className="kpi-sub">{t.kpi30dRevenueSub.replace('{n}', String(fin?.period?.order_count ?? 0))}</div>
+        </div>
+      </div>
 
       <div className="kpi-grid">
         <div className="kpi-card clickable" onClick={() => setPage('orders')} title={t.kpiViewAllOrders}>

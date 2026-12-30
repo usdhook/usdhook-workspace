@@ -33,6 +33,7 @@ export function useAdminController(demoMode: boolean) {
   const [page, setPageState] = useState<NavPage>(readPageFromURL);
   const [modal, setModal] = useState<ModalKind>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
   const [dashboardLoaded, setDashboardLoaded] = useState(false);
 
   const [username, setUsername] = useState('admin');
@@ -84,6 +85,13 @@ export function useAdminController(demoMode: boolean) {
       url.searchParams.delete('q');
       url.searchParams.delete('status');
       url.searchParams.delete('project_id');
+      if (orderQuery.trim() !== '' || orderStatus !== 'all' || orderProjectId !== '') {
+        setOrderQuery('');
+        setOrderStatus('all');
+        setOrderProjectId('');
+        setOrderOffset(0);
+        void fetchOrders('', 'all', 0, '');
+      }
     }
     window.history.pushState({ tab: next }, '', url.toString());
   };
@@ -234,6 +242,7 @@ export function useAdminController(demoMode: boolean) {
       setUsingExampleKey(Boolean(me.data.using_example_key));
       setAuthed(true);
       await refreshResources(['health', 'catalog', 'chains', 'settings', 'projects', 'wallets', 'orphans', 'webhooks', 'orders']);
+      setRefreshTick((n) => n + 1);
       setDashboardLoaded(true);
     } finally {
       setRefreshing(false);
@@ -337,6 +346,7 @@ export function useAdminController(demoMode: boolean) {
 
   const pageMeta: Record<NavPage, { title: string; cta?: { label: string; onClick: () => void } }> = {
     overview: { title: t.titleOverview, cta: { label: t.ctaTestCheckout, onClick: () => { ops.setTestCheckoutURL(''); setModal('create_test_order'); } } },
+    finance: { title: t.titleFinance },
     projects: { title: t.titleProjects, cta: { label: t.ctaNewProject, onClick: () => setModal('create_project') } },
     wallets: { title: t.titleWallets, cta: { label: t.ctaAddWallet, onClick: () => setModal('add_wallet') } },
     chains: { title: t.titleChains, cta: { label: t.ctaAddChain, onClick: () => setModal('add_chain') } },
@@ -398,7 +408,7 @@ export function useAdminController(demoMode: boolean) {
   return {
     lang, t, toggleLang,
     initialized, authed, totpEnabled, usingExampleKey,
-    page, setPage, modal, setModal, refreshing, dashboardLoaded, loadDashboard,
+    page, setPage, modal, setModal, refreshing, refreshTick, dashboardLoaded, loadDashboard,
     username, setUsername, password, setPassword, totpCode, setTotpCode, totpRequired, authErr, authBusy, modalBusy, doAuth, doDemoLogin, logout,
     toast: feedback.toast, setToast: feedback.setToast, copiedKey: feedback.copiedKey, copyVal: feedback.copyVal, pendingIds: feedback.pendingIds,
     confirmState, setConfirmState, confirmBusy, setConfirmBusy,

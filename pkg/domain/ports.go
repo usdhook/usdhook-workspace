@@ -145,6 +145,25 @@ const (
 	SettlementSourceManualBind     SettlementSource = "manual_bind"
 )
 
+type AlertMeta struct {
+	ProjectName     string
+	MerchantOrderID string
+	ChainID         string
+	ChainName       string
+	Asset           string
+	PaidAmount      string
+	ExpectedAmount  string
+	OverpaidAmount  string
+	FiatCurrency    string
+	FiatAmount      string
+	FromAddress     string
+	ToAddress       string
+	TxHash          string
+	ExplorerTxURL   string
+	DurationSec     int64
+	ErrorSummary    string
+}
+
 type AlertEvent struct {
 	TenantID  string
 	ProjectID string
@@ -152,6 +171,7 @@ type AlertEvent struct {
 	EventType string
 	Title     string
 	Body      string
+	Meta      *AlertMeta
 }
 
 type tenantIDContextKey struct{}
@@ -217,6 +237,7 @@ type Store interface {
 	Close() error
 	RunInTx(ctx context.Context, fn func(ctx context.Context, tx TxStore) error) error
 	TxStore
+	FinanceStore
 }
 
 // TxStore exposes repository operations executable either standalone or inside a transaction.

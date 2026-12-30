@@ -53,6 +53,76 @@ func isIsolatedBusinessError(err error) bool {
 		errors.Is(err, domain.ErrToleranceNotAllowed)
 }
 
+func chainDisplayAndExplorer(chainID, txHash string) (string, string) {
+	chainName := chainID
+	explorerURL := ""
+	if meta, ok := chain.GetChain(chainID); ok {
+		if meta.Name != "" {
+			chainName = meta.Name
+		}
+		if meta.ExplorerTxBaseURL != "" && txHash != "" {
+			explorerURL = meta.ExplorerTxBaseURL + txHash
+		}
+	}
+	return chainName, explorerURL
+}
+
+func lookupProjectName(ctx context.Context, tx domain.TxStore, tenantID, projectID string) string {
+	if tx == nil || projectID == "" {
+		return ""
+	}
+	p, err := tx.GetProjectByID(ctx, tenantID, projectID)
+	if err != nil || p == nil {
+		return ""
+	}
+	return p.Name
+}
+
+func buildOrderAlert(ctx context.Context, tx domain.TxStore, o *domain.Order, eventType, asset, chainID, txHash string, now time.Time) domain.AlertEvent {
+	chainName, explorerTxURL := chainDisplayAndExplorer(chainID, txHash)
+	projName := lookupProjectName(ctx, tx, o.TenantID, o.ProjectID)
+	durSec := int64(now.Sub(o.CreatedAt).Seconds())
+	if durSec < 0 {
+		durSec = 0
+	}
+	overpaid := ""
+	if eventType == "order.overpaid" && o.PaidAmount.GreaterThan(o.ExpectedAmount) {
+		overpaid = o.PaidAmount.Sub(o.ExpectedAmount).String()
+	}
+	fiatAmt := ""
+	if o.FiatAmount.GreaterThan(decimal.Zero) {
+		fiatAmt = o.FiatAmount.String()
+	}
+	title := "Payment Confirmed"
+	if eventType == "order.overpaid" {
+		title = "Overpayment Confirmed"
+	}
+	return domain.AlertEvent{
+		TenantID:  o.TenantID,
+		ProjectID: o.ProjectID,
+		OrderID:   o.ID,
+		EventType: eventType,
+		Title:     title,
+		Body:      fmt.Sprintf("Order: %s (%s)\nPaid: %s %s on %s\nTx: %s", o.ID, o.MerchantOrderID, o.PaidAmount.String(), asset, chainID, txHash),
+		Meta: &domain.AlertMeta{
+			ProjectName:     projName,
+			MerchantOrderID: o.MerchantOrderID,
+			ChainID:         chainID,
+			ChainName:       chainName,
+			Asset:           asset,
+			PaidAmount:      o.PaidAmount.String(),
+			ExpectedAmount:  o.ExpectedAmount.String(),
+			OverpaidAmount:  overpaid,
+			FiatCurrency:    o.FiatCurrency,
+			FiatAmount:      fiatAmt,
+			ToAddress:       o.ReceiveAddress,
+			TxHash:          txHash,
+			ExplorerTxURL:   explorerTxURL,
+			DurationSec:     durSec,
+		},
+	}
+}
+
 func (s *Service) emitAlert(ev domain.AlertEvent) {
 	if s.onAlert != nil {
 		s.onAlert(ev)
@@ -101,10 +171,19 @@ func (s *Service) HandleTransferEvents(ctx context.Context, chainID string, late
 			metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "isolated_error"})
 			slog.Error("isolated settlement business error; skipping event to avoid cursor stall",
 				"chain", chainID, "tx_hash", ev.TxHash, "log_index", ev.LogIndex, "err", err)
+			chainName, explorerTxURL := chainDisplayAndExplorer(chainID, ev.TxHash)
 			s.emitAlert(domain.AlertEvent{
 				EventType: "settlement.anomaly",
 				Title:     "Settlement Event Isolated",
 				Body:      fmt.Sprintf("Chain: %s | Tx: %s#%d\nError: %v", chainID, ev.TxHash, ev.LogIndex, err),
+				Meta: &domain.AlertMeta{
+					ChainID:       chainID,
+					ChainName:     chainName,
+					Asset:         ev.Asset,
+					TxHash:        ev.TxHash,
+					ExplorerTxURL: explorerTxURL,
+					ErrorSummary:  err.Error(),
+				},
 			})
 			continue
 		}
@@ -153,12 +232,25 @@ func (s *Service) processEventInTx(ctx context.Context, tx domain.TxStore, chain
 			return nil
 		}
 		metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "orphan"})
+		chainName, explorerTxURL := chainDisplayAndExplorer(chainID, ev.TxHash)
+		projName := lookupProjectName(ctx, tx, w.TenantID, w.ProjectID)
 		fx.alerts = append(fx.alerts, domain.AlertEvent{
 			TenantID:  w.TenantID,
 			ProjectID: w.ProjectID,
 			EventType: "transfer.unmatched",
 			Title:     "Unmatched / Orphan Transfer",
 			Body:      fmt.Sprintf("Chain: %s | Asset: %s\nAmount: %s\nTo: %s\nTx: %s", chainID, ev.Asset, amt.String(), toAddr, ev.TxHash),
+			Meta: &domain.AlertMeta{
+				ProjectName:   projName,
+				ChainID:       chainID,
+				ChainName:     chainName,
+				Asset:         ev.Asset,
+				PaidAmount:    amt.String(),
+				FromAddress:   fromAddr,
+				ToAddress:     toAddr,
+				TxHash:        ev.TxHash,
+				ExplorerTxURL: explorerTxURL,
+			},
 		})
 		return tx.UpsertChainTransaction(ctx, &domain.ChainTransaction{
 			ID: "tx_" + txIDHex, TenantID: w.TenantID, ProjectID: w.ProjectID,
@@ -194,6 +286,12 @@ func (s *Service) processEventInTx(ctx context.Context, tx domain.TxStore, chain
 			return err
 		}
 		fx.enqueuedWebhook = true
+		chainName, explorerTxURL := chainDisplayAndExplorer(chainID, ev.TxHash)
+		projName := lookupProjectName(ctx, tx, o.TenantID, o.ProjectID)
+		fiatAmt := ""
+		if o.FiatAmount.GreaterThan(decimal.Zero) {
+			fiatAmt = o.FiatAmount.String()
+		}
 		fx.alerts = append(fx.alerts, domain.AlertEvent{
 			TenantID:  o.TenantID,
 			ProjectID: o.ProjectID,
@@ -201,6 +299,21 @@ func (s *Service) processEventInTx(ctx context.Context, tx domain.TxStore, chain
 			EventType: "order.late_paid",
 			Title:     "Late Payment (Grace Period)",
 			Body:      fmt.Sprintf("Order: %s (%s)\nAmount: %s %s on %s\nTx: %s", o.ID, o.MerchantOrderID, amt.String(), ev.Asset, chainID, ev.TxHash),
+			Meta: &domain.AlertMeta{
+				ProjectName:     projName,
+				MerchantOrderID: o.MerchantOrderID,
+				ChainID:         chainID,
+				ChainName:       chainName,
+				Asset:           ev.Asset,
+				PaidAmount:      amt.String(),
+				ExpectedAmount:  o.ExpectedAmount.String(),
+				FiatCurrency:    o.FiatCurrency,
+				FiatAmount:      fiatAmt,
+				FromAddress:     fromAddr,
+				ToAddress:       toAddr,
+				TxHash:          ev.TxHash,
+				ExplorerTxURL:   explorerTxURL,
+			},
 		})
 		return nil
 	}
@@ -218,14 +331,7 @@ func (s *Service) processEventInTx(ctx context.Context, tx domain.TxStore, chain
 			metrics.Default.IncCounter("usdhook_orders_settled_total", map[string]string{"chain": chainID, "status": strings.TrimPrefix(eventType, "order.")})
 		}
 		if eventType == "order.paid" || eventType == "order.overpaid" {
-			fx.alerts = append(fx.alerts, domain.AlertEvent{
-				TenantID:  o.TenantID,
-				ProjectID: o.ProjectID,
-				OrderID:   o.ID,
-				EventType: eventType,
-				Title:     "Payment Confirmed",
-				Body:      fmt.Sprintf("Order: %s (%s)\nPaid: %s %s on %s\nTx: %s", o.ID, o.MerchantOrderID, o.PaidAmount.String(), ev.Asset, chainID, ev.TxHash),
-			})
+			fx.alerts = append(fx.alerts, buildOrderAlert(ctx, tx, o, eventType, ev.Asset, chainID, ev.TxHash, now))
 		}
 	}
 	return nil
@@ -340,6 +446,8 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 					"tx_hash", ct.TxHash, "reverted", res.reverted, "missing_after_grace", missingAfterGrace)
 				ct.IsReorged = true
 				ct.Confirmations = 0
+				chainName, explorerTxURL := chainDisplayAndExplorer(chainID, ct.TxHash)
+				projName := lookupProjectName(ctx, tx, ct.TenantID, ct.ProjectID)
 				fx.alerts = append(fx.alerts, domain.AlertEvent{
 					TenantID:  ct.TenantID,
 					ProjectID: ct.ProjectID,
@@ -347,6 +455,18 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 					EventType: "chain.reorg",
 					Title:     "Chain Reorg Detected",
 					Body:      fmt.Sprintf("Order: %s\nChain: %s | Asset: %s\nAmount: %s\nReorged Tx: %s", *ct.OrderID, chainID, ct.Asset, ct.Amount.String(), ct.TxHash),
+					Meta: &domain.AlertMeta{
+						ProjectName:     projName,
+						MerchantOrderID: o.MerchantOrderID,
+						ChainID:         chainID,
+						ChainName:       chainName,
+						Asset:           ct.Asset,
+						PaidAmount:      ct.Amount.String(),
+						FromAddress:     ct.FromAddress,
+						ToAddress:       ct.ToAddress,
+						TxHash:          ct.TxHash,
+						ExplorerTxURL:   explorerTxURL,
+					},
 				})
 			} else {
 				if res.blkHash != "" && ct.BlockHash != "" && res.blkHash != ct.BlockHash {
@@ -395,14 +515,7 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 					metrics.Default.IncCounter("usdhook_orders_settled_total", map[string]string{"chain": chainID, "status": strings.TrimPrefix(eventType, "order.")})
 				}
 				if eventType == "order.paid" || eventType == "order.overpaid" {
-					fx.alerts = append(fx.alerts, domain.AlertEvent{
-						TenantID:  o.TenantID,
-						ProjectID: o.ProjectID,
-						OrderID:   o.ID,
-						EventType: eventType,
-						Title:     "Payment Confirmed",
-						Body:      fmt.Sprintf("Order: %s (%s)\nPaid: %s %s on %s\nTx: %s", o.ID, o.MerchantOrderID, o.PaidAmount.String(), ct.Asset, chainID, ct.TxHash),
-					})
+					fx.alerts = append(fx.alerts, buildOrderAlert(ctx, tx, o, eventType, ct.Asset, chainID, ct.TxHash, now))
 				}
 			}
 			return nil
@@ -414,6 +527,7 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 			metrics.Default.IncCounter("usdhook_settlement_events_total", map[string]string{"chain": chainID, "result": "isolated_error"})
 			slog.Error("isolated confirmation business error; continuing other orders",
 				"chain", chainID, "tx_hash", ct.TxHash, "order_id", *ct.OrderID, "err", err)
+			chainName, explorerTxURL := chainDisplayAndExplorer(chainID, ct.TxHash)
 			s.emitAlert(domain.AlertEvent{
 				TenantID:  ct.TenantID,
 				ProjectID: ct.ProjectID,
@@ -421,6 +535,14 @@ func (s *Service) AdvanceConfirmations(ctx context.Context, chainID string, late
 				EventType: "settlement.anomaly",
 				Title:     "Confirmation Advancement Isolated",
 				Body:      fmt.Sprintf("Order: %s\nChain: %s | Tx: %s\nError: %v", *ct.OrderID, chainID, ct.TxHash, err),
+				Meta: &domain.AlertMeta{
+					ChainID:       chainID,
+					ChainName:     chainName,
+					Asset:         ct.Asset,
+					TxHash:        ct.TxHash,
+					ExplorerTxURL: explorerTxURL,
+					ErrorSummary:  err.Error(),
+				},
 			})
 			continue
 		}

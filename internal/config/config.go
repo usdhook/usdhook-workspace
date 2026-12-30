@@ -37,6 +37,7 @@ type Config struct {
 	MetricsToken        string
 	TelegramBotToken           string
 	TelegramChatID             string
+	TelegramLang               string
 	LogLevel                   string
 	ScannerIntervalSeconds     int
 	ScannerIdleIntervalSeconds int
@@ -171,6 +172,7 @@ func Load() (*Config, error) {
 		MetricsToken:        strings.TrimSpace(os.Getenv("METRICS_TOKEN")),
 		TelegramBotToken:           strings.TrimSpace(os.Getenv("TELEGRAM_BOT_TOKEN")),
 		TelegramChatID:             strings.TrimSpace(os.Getenv("TELEGRAM_CHAT_ID")),
+		TelegramLang:               strings.TrimSpace(os.Getenv("TELEGRAM_LANG")),
 		LogLevel:                   getEnvDefault("LOG_LEVEL", "info"),
 		ScannerIntervalSeconds:     scannerIntervalSeconds,
 		ScannerIdleIntervalSeconds: scannerIdleIntervalSeconds,

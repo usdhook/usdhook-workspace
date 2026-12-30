@@ -6,9 +6,8 @@ import {
   IconAlert,
   IconCommand,
   IconDownload,
+  IconFinance,
   IconFolder,
-  IconLogOut,
-  IconLogo,
   IconMoon,
   IconOverview,
   IconPlus,
@@ -21,6 +20,7 @@ import {
   IconWebhook,
 } from './icons';
 import { AdminAuthView } from './admin/AdminAuthView';
+import { AdminSidebar } from './admin/AdminSidebar';
 import { buildOrdersExportURL } from './admin/helpers';
 import { useAdminController } from './admin/useAdminController';
 import { AdminModals } from './admin/modals';
@@ -44,6 +44,7 @@ export default function AdminPage({
     const gPref = lang === 'zh' ? '偏好设置' : 'Preferences';
     return [
       { id: 'nav-overview', group: gNav, label: t.navOverview, keywords: 'overview dashboard home', shortcut: 'G O', icon: <IconOverview size={14} />, onSelect: () => c.setPage('overview') },
+      { id: 'nav-finance', group: gNav, label: t.navFinance, keywords: 'finance revenue report assets ledger csv', shortcut: 'G F', icon: <IconFinance size={14} />, onSelect: () => c.setPage('finance') },
       { id: 'nav-orders', group: gNav, label: t.navOrders, keywords: 'orders payments', shortcut: 'G D', icon: <IconReceipt size={14} />, onSelect: () => c.setPage('orders') },
       { id: 'nav-projects', group: gNav, label: t.navProjects, keywords: 'projects api keys secrets', shortcut: 'G P', icon: <IconFolder size={14} />, onSelect: () => c.setPage('projects') },
       { id: 'nav-wallets', group: gNav, label: t.navWallets, keywords: 'wallets watch address', shortcut: 'G W', icon: <IconWallet size={14} />, onSelect: () => c.setPage('wallets') },
@@ -100,85 +101,25 @@ export default function AdminPage({
 
   return (
     <div className="admin-shell">
-      <aside className="sidebar">
-        <div className="sidebar-brand">
-          <div className="sidebar-brand-left">
-            <IconLogo size={24} />
-            <span className="sidebar-brand-title">USDHook</span>
-            <span className="sidebar-brand-tag">{demoMode ? 'Demo' : '0% Fee'}</span>
-          </div>
-          <div className="sidebar-mobile-tools">
-            <button className="btn btn-ghost btn-sm btn-icon-compact" onClick={c.toggleLang}>
-              {lang === 'zh' ? 'EN' : '中文'}
-            </button>
-            <button className="btn btn-ghost btn-sm btn-icon-compact" onClick={onToggleTheme} title={theme === 'light' ? t.dark : t.light}>
-              {theme === 'light' ? <IconMoon size={14} /> : <IconSun size={14} />}
-            </button>
-            <button className="btn btn-ghost btn-sm btn-icon-compact" onClick={c.logout} title={t.logout}>
-              <IconLogOut size={14} />
-            </button>
-          </div>
-        </div>
-
-        <nav className="sidebar-nav">
-          <div className="nav-section-label">{t.secWorkspace}</div>
-          <button className={`nav-item ${c.page === 'overview' ? 'active' : ''}`} onClick={() => c.setPage('overview')}>
-            <span className="nav-item-left"><IconOverview /> {t.navOverview}</span>
-          </button>
-
-          <div className="nav-section-label">{t.secPayments}</div>
-          <button className={`nav-item ${c.page === 'orders' ? 'active' : ''}`} onClick={() => c.setPage('orders')}>
-            <span className="nav-item-left"><IconReceipt /> {t.navOrders}</span>
-            <span className="nav-count">{c.ordersTotal}</span>
-          </button>
-          <button className={`nav-item ${c.page === 'projects' ? 'active' : ''}`} onClick={() => c.setPage('projects')}>
-            <span className="nav-item-left"><IconFolder /> {t.navProjects}</span>
-            <span className="nav-count">{c.projects.length}</span>
-          </button>
-          <button className={`nav-item ${c.page === 'wallets' ? 'active' : ''}`} onClick={() => c.setPage('wallets')}>
-            <span className="nav-item-left"><IconWallet /> {t.navWallets}</span>
-            <span className="nav-count">{c.wallets.length}</span>
-          </button>
-          <button className={`nav-item ${c.page === 'chains' ? 'active' : ''}`} onClick={() => c.setPage('chains')}>
-            <span className="nav-item-left"><IconShield /> {t.navChains}</span>
-            <span className="nav-count">
-              {c.chainConfigs.filter((ch) => ch.scanner_active).length}/{c.chainConfigs.length}
-            </span>
-          </button>
-
-          <div className="nav-section-label">{t.secOps}</div>
-          <button className={`nav-item ${c.page === 'orphans' ? 'active' : ''}`} onClick={() => c.setPage('orphans')}>
-            <span className="nav-item-left"><IconAlert /> {t.navOrphans}</span>
-            {c.orphans.length > 0 && <span className="nav-count nav-count-warn">{c.orphans.length}</span>}
-          </button>
-          <button className={`nav-item ${c.page === 'webhooks' ? 'active' : ''}`} onClick={() => c.setPage('webhooks')}>
-            <span className="nav-item-left"><IconWebhook /> {t.navWebhooks}</span>
-            <span className="nav-count">{c.webhooks.length}</span>
-          </button>
-          <button className={`nav-item ${c.page === 'settings' ? 'active' : ''}`} onClick={() => c.setPage('settings')}>
-            <span className="nav-item-left"><IconRefresh /> {t.navSettings}</span>
-          </button>
-          <button className={`nav-item ${c.page === 'security' ? 'active' : ''}`} onClick={() => c.setPage('security')}>
-            <span className="nav-item-left"><IconShield /> {t.navSecurity}</span>
-            {c.totpEnabled && <span className="nav-count nav-count-success">2FA</span>}
-          </button>
-        </nav>
-
-        <div className="sidebar-footer">
-          <button className="btn btn-ghost btn-sm" onClick={c.toggleLang}>
-            {lang === 'zh' ? 'EN' : '中文'}
-          </button>
-          <button className="btn btn-ghost btn-sm" onClick={onToggleTheme} title={theme === 'light' ? t.dark : t.light}>
-            {theme === 'light' ? <IconMoon size={14} /> : <IconSun size={14} />}
-          </button>
-          <button className="btn btn-ghost btn-sm hide-mobile" onClick={() => c.setShortcutsOpen(true)} title={t.shortcutsTitle}>
-            <span className="kbd">?</span>
-          </button>
-          <button className="btn btn-ghost btn-sm" onClick={c.logout}>
-            <IconLogOut size={14} /> {t.logout}
-          </button>
-        </div>
-      </aside>
+      <AdminSidebar
+        lang={lang}
+        t={t}
+        theme={theme}
+        demoMode={demoMode}
+        page={c.page}
+        ordersTotal={c.ordersTotal}
+        projectsCount={c.projects.length}
+        walletsCount={c.wallets.length}
+        chainConfigs={c.chainConfigs}
+        orphansCount={c.orphans.length}
+        webhooksCount={c.webhooks.length}
+        totpEnabled={c.totpEnabled}
+        onSelectPage={c.setPage}
+        onToggleLang={c.toggleLang}
+        onToggleTheme={onToggleTheme}
+        onOpenShortcuts={() => c.setShortcutsOpen(true)}
+        onLogout={c.logout}
+      />
 
       <div className="main-area">
         <header className="topbar">

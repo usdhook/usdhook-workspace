@@ -27,6 +27,7 @@ export const IconLogo = ({ size = 22, className }: IconProps) => {
 };
 
 export const IconOverview = ({ size = 16 }: IconProps) => svg(size, <><rect x="3" y="3" width="7" height="9" rx="1.5" /><rect x="14" y="3" width="7" height="5" rx="1.5" /><rect x="14" y="12" width="7" height="9" rx="1.5" /><rect x="3" y="16" width="7" height="5" rx="1.5" /></>);
+export const IconFinance = ({ size = 16 }: IconProps) => svg(size, <><path d="M3 3v18h18" /><path d="M7 15v2" /><path d="M11 11v6" /><path d="M15 8v9" /><path d="M19 5v12" /></>);
 export const IconFolder = ({ size = 16 }: IconProps) => svg(size, <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />);
 export const IconWallet = ({ size = 16 }: IconProps) => svg(size, <><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" /><path d="M21 12a2 2 0 0 0-2-2h-5a2 2 0 0 0 0 4h5a2 2 0 0 0 2-2z" /></>);
 export const IconReceipt = ({ size = 16 }: IconProps) => svg(size, <><path d="M4 3v18l3-2 2.5 2 2.5-2 2.5 2 2.5-2 3 2V3l-3 2-2.5-2-2.5 2-2.5-2-2.5 2L4 3z" /><path d="M8 9h8M8 13h6" /></>);

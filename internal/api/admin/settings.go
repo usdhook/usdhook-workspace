@@ -23,6 +23,7 @@ const (
 	SettingTelegramEnabled            = "telegram_enabled"
 	SettingTelegramBotTokenEnc        = "telegram_bot_token_enc"
 	SettingTelegramChatID             = "telegram_chat_id"
+	SettingTelegramLang               = "telegram_lang"
 	SettingScannerIntervalSeconds     = "scanner_interval_seconds"
 	SettingScannerIdleIntervalSeconds = "scanner_idle_interval_seconds"
 )
@@ -34,6 +35,7 @@ type RuntimeSettings struct {
 	TelegramEnabled            bool
 	TelegramBotToken           string
 	TelegramChatID             string
+	TelegramLang               string
 	HasTelegramToken           bool
 	ScannerIntervalSeconds     int
 	ScannerIdleIntervalSeconds int
@@ -67,6 +69,7 @@ func LoadRuntimeSettings(ctx context.Context, st domain.Store, masterKey []byte)
 	}
 	res.TelegramEnabled = strings.EqualFold(strings.TrimSpace(raw[SettingTelegramEnabled]), "true")
 	res.TelegramChatID = strings.TrimSpace(raw[SettingTelegramChatID])
+	res.TelegramLang = notify.NormalizeLang(raw[SettingTelegramLang])
 	if enc := strings.TrimSpace(raw[SettingTelegramBotTokenEnc]); enc != "" {
 		res.HasTelegramToken = true
 		if plain, decErr := security.DecryptAESGCM(masterKey, enc); decErr == nil {
@@ -104,6 +107,7 @@ func (h *Handler) getSystemSettings(w http.ResponseWriter, r *http.Request) {
 		"rate_fixed_overrides":          overrides,
 		"telegram_enabled":              rs.TelegramEnabled,
 		"telegram_chat_id":              rs.TelegramChatID,
+		"telegram_lang":                 rs.TelegramLang,
 		"has_telegram_token":            rs.HasTelegramToken,
 		"scanner_interval_seconds":      rs.ScannerIntervalSeconds,
 		"scanner_idle_interval_seconds": rs.ScannerIdleIntervalSeconds,
@@ -118,6 +122,7 @@ func (h *Handler) updateSystemSettings(w http.ResponseWriter, r *http.Request) {
 		TelegramEnabled            *bool             `json:"telegram_enabled"`
 		TelegramBotToken           *string           `json:"telegram_bot_token"` // nil = keep, "" = clear, non-empty = update
 		TelegramChatID             *string           `json:"telegram_chat_id"`
+		TelegramLang               *string           `json:"telegram_lang"`
 		ScannerIntervalSeconds     *int              `json:"scanner_interval_seconds"`
 		ScannerIdleIntervalSeconds *int              `json:"scanner_idle_interval_seconds"`
 	}
@@ -161,6 +166,14 @@ func (h *Handler) updateSystemSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.TelegramChatID != nil {
 		updates[SettingTelegramChatID] = strings.TrimSpace(*req.TelegramChatID)
+	}
+	if req.TelegramLang != nil {
+		lang := strings.ToLower(strings.TrimSpace(*req.TelegramLang))
+		if lang != notify.LangEN && lang != notify.LangZH {
+			writeErr(w, http.StatusBadRequest, "telegram_lang must be 'en' or 'zh'")
+			return
+		}
+		updates[SettingTelegramLang] = lang
 	}
 	if req.TelegramBotToken != nil {
 		tok := strings.TrimSpace(*req.TelegramBotToken)
@@ -270,6 +283,7 @@ func (h *Handler) testTelegramAlert(w http.ResponseWriter, r *http.Request) {
 	var req struct {
 		TelegramBotToken *string `json:"telegram_bot_token"`
 		TelegramChatID   *string `json:"telegram_chat_id"`
+		TelegramLang     *string `json:"telegram_lang"`
 	}
 	_ = httputil.DecodeJSON(w, r, &req, 16<<10)
 
@@ -286,15 +300,25 @@ func (h *Handler) testTelegramAlert(w http.ResponseWriter, r *http.Request) {
 	if req.TelegramChatID != nil && strings.TrimSpace(*req.TelegramChatID) != "" {
 		chatID = strings.TrimSpace(*req.TelegramChatID)
 	}
+	lang := rs.TelegramLang
+	if req.TelegramLang != nil && strings.TrimSpace(*req.TelegramLang) != "" {
+		candidate := strings.ToLower(strings.TrimSpace(*req.TelegramLang))
+		if candidate != notify.LangEN && candidate != notify.LangZH {
+			writeErr(w, http.StatusBadRequest, "telegram_lang must be 'en' or 'zh'")
+			return
+		}
+		lang = candidate
+	}
 	if botToken == "" || chatID == "" {
 		writeErr(w, http.StatusBadRequest, "both telegram_bot_token and telegram_chat_id are required")
 		return
 	}
 
 	tg := notify.NewTelegramNotifier(botToken, chatID)
+	defer tg.Close()
 	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
 	defer cancel()
-	if err := tg.Send(ctx, "USDHook Test Alert", "Telegram instant alerts are configured and working properly."); err != nil {
+	if err := tg.SendHTML(ctx, notify.RenderTelegramTestAlert(lang), nil); err != nil {
 		writeJSON(w, http.StatusOK, map[string]any{
 			"ok":    false,
 			"error": err.Error(),

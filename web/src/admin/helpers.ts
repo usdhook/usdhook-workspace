@@ -2,6 +2,7 @@ import type { NavPage } from './types';
 
 export const VALID_PAGES: NavPage[] = [
   'overview',
+  'finance',
   'projects',
   'wallets',
   'chains',

@@ -14,13 +14,19 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/usdhook/usdhook-workspace/pkg/domain"
 )
 
 var telegramBotTokenRE = regexp.MustCompile(`^\d+:[A-Za-z0-9_-]{20,}$`)
 
+const defaultTelegramAPIBase = "https://api.telegram.org"
+
 type tgMessage struct {
-	title string
-	body  string
+	isEvent bool
+	event   domain.AlertEvent
+	title   string
+	body    string
 }
 
 // TelegramNotifier sends non-blocking operational alerts via a bounded queue (no unbounded goroutines)
@@ -30,6 +36,9 @@ type TelegramNotifier struct {
 	enabled      bool
 	botToken     string
 	chatID       string
+	lang         string
+	appBaseURL   string
+	apiBaseURL   string
 	client       *http.Client
 	queue        chan tgMessage
 	once         sync.Once
@@ -51,9 +60,11 @@ func NewTelegramNotifier(botToken, chatID string) *TelegramNotifier {
 func NewDynamicTelegramNotifier(enabled bool, botToken, chatID string) *TelegramNotifier {
 	wCtx, wCancel := context.WithCancel(context.Background())
 	t := &TelegramNotifier{
-		enabled:  enabled,
-		botToken: strings.TrimSpace(botToken),
-		chatID:   strings.TrimSpace(chatID),
+		enabled:    enabled,
+		botToken:   strings.TrimSpace(botToken),
+		chatID:     strings.TrimSpace(chatID),
+		lang:       LangEN,
+		apiBaseURL: defaultTelegramAPIBase,
 		client: &http.Client{
 			Timeout: 5 * time.Second,
 			CheckRedirect: func(_ *http.Request, _ []*http.Request) error {
@@ -79,8 +90,14 @@ func (t *TelegramNotifier) startWorker() {
 					return
 				case msg := <-t.queue:
 					ctx, cancel := context.WithTimeout(t.workerCtx, 6*time.Second)
-					if err := t.Send(ctx, msg.title, msg.body); err != nil && t.workerCtx.Err() == nil {
-						slog.Warn("telegram alert failed", "title", msg.title, "err", err)
+					if msg.isEvent {
+						if err := t.SendEvent(ctx, msg.event); err != nil && t.workerCtx.Err() == nil {
+							slog.Warn("telegram alert failed", "event_type", msg.event.EventType, "title", msg.event.Title, "err", err)
+						}
+					} else {
+						if err := t.Send(ctx, msg.title, msg.body); err != nil && t.workerCtx.Err() == nil {
+							slog.Warn("telegram alert failed", "title", msg.title, "err", err)
+						}
 					}
 					cancel()
 				}
@@ -122,6 +139,36 @@ func (t *TelegramNotifier) Update(enabled bool, botToken, chatID string) {
 	t.mu.Unlock()
 }
 
+func (t *TelegramNotifier) UpdateWithLang(enabled bool, botToken, chatID, lang string) {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	t.enabled = enabled
+	t.botToken = strings.TrimSpace(botToken)
+	t.chatID = strings.TrimSpace(chatID)
+	t.lang = NormalizeLang(lang)
+	t.mu.Unlock()
+}
+
+func (t *TelegramNotifier) SetLang(lang string) {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	t.lang = NormalizeLang(lang)
+	t.mu.Unlock()
+}
+
+func (t *TelegramNotifier) SetAppBaseURL(baseURL string) {
+	if t == nil {
+		return
+	}
+	t.mu.Lock()
+	t.appBaseURL = strings.TrimSpace(baseURL)
+	t.mu.Unlock()
+}
+
 func (t *TelegramNotifier) credentials() (string, string, bool) {
 	if t == nil {
 		return "", "", false
@@ -132,6 +179,15 @@ func (t *TelegramNotifier) credentials() (string, string, bool) {
 		return "", "", false
 	}
 	return t.botToken, t.chatID, true
+}
+
+func (t *TelegramNotifier) renderOptions() (string, string) {
+	if t == nil {
+		return LangEN, ""
+	}
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+	return NormalizeLang(t.lang), t.appBaseURL
 }
 
 func (t *TelegramNotifier) SendAsync(title, body string) {
@@ -145,23 +201,74 @@ func (t *TelegramNotifier) SendAsync(title, body string) {
 	}
 }
 
+func (t *TelegramNotifier) SendEventAsync(ev domain.AlertEvent) {
+	if _, _, ok := t.credentials(); !ok {
+		return
+	}
+	select {
+	case t.queue <- tgMessage{isEvent: true, event: ev}:
+	default:
+		slog.Warn("telegram alert queue full, dropping alert", "event_type", ev.EventType, "title", ev.Title)
+	}
+}
+
+func (t *TelegramNotifier) SendEvent(ctx context.Context, ev domain.AlertEvent) error {
+	if _, _, ok := t.credentials(); !ok {
+		return nil
+	}
+	lang, appBaseURL := t.renderOptions()
+	htmlText, buttons := RenderTelegramAlert(ev, lang, appBaseURL)
+	return t.SendHTML(ctx, htmlText, buttons)
+}
+
+func (t *TelegramNotifier) SendHTML(ctx context.Context, htmlText string, buttons [][]InlineButton) error {
+	botToken, chatID, ok := t.credentials()
+	if !ok {
+		return nil
+	}
+	body := map[string]any{
+		"chat_id":    chatID,
+		"text":       htmlText,
+		"parse_mode": "HTML",
+		"link_preview_options": map[string]any{
+			"is_disabled": true,
+		},
+	}
+	if len(buttons) > 0 {
+		body["reply_markup"] = map[string]any{
+			"inline_keyboard": buttons,
+		}
+	}
+	return t.postMessage(ctx, botToken, body)
+}
+
 func (t *TelegramNotifier) Send(ctx context.Context, title, body string) error {
 	botToken, chatID, ok := t.credentials()
 	if !ok {
 		return nil
 	}
-	if !telegramBotTokenRE.MatchString(botToken) {
-		return fmt.Errorf("invalid telegram bot token format")
-	}
 	// Plain text avoids Markdown 400 errors on underscores in order IDs / hashes.
-	payload, err := json.Marshal(map[string]any{
+	return t.postMessage(ctx, botToken, map[string]any{
 		"chat_id": chatID,
 		"text":    fmt.Sprintf("[%s]\n%s", title, body),
 	})
+}
+
+func (t *TelegramNotifier) postMessage(ctx context.Context, botToken string, body map[string]any) error {
+	if !telegramBotTokenRE.MatchString(botToken) {
+		return fmt.Errorf("invalid telegram bot token format")
+	}
+	payload, err := json.Marshal(body)
 	if err != nil {
 		return err
 	}
-	endpoint := fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", botToken)
+	t.mu.RLock()
+	apiBase := t.apiBaseURL
+	t.mu.RUnlock()
+	if apiBase == "" {
+		apiBase = defaultTelegramAPIBase
+	}
+	endpoint := fmt.Sprintf("%s/bot%s/sendMessage", strings.TrimRight(apiBase, "/"), botToken)
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(payload))
 	if err != nil {
 		return fmt.Errorf("build telegram request failed")

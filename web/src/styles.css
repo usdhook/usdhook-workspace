@@ -121,6 +121,7 @@ a:hover { text-decoration: underline; }
 
 /* KPI, Panels & Tables */
 .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+.kpi-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
 .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px 20px; box-shadow: var(--shadow-xs); min-width: 0; }
 .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 500; }
 .kpi-value { font-size: 26px; font-weight: 700; letter-spacing: -.025em; margin-top: 6px; color: var(--text); }
@@ -361,7 +362,7 @@ table.data-table tbody tr:hover td { background: var(--surface-hover); }
   .orders-filter-bar .btn { grid-column: 1 / -1; width: 100%; height: 36px; }
 }
 @media (max-width: 560px) {
-  .kpi-grid, .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  .kpi-grid, .kpi-grid-2, .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
   .panel-header { padding: 14px 16px; flex-wrap: wrap; }
   .kpi-card { padding: 14px 16px; }
   .kpi-value { font-size: 22px; }
@@ -601,6 +602,7 @@ table.data-table tbody tr.row-selected td { background: var(--primary-soft) !imp
 .input-w-100 { width: 100px; }
 .input-w-110 { width: 110px; }
 .input-w-160 { max-width: 160px; }
+.input-w-200 { max-width: 200px; }
 .checkbox-row { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; }
 .field-hint-success { font-size: 11.5px; color: var(--success); }
 .field-hint-danger { font-size: 11.5px; color: var(--danger); }

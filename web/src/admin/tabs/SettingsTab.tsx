@@ -22,6 +22,8 @@ type SettingsTabProps = {
   setTgBotToken: (v: string) => void;
   tgChatID: string;
   setTgChatID: (v: string) => void;
+  tgLang: 'en' | 'zh';
+  setTgLang: (v: 'en' | 'zh') => void;
   tgTesting: boolean;
   saveTelegramSettings: () => void;
   sendTestTelegram: () => void;
@@ -53,6 +55,8 @@ export function SettingsTab({
   setTgBotToken,
   tgChatID,
   setTgChatID,
+  tgLang,
+  setTgLang,
   tgTesting,
   saveTelegramSettings,
   sendTestTelegram,
@@ -179,6 +183,17 @@ export function SettingsTab({
               onChange={(e) => setTgChatID(e.target.value)}
               placeholder="-1001234567890"
             />
+          </div>
+          <div className="field">
+            <label>{t.settingsTgLangLabel}</label>
+            <select
+              className="select input-w-200"
+              value={tgLang}
+              onChange={(e) => setTgLang(e.target.value === 'zh' ? 'zh' : 'en')}
+            >
+              <option value="en">{t.settingsTgLangEn}</option>
+              <option value="zh">{t.settingsTgLangZh}</option>
+            </select>
           </div>
           <div className="inline-wrap-8">
             <button className="btn btn-primary" disabled={demoMode} onClick={saveTelegramSettings}>

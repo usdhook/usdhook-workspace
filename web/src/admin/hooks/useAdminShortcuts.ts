@@ -104,6 +104,7 @@ export function useAdminShortcuts({
         gChordRef.current = 0;
         const navMap: Record<string, NavPage> = {
           o: 'overview',
+          f: 'finance',
           d: 'orders',
           p: 'projects',
           w: 'wallets',

@@ -60,6 +60,7 @@ export type ChainConfigItem = {
 
 export type NavPage =
   | 'overview'
+  | 'finance'
   | 'projects'
   | 'wallets'
   | 'chains'

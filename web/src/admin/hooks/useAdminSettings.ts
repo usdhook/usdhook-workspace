@@ -38,6 +38,7 @@ export function useAdminSettings({
   const [tgEnabled, setTgEnabled] = useState(false);
   const [tgBotToken, setTgBotToken] = useState('');
   const [tgChatID, setTgChatID] = useState('');
+  const [tgLang, setTgLang] = useState<'en' | 'zh'>('en');
   const [hasTgToken, setHasTgToken] = useState(false);
   const [scannerIntervalSec, setScannerIntervalSec] = useState('4');
   const [scannerIdleIntervalSec, setScannerIdleIntervalSec] = useState('15');
@@ -68,6 +69,7 @@ export function useAdminSettings({
     );
     setTgEnabled(Boolean(data.telegram_enabled));
     setTgChatID(data.telegram_chat_id || '');
+    setTgLang(data.telegram_lang === 'zh' ? 'zh' : 'en');
     setHasTgToken(Boolean(data.has_telegram_token));
     setScannerIntervalSec(String(data.scanner_interval_seconds ?? 4));
     setScannerIdleIntervalSec(String(data.scanner_idle_interval_seconds ?? 15));
@@ -103,7 +105,7 @@ export function useAdminSettings({
   };
 
   const saveTelegramSettings = async () => {
-    const payload: any = { telegram_enabled: tgEnabled, telegram_chat_id: tgChatID };
+    const payload: any = { telegram_enabled: tgEnabled, telegram_chat_id: tgChatID, telegram_lang: tgLang };
     if (tgBotToken.trim() !== '') payload.telegram_bot_token = tgBotToken.trim();
     if (!(await apiMutate('/admin/api/settings', 'PATCH', payload, 'Failed to save Telegram settings'))) return;
     setTgBotToken('');
@@ -114,7 +116,7 @@ export function useAdminSettings({
   const sendTestTelegram = async () => {
     setTgTesting(true);
     try {
-      const payload: any = {};
+      const payload: any = { telegram_lang: tgLang };
       if (tgBotToken.trim() !== '') payload.telegram_bot_token = tgBotToken.trim();
       if (tgChatID.trim() !== '') payload.telegram_chat_id = tgChatID.trim();
       const data = await apiMutate('/admin/api/settings/test-telegram', 'POST', payload, 'Telegram test failed');
@@ -194,7 +196,7 @@ export function useAdminSettings({
     hydrateSettings,
     rateMarkupBps, setRateMarkupBps, rateOverridesText, setRateOverridesText, saveRateSettings,
     previewAmount, setPreviewAmount, previewFiat, setPreviewFiat, runRatePreview, ratePreview,
-    tgEnabled, setTgEnabled, hasTgToken, tgBotToken, setTgBotToken, tgChatID, setTgChatID, tgTesting,
+    tgEnabled, setTgEnabled, hasTgToken, tgBotToken, setTgBotToken, tgChatID, setTgChatID, tgLang, setTgLang, tgTesting,
     saveTelegramSettings, sendTestTelegram,
     scannerIntervalSec, setScannerIntervalSec, scannerIdleIntervalSec, setScannerIdleIntervalSec, saveScannerSettings,
     curPass, setCurPass, newPass, setNewPass, changePassword,

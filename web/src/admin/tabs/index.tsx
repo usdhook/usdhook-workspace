@@ -1,6 +1,8 @@
 import React from 'react';
+import { safeFetchJSON } from '../../lib/ui';
 import { scannerLagLimit, useAdminController } from '../useAdminController';
 import { ChainsTab } from './ChainsTab';
+import { FinanceTab } from './FinanceTab';
 import { OrdersTab } from './OrdersTab';
 import { OrphansTab } from './OrphansTab';
 import { OverviewTab } from './OverviewTab';
@@ -40,6 +42,45 @@ export function AdminTabContent({ c, demoMode }: { c: AdminController; demoMode:
           openEditChain={c.openEditChain}
           openOrderDrawer={c.openOrderDrawer}
           onOpenTestOrder={() => { c.setTestCheckoutURL(''); c.setModal('create_test_order'); }}
+          refreshTick={c.refreshTick}
+        />
+      );
+    case 'finance':
+      return (
+        <FinanceTab
+          lang={lang}
+          t={t}
+          projects={c.projects}
+          chainConfigs={c.chainConfigs}
+          copiedKey={c.copiedKey}
+          onCopy={c.copyVal}
+          onSelectOrder={(orderId) => {
+            const found = c.orders.find((o) => o.ID === orderId);
+            if (found) {
+              c.openOrderDrawer(found);
+              return;
+            }
+            void safeFetchJSON(`/admin/api/orders?q=${encodeURIComponent(orderId)}&limit=5`).then((res) => {
+              const matched = res.ok ? (res.data?.items || []).find((o: any) => o.ID === orderId) : null;
+              if (matched) {
+                c.openOrderDrawer(matched);
+              } else {
+                c.setPage('orders');
+                c.setOrderQuery(orderId);
+                c.setOrderStatus('all');
+                c.setOrderOffset(0);
+                void c.fetchOrders(orderId, 'all', 0);
+              }
+            });
+          }}
+          onNavigateOrders={(status) => {
+            const st = status || 'all';
+            c.setPage('orders');
+            c.setOrderStatus(st);
+            c.setOrderOffset(0);
+            void c.fetchOrders(c.orderQuery, st, 0);
+          }}
+          onNavigateOrphans={() => c.setPage('orphans')}
         />
       );
     case 'projects':
@@ -172,6 +213,8 @@ export function AdminTabContent({ c, demoMode }: { c: AdminController; demoMode:
           setTgBotToken={c.setTgBotToken}
           tgChatID={c.tgChatID}
           setTgChatID={c.setTgChatID}
+          tgLang={c.tgLang}
+          setTgLang={c.setTgLang}
           tgTesting={c.tgTesting}
           saveTelegramSettings={c.saveTelegramSettings}
           sendTestTelegram={c.sendTestTelegram}

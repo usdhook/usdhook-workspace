@@ -255,8 +255,11 @@ func runServe() error {
 	settleSvc := settlement.NewService(st, whDispatcher.Nudge)
 	settleSvc.SetOrderHub(orderHub)
 	tgNotifier := notify.NewDynamicTelegramNotifier(rtSettings.TelegramEnabled, rtSettings.TelegramBotToken, rtSettings.TelegramChatID)
+	tgNotifier.SetLang(rtSettings.TelegramLang)
+	tgNotifier.SetAppBaseURL(cfg.AppBaseURL)
+	defer tgNotifier.Close()
 	settleSvc.SetAlertHandler(func(ev domain.AlertEvent) {
-		tgNotifier.SendAsync(ev.Title, ev.Body)
+		tgNotifier.SendEventAsync(ev)
 	})
 
 	// Build enabled chain scanners from DB-backed chain_configs
@@ -306,7 +309,7 @@ func runServe() error {
 			return
 		}
 		rateProv.UpdateOptions(rs.RateMarkupBps, rs.RateFixedOverrides)
-		tgNotifier.Update(rs.TelegramEnabled, rs.TelegramBotToken, rs.TelegramChatID)
+		tgNotifier.UpdateWithLang(rs.TelegramEnabled, rs.TelegramBotToken, rs.TelegramChatID, rs.TelegramLang)
 		scanMgr.SetIntervals(
 			time.Duration(rs.ScannerIntervalSeconds)*time.Second,
 			time.Duration(rs.ScannerIdleIntervalSeconds)*time.Second,
@@ -314,6 +317,7 @@ func runServe() error {
 		logger.Info("system settings hot-reloaded",
 			"rate_markup_bps", rs.RateMarkupBps,
 			"telegram_enabled", rs.TelegramEnabled,
+			"telegram_lang", rs.TelegramLang,
 			"scanner_interval_seconds", rs.ScannerIntervalSeconds,
 			"scanner_idle_interval_seconds", rs.ScannerIdleIntervalSeconds,
 		)
@@ -501,6 +505,7 @@ func seedSystemSettingsIfEmpty(ctx context.Context, st domain.Store, cfg *config
 		admin.SettingTelegramEnabled:            tgEnabled,
 		admin.SettingTelegramBotTokenEnc:        tgEnc,
 		admin.SettingTelegramChatID:             cfg.TelegramChatID,
+		admin.SettingTelegramLang:               notify.NormalizeLang(cfg.TelegramLang),
 		admin.SettingScannerIntervalSeconds:     strconv.Itoa(scanInterval),
 		admin.SettingScannerIdleIntervalSeconds: strconv.Itoa(scanIdleInterval),
 	}
