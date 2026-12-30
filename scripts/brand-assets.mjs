@@ -253,6 +253,14 @@ const REPO_BINARY_GROUPS = [
     ],
   },
   {
+    name: 'favicon-48x48.png',
+    spec: { size: 48, variant: 'rounded' },
+    kitRel: 'usdhook-brand-kit/png/favicon-48x48.png',
+    repoRels: [
+      'website/favicon-48x48.png',
+    ],
+  },
+  {
     name: 'favicon-32x32.png',
     spec: { size: 32, variant: 'rounded' },
     kitRel: 'usdhook-brand-kit/png/favicon-32x32.png',
@@ -289,7 +297,6 @@ const KIT_ONLY_PNGS = [
   { rel: 'usdhook-brand-kit/png/usdhook-mark-indigo-512.png', size: 512, variant: 'mark-indigo' },
   { rel: 'usdhook-brand-kit/png/usdhook-mark-white-512.png', size: 512, variant: 'mark-white' },
   { rel: 'usdhook-brand-kit/png/usdhook-mark-black-512.png', size: 512, variant: 'mark-black' },
-  { rel: 'usdhook-brand-kit/png/favicon-48x48.png', size: 48, variant: 'rounded' },
 ];
 
 // Typography-rich PNGs inside local git-ignored usdhook-brand-kit/png/ (rasterized from canonical SVG)
