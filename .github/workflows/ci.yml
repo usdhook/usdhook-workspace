@@ -18,6 +18,12 @@ jobs:
       - name: Verify Brand Assets (Anti-Drift)
         run: node scripts/brand-assets.mjs --check
 
+      - name: Verify Version Parity (Anti-Drift)
+        run: node scripts/version-guard.mjs --check
+
+      - name: Verify Bilingual Changelog & Privacy Gate
+        run: node scripts/build-changelog.mjs --check
+
       - name: Typecheck, Audit & Build Frontend SPA
         working-directory: web
         run: |

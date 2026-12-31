@@ -24,6 +24,14 @@ jobs:
       - name: Verify Brand Assets (Anti-Drift)
         run: node scripts/brand-assets.mjs --check
 
+      - name: Verify Release Version & Tag Parity (Anti-Drift)
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            node scripts/version-guard.mjs --check --expect-tag "${GITHUB_REF_NAME}"
+          else
+            node scripts/version-guard.mjs --check
+          fi
+
       - name: Typecheck, Audit & Build Frontend SPA
         working-directory: web
         run: |
@@ -74,6 +82,7 @@ jobs:
       - name: Cross-compile Static Binaries
         run: |
           mkdir -p dist
+          CORE_VERSION="$(node -e "console.log(JSON.parse(require('fs').readFileSync('version.json','utf8')).core)")"
           TARGETS="linux/amd64 linux/arm64 darwin/amd64 darwin/arm64 windows/amd64"
           for target in $TARGETS; do
             GOOS="${target%/*}"
@@ -81,8 +90,8 @@ jobs:
             EXT=""
             if [ "$GOOS" = "windows" ]; then EXT=".exe"; fi
             OUT="dist/usdhook-${GOOS}-${GOARCH}${EXT}"
-            echo "Building $OUT..."
-            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -trimpath -ldflags="-s -w" -o "$OUT" ./cmd/server
+            echo "Building $OUT (v${CORE_VERSION})..."
+            CGO_ENABLED=0 GOOS="$GOOS" GOARCH="$GOARCH" go build -trimpath -ldflags="-s -w -X github.com/usdhook/usdhook-workspace/pkg/api/v1.ServiceVersion=${CORE_VERSION}" -o "$OUT" ./cmd/server
           done
           node scripts/package-plugins.mjs
           cp dist/plugins/*.zip dist/

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>USDHook Changelog</title>
+    <link>https://usdhook.com/changelog/</link>
+    <atom:link href="https://usdhook.com/changelog/feed.xml" rel="self" type="application/rss+xml" />
+    <description>Release notes for USDHook — open-source, 100% non-custodial multi-chain USDT &amp; USDC payment gateway.</description>
+    <language>en</language>
+    <lastBuildDate>Wed, 30 Dec 2026 00:00:00 GMT</lastBuildDate>
+    <item>
+      <title>USDHook v0.2.7</title>
+      <link>https://usdhook.com/changelog/#v0.2.7</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.7</guid>
+      <pubDate>Wed, 30 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Pre-launch security, API contract, and operations hardening release.
+- Order Lookup Chain Metadata: GET /v1/orders/{order_id} now includes latest non-reorged tx_hash and confirmations alongside order status and amounts (docs/API.md, docs/openapi.yaml).
+- Website Legal &amp; Compliance Pages: Added standalone bilingual /terms/ and /privacy/ pages (Terms of Service, Privacy Policy, Acceptable Use Policy, 100% non-custodial disclosure, and AGPL-3.0 boundary) linked from site footers and sitemap.xml.
+- Suspended Tenant Checkout Guard: buildCheckoutState now invokes tenantStatusChecker on unpaid orders so suspended accounts are immediately blocked on existing checkout links while preserving receipts for already-settled orders.
+- Tron RPC Protocol Safety: tron.NewScanner now rejects mixed JSON-RPC and legacy REST URL pools instead of silently falling back to REST mode.
+- Static Localhost SSRF Defense: security.ValidateWebhookURL now statically rejects localhost, *.localhost, *.local, and *.internal hostnames at configuration time.
+- API Version &amp; Docs Parity: Exposed v1.ServiceVersion on GET /v1/ping, fixed EasyPay PID example on the website homepage (API Key instead of project_id), hardened SDK example webhook verifiers with ±300s replay checks and safe buffer length comparisons, and aligned v0.2.7 version metadata across docs and llms*.txt.</description>
+    </item>
+    <item>
+      <title>USDHook v0.2.6</title>
+      <link>https://usdhook.com/changelog/#v0.2.6</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.6</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>- Blocked reserved metadata._protocol key injection on POST /v1/orders to prevent EasyPay webhook protocol hijacking.
+- Hardened TOTP replay guard, webhook dispatcher graceful drain, and CE/hosted checkout parity.</description>
+    </item>
+    <item>
+      <title>USDHook v0.2.5</title>
+      <link>https://usdhook.com/changelog/#v0.2.5</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.5</guid>
+      <pubDate>Tue, 29 Dec 2026 00:00:00 GMT</pubDate>
+      <description>- Upgraded chain &amp; stablecoin SVG logos and added a compact checkout channel selector across 7 chains / 12 tokens.
+- Added strict CSP headers, cross-day finance conversion alignment, and checkout channel selection race fixes.</description>
+    </item>
+    <item>
+      <title>USDHook v0.2.4</title>
+      <link>https://usdhook.com/changelog/#v0.2.4</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.4</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+      <description>- Added rich bilingual (EN / ZH) Telegram alerts with hot-reloadable alert language and the Finance &amp; Asset Dashboard (/admin analytics + CSV ledger export).
+- Hardened self-hosted live monitoring (deploy/live/scripts/monitor-metrics.sh) with consecutive-failure debouncing.</description>
+    </item>
+    <item>
+      <title>USDHook v0.2.3</title>
+      <link>https://usdhook.com/changelog/#v0.2.3</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.3</guid>
+      <pubDate>Mon, 28 Dec 2026 00:00:00 GMT</pubDate>
+      <description>- Added Tron EVM-compatible JSON-RPC 100-address batch scanning (eth_getLogs) with automatic legacy TronGrid REST fallback.
+- Upgraded github.com/go-chi/chi/v5 to v5.2.2 (GO-2025-3770), externalized theme-init.js for strict CSP, and split admin/checkout React hooks.</description>
+    </item>
+    <item>
+      <title>USDHook v0.2.2</title>
+      <link>https://usdhook.com/changelog/#v0.2.2</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.2</guid>
+      <pubDate>Sun, 27 Dec 2026 00:00:00 GMT</pubDate>
+      <description>- Added brand asset single-source-of-truth verifier (scripts/brand-assets.mjs), CI/deploy anti-drift guardrails, and monochrome/wordmark brand assets.
+- Published 1C1G container and 251 public EVM RPC benchmark pages (/benchmarks/, /about/, /.well-known/security.txt).</description>
+    </item>
+    <item>
+      <title>USDHook v0.2.1</title>
+      <link>https://usdhook.com/changelog/#v0.2.1</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.1</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      <description>- Bounded SQLite WAL growth with periodic passive/truncate checkpoints and eliminated multi-tenant webhook head-of-line blocking via fair round-robin dispatching.
+- Added multi-chain batch wallet creation in Admin Console and hardened Tron scanner polling.</description>
+    </item>
+    <item>
+      <title>USDHook v0.2.0</title>
+      <link>https://usdhook.com/changelog/#v0.2.0</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.2.0</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Official e-commerce plugins, API verification enhancements, light-first UI overhaul, and website deployment hardening.
+- Official Zero-Dependency Store Plugins (v1.0.0):
+- REST API &amp; Webhook Fiat Verification:
+- Website Deployment &amp; GEO Tooling:
+- Admin Console, Checkout &amp; Website UI Overhaul:
+- Docker Multi-Arch Build Reliability:
+- Copied pkg/ in deploy/demo/Dockerfile.faucet to satisfy pkg/chain imports during faucet image builds.
+- Resolved stale CDN CSS/JS caching on Cloudflare Pages via content-hashed asset staging and updated /assets/* cache headers.</description>
+    </item>
+    <item>
+      <title>USDHook v0.1.0</title>
+      <link>https://usdhook.com/changelog/#v0.1.0</link>
+      <guid isPermaLink="true">https://usdhook.com/changelog/#v0.1.0</guid>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description>Initial public release of USDHook — a self-hosted, 100% non-custodial multi-chain stablecoin (USDT / USDC) payment gateway.
+- Multi-Chain Stablecoin Support (7 Chains, 12 Token Contracts):
+- 100% Non-Custodial Settlement Engine:
+- Single Static Binary &amp; Low-Footprint Storage:
+- Checkout &amp; Admin Console:
+- Developer Integrations:
+- Local Foundry Anvil Sandbox:</description>
+    </item>
+  </channel>
+</rss>

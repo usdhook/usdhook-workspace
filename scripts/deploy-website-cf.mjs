@@ -15,6 +15,8 @@ import crypto from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { runBrandCheck } from "./brand-assets.mjs";
+import { runChangelogCheck } from "./build-changelog.mjs";
+import { runVersionCheck } from "./version-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -30,6 +32,9 @@ const REQUIRED_ENTRIES = [
   { relPath: "zh/about/index.html", type: "file" },
   { relPath: "benchmarks/index.html", type: "file" },
   { relPath: "zh/benchmarks/index.html", type: "file" },
+  { relPath: "changelog/index.html", type: "file" },
+  { relPath: "zh/changelog/index.html", type: "file" },
+  { relPath: "changelog/feed.xml", type: "file" },
   { relPath: "terms/index.html", type: "file" },
   { relPath: "zh/terms/index.html", type: "file" },
   { relPath: "privacy/index.html", type: "file" },
@@ -387,12 +392,24 @@ function verifySiteArtifacts() {
     seoErrors.push(...brandRes.errors.map((e) => `brand-assets: ${e}`));
   }
 
+  // 5. Version SSOT parity check (version.json vs website/JSON-LD/llms*.txt/docs/code)
+  const versionRes = runVersionCheck();
+  if (!versionRes.ok) {
+    seoErrors.push(...versionRes.errors.map((e) => `version-guard: ${e}`));
+  }
+
+  // 6. Bilingual changelog parity, privacy blocklist & compiled artifact freshness check
+  const changelogRes = runChangelogCheck();
+  if (!changelogRes.ok) {
+    seoErrors.push(...changelogRes.errors.map((e) => `changelog: ${e}`));
+  }
+
   if (seoErrors.length > 0) {
-    fail(`Pre-deploy SEO/Brand guardrail failed:\n  - ${seoErrors.join("\n  - ")}`);
+    fail(`Pre-deploy SEO/Brand/Version guardrail failed:\n  - ${seoErrors.join("\n  - ")}`);
   }
 
   console.log(
-    `==> Verified website/ (${htmlFiles.length} HTML pages, ${REQUIRED_ENTRIES.length} required assets, 0 forbidden files, ${brandRes.checkedCount} brand targets, JSON-LD / canonical / brand checks passed).`,
+    `==> Verified website/ (${htmlFiles.length} HTML pages, ${REQUIRED_ENTRIES.length} required assets, 0 forbidden files, ${brandRes.checkedCount} brand targets, version v${versionRes.config.core} across ${versionRes.checkedFiles} files, JSON-LD / canonical / brand / version checks passed).`,
   );
 }
 

@@ -1,0 +1,8 @@
+{
+  "core": "0.2.7",
+  "releaseDate": "2026-12-30",
+  "plugins": {
+    "woocommerce": "1.0.0",
+    "whmcs": "1.0.0"
+  }
+}

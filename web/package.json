@@ -1,12 +1,12 @@
 {
   "name": "usdhook-web",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "check": "node ../scripts/brand-assets.mjs --check",
+    "check": "node ../scripts/brand-assets.mjs --check && node ../scripts/version-guard.mjs --check",
     "brand:sync": "node ../scripts/brand-assets.mjs --sync",
     "preview": "vite preview"
   },

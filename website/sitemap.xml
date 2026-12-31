@@ -86,4 +86,18 @@
     <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/privacy/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/privacy/" />
   </url>
+  <url>
+    <loc>https://usdhook.com/changelog/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/changelog/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/changelog/" />
+  </url>
+  <url>
+    <loc>https://usdhook.com/zh/changelog/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://usdhook.com/changelog/" />
+    <xhtml:link rel="alternate" hreflang="zh-CN" href="https://usdhook.com/zh/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://usdhook.com/changelog/" />
+  </url>
 </urlset>

@@ -12,11 +12,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { loadVersionConfig } from './version-guard.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const repoRoot = path.resolve(__dirname, '..');
 const outDir = path.join(repoRoot, 'dist', 'plugins');
+const versionCfg = loadVersionConfig(repoRoot);
 
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -118,11 +120,11 @@ function writeZip(zipPath, entries) {
 }
 
 const wcEntries = collectFiles(path.join(repoRoot, 'plugins', 'usdhook-woocommerce'), 'usdhook-woocommerce');
-const wcZip = path.join(outDir, 'usdhook-woocommerce-1.0.0.zip');
+const wcZip = path.join(outDir, `usdhook-woocommerce-${versionCfg.plugins.woocommerce}.zip`);
 writeZip(wcZip, wcEntries);
 console.log(`[ok] ${path.relative(repoRoot, wcZip)} (${wcEntries.length} files)`);
 
 const whmcsEntries = collectFiles(path.join(repoRoot, 'plugins', 'usdhook-whmcs'), '');
-const whmcsZip = path.join(outDir, 'usdhook-whmcs-1.0.0.zip');
+const whmcsZip = path.join(outDir, `usdhook-whmcs-${versionCfg.plugins.whmcs}.zip`);
 writeZip(whmcsZip, whmcsEntries);
 console.log(`[ok] ${path.relative(repoRoot, whmcsZip)} (${whmcsEntries.length} files)`);
