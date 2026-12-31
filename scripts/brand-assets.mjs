@@ -76,6 +76,36 @@ const CANONICAL_SVGS = {
   <circle cx="356" cy="138" r="34" fill="#34D399"/>
 </svg>\n`,
 
+  'usdhook-logo-rounded-dark.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#09090B"/>
+  <rect x="2" y="2" width="508" height="508" rx="110" stroke="#27272A" stroke-width="4"/>
+  <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="356" cy="138" r="34" fill="#34D399"/>
+</svg>\n`,
+
+  'usdhook-logo-light.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <rect width="512" height="512" fill="#FFFFFF"/>
+  <path d="${CANONICAL_PATH_512}" stroke="#4F46E5" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="356" cy="138" r="34" fill="#34D399"/>
+</svg>\n`,
+
+  'usdhook-logo-rounded-light.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#FFFFFF"/>
+  <rect x="2" y="2" width="508" height="508" rx="110" stroke="#E4E4E7" stroke-width="4"/>
+  <path d="${CANONICAL_PATH_512}" stroke="#4F46E5" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="356" cy="138" r="34" fill="#34D399"/>
+</svg>\n`,
+
+  'usdhook-mark-brand.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <path d="${CANONICAL_PATH_512}" stroke="#4F46E5" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="356" cy="138" r="34" fill="#34D399"/>
+</svg>\n`,
+
+  'usdhook-mark-brand-dark.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="356" cy="138" r="34" fill="#34D399"/>
+</svg>\n`,
+
   'usdhook-mark-indigo.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
   <path d="${CANONICAL_PATH_512}" stroke="#4F46E5" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="356" cy="138" r="34" fill="#4F46E5"/>
@@ -121,6 +151,146 @@ const CANONICAL_SVGS = {
   <text x="158" y="109" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2.5">USDHook</text>
 </svg>\n`,
 
+  'usdhook-wordmark-mono-black.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" fill="none">
+  <g transform="translate(20, 24) scale(0.21875)">
+    <path d="${CANONICAL_PATH_512}" stroke="#09090B" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#09090B"/>
+  </g>
+  <text x="158" y="109" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2.5">USDHook</text>
+</svg>\n`,
+
+  'usdhook-wordmark-mono-white.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" fill="none">
+  <g transform="translate(20, 24) scale(0.21875)">
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#FFFFFF"/>
+  </g>
+  <text x="158" y="109" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="84" font-weight="800" letter-spacing="-2.5">USDHook</text>
+</svg>\n`,
+
+  'usdhook-wordmark-card-light.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" fill="none">
+  <defs>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="160" fill="#FFFFFF"/>
+  <rect x="1" y="1" width="638" height="158" stroke="#E4E4E7" stroke-width="2"/>
+  <g transform="translate(44, 28) scale(0.203125)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="174" y="107" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2.3">USDHook</text>
+</svg>\n`,
+
+  'usdhook-wordmark-card-dark.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160" fill="none">
+  <defs>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="160" fill="#09090B"/>
+  <rect x="1" y="1" width="638" height="158" stroke="#27272A" stroke-width="2"/>
+  <g transform="translate(44, 28) scale(0.203125)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="174" y="107" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2.3">USDHook</text>
+</svg>\n`,
+
+  'usdhook-og-card-dark-1200x630.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <defs>
+    <linearGradient id="uh-canvas" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09090B"/>
+      <stop offset="100%" stop-color="#111114"/>
+    </linearGradient>
+    <radialGradient id="uh-glow-indigo" cx="20%" cy="18%" r="58%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uh-glow-emerald" cx="85%" cy="82%" r="44%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <pattern id="uh-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#uh-canvas)"/>
+  <rect width="1200" height="630" fill="url(#uh-grid)"/>
+  <rect width="1200" height="630" fill="url(#uh-glow-indigo)"/>
+  <rect width="1200" height="630" fill="url(#uh-glow-emerald)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="24" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="1.5"/>
+  <g transform="translate(88, 76) scale(0.1640625)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="194" y="138" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.8">USDHook</text>
+  <rect x="866" y="96" width="246" height="40" rx="20" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2"/>
+  <text x="989" y="122" text-anchor="middle" fill="#D4D4D8" font-family="'JetBrains Mono', 'Inter', 'Segoe UI', sans-serif" font-size="16" font-weight="600" letter-spacing="0.8">OPEN-SOURCE · AGPL-3.0</text>
+  <rect x="88" y="192" width="388" height="44" rx="22" fill="#34D399" fill-opacity="0.12" stroke="#34D399" stroke-opacity="0.38" stroke-width="1.5"/>
+  <text x="282" y="221" text-anchor="middle" fill="#34D399" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600">0% Fees  ·  100% Non-Custodial</text>
+  <text x="88" y="318" fill="#FFFFFF" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-2">Accept USDT &amp; USDC</text>
+  <text x="88" y="394" fill="#818CF8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.6">Directly Into Your Own Wallet.</text>
+  <text x="88" y="454" fill="#D4D4D8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400">Self-hosted payment gateway  ·  Single Go binary + SQLite  ·  Zero private keys</text>
+  <line x1="88" y1="496" x2="1112" y2="496" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+  <text x="88" y="544" fill="#A1A1AA" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
+  <text x="1112" y="544" text-anchor="end" fill="#818CF8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700">usdhook.com</text>
+</svg>\n`,
+
+  'usdhook-og-card-light-1200x630.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" fill="none">
+  <defs>
+    <linearGradient id="uh-canvas-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F8FA"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <radialGradient id="uh-glow-indigo-light" cx="18%" cy="16%" r="54%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uh-glow-emerald-light" cx="86%" cy="84%" r="42%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <pattern id="uh-grid-light" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#09090B" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#uh-canvas-light)"/>
+  <rect width="1200" height="630" fill="url(#uh-grid-light)"/>
+  <rect width="1200" height="630" fill="url(#uh-glow-indigo-light)"/>
+  <rect width="1200" height="630" fill="url(#uh-glow-emerald-light)"/>
+  <rect x="28" y="28" width="1144" height="574" rx="24" fill="#FFFFFF" fill-opacity="0.72" stroke="#E4E4E7" stroke-width="1.5"/>
+  <g transform="translate(88, 76) scale(0.1640625)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="194" y="138" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.8">USDHook</text>
+  <rect x="866" y="96" width="246" height="40" rx="20" fill="#F4F4F5" stroke="#E4E4E7" stroke-width="1.2"/>
+  <text x="989" y="122" text-anchor="middle" fill="#3F3F46" font-family="'JetBrains Mono', 'Inter', 'Segoe UI', sans-serif" font-size="16" font-weight="600" letter-spacing="0.8">OPEN-SOURCE · AGPL-3.0</text>
+  <rect x="88" y="192" width="388" height="44" rx="22" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="282" y="221" text-anchor="middle" fill="#047857" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600">0% Fees  ·  100% Non-Custodial</text>
+  <text x="88" y="318" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-2">Accept USDT &amp; USDC</text>
+  <text x="88" y="394" fill="#4F46E5" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-1.6">Directly Into Your Own Wallet.</text>
+  <text x="88" y="454" fill="#3F3F46" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="23" font-weight="400">Self-hosted payment gateway  ·  Single Go binary + SQLite  ·  Zero private keys</text>
+  <line x1="88" y1="496" x2="1112" y2="496" stroke="#E4E4E7" stroke-width="1.5"/>
+  <text x="88" y="544" fill="#52525B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
+  <text x="1112" y="544" text-anchor="end" fill="#4F46E5" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="700">usdhook.com</text>
+</svg>\n`,
+
   'usdhook-banner-1500x500.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500" fill="none">
   <defs>
     <linearGradient id="uh-canvas" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -158,6 +328,45 @@ const CANONICAL_SVGS = {
   <text x="750" y="324" text-anchor="middle" fill="#F4F4F5" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="-0.6">Open-Source Multi-Chain Stablecoin Payment Gateway</text>
   <text x="750" y="378" text-anchor="middle" fill="#A1A1AA" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
   <text x="750" y="434" text-anchor="middle" fill="#818CF8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600">usdhook.com   |   Single Go Binary + SQLite   |   AGPL-3.0</text>
+</svg>\n`,
+
+  'usdhook-banner-light-1500x500.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 500" width="1500" height="500" fill="none">
+  <defs>
+    <linearGradient id="uh-canvas-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F8FA"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <radialGradient id="uh-glow-indigo-light" cx="50%" cy="16%" r="55%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uh-glow-emerald-light" cx="76%" cy="84%" r="38%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <pattern id="uh-grid-light" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#09090B" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1500" height="500" fill="url(#uh-canvas-light)"/>
+  <rect width="1500" height="500" fill="url(#uh-grid-light)"/>
+  <rect width="1500" height="500" fill="url(#uh-glow-indigo-light)"/>
+  <rect width="1500" height="500" fill="url(#uh-glow-emerald-light)"/>
+  <g transform="translate(502, 86) scale(0.1875)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="626" y="160" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="78" font-weight="800" letter-spacing="-2.4">USDHook</text>
+  <rect x="498" y="218" width="504" height="46" rx="23" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="750" y="248" text-anchor="middle" fill="#047857" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="0.2">0% Fees  ·  100% Non-Custodial  ·  Self-Hosted</text>
+  <text x="750" y="324" text-anchor="middle" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="600" letter-spacing="-0.6">Open-Source Multi-Chain Stablecoin Payment Gateway</text>
+  <text x="750" y="378" text-anchor="middle" fill="#52525B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
+  <text x="750" y="434" text-anchor="middle" fill="#4F46E5" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600">usdhook.com   |   Single Go Binary + SQLite   |   AGPL-3.0</text>
 </svg>\n`,
 
   'usdhook-social-preview-1280x640.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
@@ -201,6 +410,49 @@ const CANONICAL_SVGS = {
   <line x1="96" y1="526" x2="1184" y2="526" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
   <text x="96" y="566" fill="#A1A1AA" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
   <text x="1184" y="566" text-anchor="end" fill="#818CF8" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600">usdhook.com  |  AGPL-3.0</text>
+</svg>\n`,
+
+  'usdhook-social-preview-light-1280x640.svg': `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" fill="none">
+  <defs>
+    <linearGradient id="uh-canvas-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6F8FA"/>
+      <stop offset="100%" stop-color="#FFFFFF"/>
+    </linearGradient>
+    <radialGradient id="uh-glow-indigo-light" cx="22%" cy="20%" r="58%">
+      <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#4F46E5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uh-glow-emerald-light" cx="84%" cy="80%" r="44%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="uh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <pattern id="uh-grid-light" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#09090B" stroke-opacity="0.04" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="640" fill="url(#uh-canvas-light)"/>
+  <rect width="1280" height="640" fill="url(#uh-grid-light)"/>
+  <rect width="1280" height="640" fill="url(#uh-glow-indigo-light)"/>
+  <rect width="1280" height="640" fill="url(#uh-glow-emerald-light)"/>
+  <rect x="32" y="32" width="1216" height="576" rx="24" fill="#FFFFFF" fill-opacity="0.72" stroke="#E4E4E7" stroke-width="1.5"/>
+  <g transform="translate(96, 88) scale(0.1875)">
+    <rect width="512" height="512" rx="112" fill="url(#uh-bg)"/>
+    <path d="${CANONICAL_PATH_512}" stroke="#FFFFFF" stroke-width="54" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="356" cy="138" r="34" fill="#34D399"/>
+  </g>
+  <text x="216" y="156" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="62" font-weight="800" letter-spacing="-2">USDHook</text>
+  <rect x="96" y="214" width="388" height="46" rx="23" fill="#ECFDF5" stroke="#A7F3D0" stroke-width="1.5"/>
+  <text x="290" y="244" text-anchor="middle" fill="#047857" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600">0% Fees  ·  100% Non-Custodial</text>
+  <text x="96" y="344" fill="#09090B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="-2">Accept USDT &amp; USDC</text>
+  <text x="96" y="424" fill="#4F46E5" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8">Directly Into Your Own Wallet.</text>
+  <text x="96" y="486" fill="#3F3F46" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="400">Open-source self-hosted payment gateway  ·  Single Go binary + SQLite  ·  Zero private keys</text>
+  <line x1="96" y1="526" x2="1184" y2="526" stroke="#E4E4E7" stroke-width="1.5"/>
+  <text x="96" y="566" fill="#52525B" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="500">Tron  ·  Solana  ·  BSC  ·  Base  ·  Ethereum  ·  Polygon  ·  Arbitrum</text>
+  <text x="1184" y="566" text-anchor="end" fill="#4F46E5" font-family="'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600">usdhook.com  |  AGPL-3.0</text>
 </svg>\n`,
 };
 
@@ -294,6 +546,13 @@ const KIT_ONLY_PNGS = [
   { rel: 'usdhook-brand-kit/png/github-avatar-512.png', size: 512, variant: 'square' },
   { rel: 'usdhook-brand-kit/png/usdhook-logo-1024.png', size: 1024, variant: 'square' },
   { rel: 'usdhook-brand-kit/png/usdhook-logo-dark-512.png', size: 512, variant: 'dark' },
+  { rel: 'usdhook-brand-kit/png/usdhook-logo-dark-1024.png', size: 1024, variant: 'dark' },
+  { rel: 'usdhook-brand-kit/png/usdhook-logo-rounded-dark-512.png', size: 512, variant: 'rounded-dark' },
+  { rel: 'usdhook-brand-kit/png/usdhook-logo-light-512.png', size: 512, variant: 'light' },
+  { rel: 'usdhook-brand-kit/png/usdhook-logo-light-1024.png', size: 1024, variant: 'light' },
+  { rel: 'usdhook-brand-kit/png/usdhook-logo-rounded-light-512.png', size: 512, variant: 'rounded-light' },
+  { rel: 'usdhook-brand-kit/png/usdhook-mark-brand-512.png', size: 512, variant: 'mark-brand' },
+  { rel: 'usdhook-brand-kit/png/usdhook-mark-brand-dark-512.png', size: 512, variant: 'mark-brand-dark' },
   { rel: 'usdhook-brand-kit/png/usdhook-mark-indigo-512.png', size: 512, variant: 'mark-indigo' },
   { rel: 'usdhook-brand-kit/png/usdhook-mark-white-512.png', size: 512, variant: 'mark-white' },
   { rel: 'usdhook-brand-kit/png/usdhook-mark-black-512.png', size: 512, variant: 'mark-black' },
@@ -307,6 +566,8 @@ const KIT_SVG_RENDERED_PNGS = [
     width: 1280,
     height: 320,
     transparent: true,
+    bgMode: 'transparent',
+    iconMode: 'indigo',
     iconBox: { x: 40, y: 48, size: 224 },
   },
   {
@@ -315,7 +576,69 @@ const KIT_SVG_RENDERED_PNGS = [
     width: 1280,
     height: 320,
     transparent: true,
+    bgMode: 'transparent',
+    iconMode: 'indigo',
     iconBox: { x: 40, y: 48, size: 224 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/usdhook-wordmark-mono-black-1280x320.png',
+    canonicalSvg: 'usdhook-wordmark-mono-black.svg',
+    width: 1280,
+    height: 320,
+    transparent: true,
+    bgMode: 'transparent',
+    iconMode: 'mono-black',
+    iconBox: { x: 40, y: 48, size: 224 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/usdhook-wordmark-mono-white-1280x320.png',
+    canonicalSvg: 'usdhook-wordmark-mono-white.svg',
+    width: 1280,
+    height: 320,
+    transparent: true,
+    bgMode: 'transparent',
+    iconMode: 'mono-white',
+    iconBox: { x: 40, y: 48, size: 224 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/usdhook-wordmark-card-light-1280x320.png',
+    canonicalSvg: 'usdhook-wordmark-card-light.svg',
+    width: 1280,
+    height: 320,
+    transparent: false,
+    bgMode: 'light',
+    iconMode: 'indigo',
+    iconBox: { x: 88, y: 56, size: 208 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/usdhook-wordmark-card-dark-1280x320.png',
+    canonicalSvg: 'usdhook-wordmark-card-dark.svg',
+    width: 1280,
+    height: 320,
+    transparent: false,
+    bgMode: 'dark',
+    iconMode: 'indigo',
+    iconBox: { x: 88, y: 56, size: 208 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/og-card-dark-1200x630.png',
+    canonicalSvg: 'usdhook-og-card-dark-1200x630.svg',
+    width: 1200,
+    height: 630,
+    transparent: false,
+    bgMode: 'dark',
+    iconMode: 'indigo',
+    iconBox: { x: 88, y: 76, size: 84 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/og-card-light-1200x630.png',
+    canonicalSvg: 'usdhook-og-card-light-1200x630.svg',
+    width: 1200,
+    height: 630,
+    transparent: false,
+    bgMode: 'light',
+    iconMode: 'indigo',
+    iconBox: { x: 88, y: 76, size: 84 },
   },
   {
     rel: 'usdhook-brand-kit/png/social-banner-1500x500.png',
@@ -323,6 +646,18 @@ const KIT_SVG_RENDERED_PNGS = [
     width: 1500,
     height: 500,
     transparent: false,
+    bgMode: 'dark',
+    iconMode: 'indigo',
+    iconBox: { x: 502, y: 86, size: 96 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/social-banner-light-1500x500.png',
+    canonicalSvg: 'usdhook-banner-light-1500x500.svg',
+    width: 1500,
+    height: 500,
+    transparent: false,
+    bgMode: 'light',
+    iconMode: 'indigo',
     iconBox: { x: 502, y: 86, size: 96 },
   },
   {
@@ -331,6 +666,18 @@ const KIT_SVG_RENDERED_PNGS = [
     width: 1280,
     height: 640,
     transparent: false,
+    bgMode: 'dark',
+    iconMode: 'indigo',
+    iconBox: { x: 96, y: 88, size: 96 },
+  },
+  {
+    rel: 'usdhook-brand-kit/png/github-social-preview-light-1280x640.png',
+    canonicalSvg: 'usdhook-social-preview-light-1280x640.svg',
+    width: 1280,
+    height: 640,
+    transparent: false,
+    bgMode: 'light',
+    iconMode: 'indigo',
     iconBox: { x: 96, y: 88, size: 96 },
   },
 ];
@@ -522,7 +869,13 @@ function renderBrandPNG(size, variant) {
 
   let hookColor = [255, 255, 255];
   let dotColor = [52, 211, 153]; // #34D399
-  if (variant === 'mark-indigo') {
+  if (variant === 'light' || variant === 'rounded-light' || variant === 'mark-brand') {
+    hookColor = [79, 70, 229]; // #4F46E5
+    dotColor = [52, 211, 153]; // #34D399
+  } else if (variant === 'mark-brand-dark') {
+    hookColor = [255, 255, 255];
+    dotColor = [52, 211, 153]; // #34D399
+  } else if (variant === 'mark-indigo') {
     hookColor = [79, 70, 229]; // #4F46E5
     dotColor = [79, 70, 229];
   } else if (variant === 'mark-white') {
@@ -552,6 +905,20 @@ function renderBrandPNG(size, variant) {
         }
       } else if (variant === 'dark') {
         col = [11, 17, 32, 1]; // #0B1120
+      } else if (variant === 'light') {
+        col = [255, 255, 255, 1]; // #FFFFFF
+      } else if (variant === 'rounded-dark' || variant === 'rounded-light') {
+        const dRect = sdfRoundedRect512(sx, sy, 112);
+        const bgA = clamp(0.5 - dRect / aa, 0, 1);
+        if (bgA > 0) {
+          const fill = variant === 'rounded-light' ? [255, 255, 255] : [9, 9, 11];
+          const border = variant === 'rounded-light' ? [228, 228, 231] : [39, 39, 42];
+          col = overRGBA(col, fill[0], fill[1], fill[2], bgA);
+          const borderA = clamp(0.5 - Math.abs(dRect + 2) / Math.max(aa, 1.5), 0, 1) * bgA;
+          if (borderA > 0) {
+            col = overRGBA(col, border[0], border[1], border[2], borderA);
+          }
+        }
       }
 
       const hookA = clamp(0.5 - sdfHook512(sx, sy) / aa, 0, 1);
@@ -600,6 +967,10 @@ function isDarkBg([r, g, b, a]) {
   return a > 200 && r < 30 && g < 35 && b < 55;
 }
 
+function isLightBg([r, g, b, a]) {
+  return a > 200 && r > 230 && g > 230 && b > 235;
+}
+
 function isBlack([r, g, b, a]) {
   return a > 160 && r < 30 && g < 30 && b < 35;
 }
@@ -633,7 +1004,7 @@ function findHeadlessBrowser() {
   return null;
 }
 
-function renderSVGToPNG(svgContent, width, height, transparent) {
+function renderSVGToPNG(svgContent, width, height, transparent, bgMode = 'dark') {
   const browser = findHeadlessBrowser();
   if (!browser) {
     throw new Error('No headless Chrome/Edge found to rasterize typography SVG to PNG');
@@ -646,10 +1017,11 @@ function renderSVGToPNG(svgContent, width, height, transparent) {
       /<svg\b([^>]*)>/,
       `<svg$1 style="display:block;width:${width}px;height:${height}px;">`,
     );
+    const pageBg = transparent ? 'transparent' : (bgMode === 'light' ? '#FFFFFF' : '#09090B');
     const html = `<!doctype html>
 <html>
 <head><meta charset="utf-8"><style>
-  html, body { margin: 0; padding: 0; width: ${width}px; height: ${height}px; overflow: hidden; background: ${transparent ? 'transparent' : '#09090B'}; }
+  html, body { margin: 0; padding: 0; width: ${width}px; height: ${height}px; overflow: hidden; background: ${pageBg}; }
 </style></head>
 <body>${scaledSvg}</body>
 </html>`;
@@ -684,9 +1056,13 @@ function verifyCompositePNGFingerprint(filePath, spec) {
     errs.push(`expected ${spec.width}x${spec.height}, got ${img.width}x${img.height}`);
     return errs;
   }
-  const corner = img.getRGBA(2, 2);
-  if (spec.transparent) {
+  const bgMode = spec.bgMode || (spec.transparent ? 'transparent' : 'dark');
+  const iconMode = spec.iconMode || 'indigo';
+  const corner = img.getRGBA(4, 4);
+  if (bgMode === 'transparent') {
     if (!isTransparent(corner)) errs.push(`corner should be transparent, got rgba(${corner})`);
+  } else if (bgMode === 'light') {
+    if (!isLightBg(corner)) errs.push(`corner should be light canvas, got rgba(${corner})`);
   } else {
     if (!isDarkBg(corner)) errs.push(`corner should be dark canvas, got rgba(${corner})`);
   }
@@ -699,10 +1075,22 @@ function verifyCompositePNGFingerprint(filePath, spec) {
   const leftStem = sampleIcon(156, 220);
   const bottomArc = sampleIcon(256, 384);
   const dot = sampleIcon(356, 138);
-  if (!isIndigo(center)) errs.push(`embedded icon center should be indigo bg, got rgba(${center})`);
-  if (!isWhite(leftStem)) errs.push(`embedded icon left U-stem missing white stroke, got rgba(${leftStem})`);
-  if (!isWhite(bottomArc)) errs.push(`embedded icon bottom U-arc missing white stroke, got rgba(${bottomArc})`);
-  if (!isEmerald(dot)) errs.push(`embedded icon dot missing emerald #34D399, got rgba(${dot})`);
+  if (iconMode === 'indigo') {
+    if (!isIndigo(center)) errs.push(`embedded icon center should be indigo bg, got rgba(${center})`);
+    if (!isWhite(leftStem)) errs.push(`embedded icon left U-stem missing white stroke, got rgba(${leftStem})`);
+    if (!isWhite(bottomArc)) errs.push(`embedded icon bottom U-arc missing white stroke, got rgba(${bottomArc})`);
+    if (!isEmerald(dot)) errs.push(`embedded icon dot missing emerald #34D399, got rgba(${dot})`);
+  } else if (iconMode === 'mono-black') {
+    if (!isTransparent(center)) errs.push(`embedded mono-black icon center should be transparent, got rgba(${center})`);
+    if (!isBlack(leftStem)) errs.push(`embedded mono-black icon left U-stem missing black stroke, got rgba(${leftStem})`);
+    if (!isBlack(bottomArc)) errs.push(`embedded mono-black icon bottom U-arc missing black stroke, got rgba(${bottomArc})`);
+    if (!isBlack(dot)) errs.push(`embedded mono-black icon dot missing black fill, got rgba(${dot})`);
+  } else if (iconMode === 'mono-white') {
+    if (!isTransparent(center)) errs.push(`embedded mono-white icon center should be transparent, got rgba(${center})`);
+    if (!isWhite(leftStem)) errs.push(`embedded mono-white icon left U-stem missing white stroke, got rgba(${leftStem})`);
+    if (!isWhite(bottomArc)) errs.push(`embedded mono-white icon bottom U-arc missing white stroke, got rgba(${bottomArc})`);
+    if (!isWhite(dot)) errs.push(`embedded mono-white icon dot missing white fill, got rgba(${dot})`);
+  }
   return errs;
 }
 
@@ -736,6 +1124,36 @@ function verifyPNGFingerprint(filePath, expectedSize, variant) {
   } else if (variant === 'dark') {
     if (!isDarkBg(corner)) errs.push(`corner should be dark #0B1120, got rgba(${corner})`);
     if (!isDarkBg(center)) errs.push(`center should be hollow #0B1120, got rgba(${center})`);
+    if (!isWhite(leftStem)) errs.push(`left U-stem missing white stroke, got rgba(${leftStem})`);
+    if (!isWhite(bottomArc)) errs.push(`bottom U-arc missing white stroke, got rgba(${bottomArc})`);
+    if (!isEmerald(dot)) errs.push(`top-right dot missing emerald #34D399, got rgba(${dot})`);
+  } else if (variant === 'rounded-dark') {
+    if (!isTransparent(corner)) errs.push(`corner should be transparent, got rgba(${corner})`);
+    if (!isDarkBg(center)) errs.push(`center should be hollow dark #09090B, got rgba(${center})`);
+    if (!isWhite(leftStem)) errs.push(`left U-stem missing white stroke, got rgba(${leftStem})`);
+    if (!isWhite(bottomArc)) errs.push(`bottom U-arc missing white stroke, got rgba(${bottomArc})`);
+    if (!isEmerald(dot)) errs.push(`top-right dot missing emerald #34D399, got rgba(${dot})`);
+  } else if (variant === 'light') {
+    if (!isLightBg(corner)) errs.push(`corner should be white #FFFFFF, got rgba(${corner})`);
+    if (!isLightBg(center)) errs.push(`center should be hollow white #FFFFFF, got rgba(${center})`);
+    if (!isIndigo(leftStem)) errs.push(`left U-stem missing indigo #4F46E5 stroke, got rgba(${leftStem})`);
+    if (!isIndigo(bottomArc)) errs.push(`bottom U-arc missing indigo #4F46E5 stroke, got rgba(${bottomArc})`);
+    if (!isEmerald(dot)) errs.push(`top-right dot missing emerald #34D399, got rgba(${dot})`);
+  } else if (variant === 'rounded-light') {
+    if (!isTransparent(corner)) errs.push(`corner should be transparent, got rgba(${corner})`);
+    if (!isLightBg(center)) errs.push(`center should be hollow white #FFFFFF, got rgba(${center})`);
+    if (!isIndigo(leftStem)) errs.push(`left U-stem missing indigo #4F46E5 stroke, got rgba(${leftStem})`);
+    if (!isIndigo(bottomArc)) errs.push(`bottom U-arc missing indigo #4F46E5 stroke, got rgba(${bottomArc})`);
+    if (!isEmerald(dot)) errs.push(`top-right dot missing emerald #34D399, got rgba(${dot})`);
+  } else if (variant === 'mark-brand') {
+    if (!isTransparent(corner)) errs.push(`corner should be transparent, got rgba(${corner})`);
+    if (!isTransparent(center)) errs.push(`center should be transparent hollow U, got rgba(${center})`);
+    if (!isIndigo(leftStem)) errs.push(`left U-stem missing indigo #4F46E5, got rgba(${leftStem})`);
+    if (!isIndigo(bottomArc)) errs.push(`bottom U-arc missing indigo #4F46E5, got rgba(${bottomArc})`);
+    if (!isEmerald(dot)) errs.push(`top-right dot missing emerald #34D399, got rgba(${dot})`);
+  } else if (variant === 'mark-brand-dark') {
+    if (!isTransparent(corner)) errs.push(`corner should be transparent, got rgba(${corner})`);
+    if (!isTransparent(center)) errs.push(`center should be transparent hollow U, got rgba(${center})`);
     if (!isWhite(leftStem)) errs.push(`left U-stem missing white stroke, got rgba(${leftStem})`);
     if (!isWhite(bottomArc)) errs.push(`bottom U-arc missing white stroke, got rgba(${bottomArc})`);
     if (!isEmerald(dot)) errs.push(`top-right dot missing emerald #34D399, got rgba(${dot})`);
@@ -966,7 +1384,13 @@ function runBrandSync({ extraFaviconDirs = [] } = {}) {
     }
     for (const item of KIT_SVG_RENDERED_PNGS) {
       const full = path.join(ROOT, item.rel);
-      const png = renderSVGToPNG(CANONICAL_SVGS[item.canonicalSvg], item.width, item.height, item.transparent);
+      const png = renderSVGToPNG(
+        CANONICAL_SVGS[item.canonicalSvg],
+        item.width,
+        item.height,
+        item.transparent,
+        item.bgMode || (item.transparent ? 'transparent' : 'dark'),
+      );
       if (writeIfChanged(full, png)) {
         updated.push(`${item.rel} (rendered ${item.width}x${item.height} from ${item.canonicalSvg})`);
       }
