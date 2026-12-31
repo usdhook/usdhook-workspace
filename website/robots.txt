@@ -1,6 +1,7 @@
 # USDHook Official Website — Search & Generative AI Crawlers Welcomed
 User-agent: *
 Allow: /
+Disallow: /cdn-cgi/
 
 # Explicitly welcome AI search and citation crawlers
 User-agent: GPTBot

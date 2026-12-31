@@ -24,6 +24,9 @@ jobs:
       - name: Verify Bilingual Changelog & Privacy Gate
         run: node scripts/build-changelog.mjs --check
 
+      - name: Verify Sitemap & llms*.txt Date Parity
+        run: node scripts/sync-sitemap.mjs --check
+
       - name: Typecheck, Audit & Build Frontend SPA
         working-directory: web
         run: |

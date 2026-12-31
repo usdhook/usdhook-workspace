@@ -11,6 +11,7 @@
 - **Website**: https://usdhook.com/ (EN) | https://usdhook.com/zh/ (ZH)
 - **Entity Profile (About)**: https://usdhook.com/about/ (EN) | https://usdhook.com/zh/about/ (ZH)
 - **Measured Benchmarks (1C1G & 251 EVM RPCs)**: https://usdhook.com/benchmarks/ (EN) | https://usdhook.com/zh/benchmarks/ (ZH)
+- **Changelog & Release Notes**: https://usdhook.com/changelog/ (EN) | https://usdhook.com/zh/changelog/ (ZH) | https://usdhook.com/changelog/feed.xml (RSS)
 - **Security Policy & RFC 9116**: https://usdhook.com/.well-known/security.txt | `support@usdhook.com`
 - **Legal & Compliance**: https://usdhook.com/terms/ (Terms & AUP) | https://usdhook.com/privacy/ (Privacy Policy)
 - **Hosted Console (Beta)**: https://console.usdhook.com (`USDHook Cloud — Free Public Beta`, quota-limited free testing)

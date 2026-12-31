@@ -48,6 +48,8 @@ Tested in a strictly capped `1.0 vCPU / 1024 MiB RAM / 0 Swap` Docker container 
 - [关于 USDHook — 官方实体档案 (简体中文)](https://usdhook.com/zh/about/)
 - [1C1G & 251 Public EVM RPC Benchmarks (English)](https://usdhook.com/benchmarks/)
 - [1C1G 与 251 个免费公链 RPC 压测报告 (简体中文)](https://usdhook.com/zh/benchmarks/)
+- [Changelog & Release Notes (English)](https://usdhook.com/changelog/) | [RSS Feed](https://usdhook.com/changelog/feed.xml)
+- [更新日志与版本发布记录 (简体中文)](https://usdhook.com/zh/changelog/)
 - [Security Disclosure Policy (RFC 9116 security.txt)](https://usdhook.com/.well-known/security.txt)
 - [Terms of Service & Acceptable Use Policy (EN)](https://usdhook.com/terms/) | [服务条款 (ZH)](https://usdhook.com/zh/terms/)
 - [Privacy Policy (EN)](https://usdhook.com/privacy/) | [隐私政策 (ZH)](https://usdhook.com/zh/privacy/)

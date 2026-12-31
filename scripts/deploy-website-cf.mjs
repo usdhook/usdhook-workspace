@@ -16,6 +16,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { runBrandCheck } from "./brand-assets.mjs";
 import { runChangelogCheck } from "./build-changelog.mjs";
+import { runSitemapCheck } from "./sync-sitemap.mjs";
 import { runVersionCheck } from "./version-guard.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,6 +26,7 @@ const STAGE_DIR = path.join(ROOT, ".wrangler", "site-dist");
 
 const REQUIRED_ENTRIES = [
   { relPath: "index.html", type: "file" },
+  { relPath: "404.html", type: "file" },
   { relPath: "zh/index.html", type: "file" },
   { relPath: "demo/index.html", type: "file" },
   { relPath: "zh/demo/index.html", type: "file" },
@@ -351,22 +353,55 @@ function verifySiteArtifacts() {
       }
     }
 
-    // Canonical must point to https://usdhook.com/... and never end with .html
-    const canonMatch = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i);
-    if (!canonMatch) {
-      seoErrors.push(`${file.rel}: missing <link rel="canonical">`);
-    } else {
-      if (!canonMatch[1].startsWith("https://usdhook.com/")) {
-        seoErrors.push(`${file.rel}: canonical does not use https://usdhook.com/ (${canonMatch[1]})`);
+    // 404.html: enforce true noindex error page (no canonical, root-absolute assets & nav)
+    if (file.rel === "404.html") {
+      if (!/<meta\s+[^>]*name="robots"\s+content="[^"]*\bnoindex\b/i.test(html)) {
+        seoErrors.push('404.html: missing <meta name="robots" content="noindex">');
       }
-      if (/\.html$/i.test(canonMatch[1])) {
-        seoErrors.push(`${file.rel}: canonical points to .html URL (${canonMatch[1]})`);
+      if (/<link\s+rel="canonical"/i.test(html)) {
+        seoErrors.push("404.html: must not declare <link rel=\"canonical\">");
+      }
+      for (const requiredHref of ['href="/"', 'href="/demo/"', 'href="/benchmarks/"', 'href="/changelog/"']) {
+        if (!html.includes(requiredHref)) {
+          seoErrors.push(`404.html: missing navigation link ${requiredHref}`);
+        }
+      }
+      if (!html.includes('href="/assets/style.css') || !html.includes('src="/assets/app.js')) {
+        seoErrors.push("404.html: CSS/JS assets must use root-absolute /assets/... paths");
+      }
+    } else {
+      // Canonical must point to https://usdhook.com/... and never end with .html
+      const canonMatch = html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i);
+      if (!canonMatch) {
+        seoErrors.push(`${file.rel}: missing <link rel="canonical">`);
+      } else {
+        if (!canonMatch[1].startsWith("https://usdhook.com/")) {
+          seoErrors.push(`${file.rel}: canonical does not use https://usdhook.com/ (${canonMatch[1]})`);
+        }
+        if (/\.html$/i.test(canonMatch[1])) {
+          seoErrors.push(`${file.rel}: canonical points to .html URL (${canonMatch[1]})`);
+        }
       }
     }
 
     // Brand guardrail
     if (/openpaygate/i.test(html)) {
       seoErrors.push(`${file.rel}: contains legacy brand string "openpaygate"`);
+    }
+  }
+
+  // _headers guardrail: prevent sitemap.xml from being indexed
+  const headersRaw = fs.readFileSync(path.join(SITE_DIR, "_headers"), "utf8");
+  if (!/^\/sitemap\.xml\r?\n(?:[ \t]+.+\r?\n)*?[ \t]+X-Robots-Tag:\s*noindex\b/im.test(headersRaw)) {
+    seoErrors.push("_headers: missing `/sitemap.xml` rule with `X-Robots-Tag: noindex`");
+  }
+
+  // _redirects guardrail: block global SPA 200 fallback that would re-introduce Soft 404
+  const redirectsPath = path.join(SITE_DIR, "_redirects");
+  if (fs.existsSync(redirectsPath)) {
+    const redirectsRaw = fs.readFileSync(redirectsPath, "utf8");
+    if (/^\s*\/\*\s+\/index\.html\s+200\b/m.test(redirectsRaw)) {
+      seoErrors.push("_redirects: forbidden global `/* /index.html 200` SPA fallback causes Soft 404");
     }
   }
 
@@ -404,12 +439,18 @@ function verifySiteArtifacts() {
     seoErrors.push(...changelogRes.errors.map((e) => `changelog: ${e}`));
   }
 
+  // 7. Automated sitemap.xml & llms*.txt freshness / EN-ZH mirror parity check
+  const sitemapRes = runSitemapCheck();
+  if (!sitemapRes.ok) {
+    seoErrors.push(...sitemapRes.errors.map((e) => `sitemap: ${e}`));
+  }
+
   if (seoErrors.length > 0) {
     fail(`Pre-deploy SEO/Brand/Version guardrail failed:\n  - ${seoErrors.join("\n  - ")}`);
   }
 
   console.log(
-    `==> Verified website/ (${htmlFiles.length} HTML pages, ${REQUIRED_ENTRIES.length} required assets, 0 forbidden files, ${brandRes.checkedCount} brand targets, version v${versionRes.config.core} across ${versionRes.checkedFiles} files, JSON-LD / canonical / brand / version checks passed).`,
+    `==> Verified website/ (${htmlFiles.length} HTML pages incl. 404.html, ${sitemapRes.urlCount} sitemap URLs, ${REQUIRED_ENTRIES.length} required assets, 0 forbidden files, ${brandRes.checkedCount} brand targets, version v${versionRes.config.core} across ${versionRes.checkedFiles} files, JSON-LD / canonical / _headers / brand / version checks passed).`,
   );
 }
 

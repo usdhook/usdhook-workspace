@@ -7,7 +7,7 @@
  *   - website/changelog/index.html      (English SEO page + JSON-LD)
  *   - website/zh/changelog/index.html   (Chinese SEO page + JSON-LD)
  *   - website/changelog/feed.xml        (RSS 2.0 feed)
- *   - website/sitemap.xml               (updates/inserts /changelog/ & /zh/changelog/ lastmod)
+ *   - website/sitemap.xml               (auto-synced across all bilingual pages via sync-sitemap.mjs)
  *
  * Also enforces:
  *   1. Strict EN/ZH parity (identical version list & ISO dates)
@@ -22,6 +22,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { syncSitemap, runSitemapCheck } from "./sync-sitemap.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -603,44 +604,6 @@ ${itemsXml}
 `;
 }
 
-function updateSitemapXml(sitemapXml, latestDate) {
-  const enLoc = `${SITE_ORIGIN}/changelog/`;
-  const zhLoc = `${SITE_ORIGIN}/zh/changelog/`;
-  const enEntry = `  <url>
-    <loc>${enLoc}</loc>
-    <lastmod>${latestDate}</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="${enLoc}" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="${zhLoc}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${enLoc}" />
-  </url>`;
-  const zhEntry = `  <url>
-    <loc>${zhLoc}</loc>
-    <lastmod>${latestDate}</lastmod>
-    <xhtml:link rel="alternate" hreflang="en" href="${enLoc}" />
-    <xhtml:link rel="alternate" hreflang="zh-CN" href="${zhLoc}" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${enLoc}" />
-  </url>`;
-
-  let next = sitemapXml;
-  const escapedOrigin = SITE_ORIGIN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const enRe = new RegExp(`  <url>\\r?\\n    <loc>${escapedOrigin}/changelog/</loc>[\\s\\S]*?</url>`);
-  const zhRe = new RegExp(`  <url>\\r?\\n    <loc>${escapedOrigin}/zh/changelog/</loc>[\\s\\S]*?</url>`);
-
-  if (enRe.test(next)) {
-    next = next.replace(enRe, enEntry);
-  } else {
-    next = next.replace(/<\/urlset>\s*$/, `${enEntry}\n</urlset>`);
-  }
-
-  if (zhRe.test(next)) {
-    next = next.replace(zhRe, zhEntry);
-  } else {
-    next = next.replace(/<\/urlset>\s*$/, `${zhEntry}\n</urlset>`);
-  }
-
-  return next;
-}
-
 function computeExpectedArtifacts(rootDir = ROOT) {
   const enPath = path.join(rootDir, "CHANGELOG.md");
   const zhPath = path.join(rootDir, "CHANGELOG_ZH.md");
@@ -683,10 +646,6 @@ function computeExpectedArtifacts(rootDir = ROOT) {
   const zhHtml = renderChangelogHtml(zhReleases, "zh");
   const rssXml = renderRssFeed(enReleases);
 
-  const sitemapPath = path.join(rootDir, "website", "sitemap.xml");
-  const currentSitemap = fs.existsSync(sitemapPath) ? fs.readFileSync(sitemapPath, "utf8") : "";
-  const expectedSitemap = currentSitemap ? updateSitemapXml(currentSitemap, enReleases[0].date) : "";
-
   return {
     errors,
     enReleases,
@@ -697,7 +656,6 @@ function computeExpectedArtifacts(rootDir = ROOT) {
       { relPath: "website/zh/changelog/index.html", content: zhHtml },
       { relPath: "website/changelog/feed.xml", content: rssXml },
     ],
-    sitemap: { relPath: "website/sitemap.xml", current: currentSitemap, expected: expectedSitemap },
   };
 }
 
@@ -718,9 +676,9 @@ export function buildChangelog({ rootDir = ROOT } = {}) {
     }
   }
 
-  if (plan.sitemap.expected && plan.sitemap.expected !== plan.sitemap.current) {
-    fs.writeFileSync(path.join(rootDir, plan.sitemap.relPath), plan.sitemap.expected, "utf8");
-    written.push(plan.sitemap.relPath);
+  const sitemapRes = syncSitemap({ rootDir, releaseDateOverride: plan.latest.date });
+  for (const f of sitemapRes.written) {
+    written.push(f);
   }
 
   return {
@@ -755,13 +713,9 @@ export function runChangelogCheck({ rootDir = ROOT } = {}) {
     }
   }
 
-  if (
-    plan.sitemap.expected &&
-    plan.sitemap.expected.replace(/\r\n/g, "\n") !== plan.sitemap.current.replace(/\r\n/g, "\n")
-  ) {
-    errors.push(
-      `website/sitemap.xml: /changelog/ or /zh/changelog/ entry missing or stale lastmod (expected ${plan.latest.date}; run \`node scripts/build-changelog.mjs\`)`,
-    );
+  const sitemapRes = runSitemapCheck({ rootDir, releaseDateOverride: plan.latest.date });
+  if (!sitemapRes.ok) {
+    errors.push(...sitemapRes.errors);
   }
 
   return {

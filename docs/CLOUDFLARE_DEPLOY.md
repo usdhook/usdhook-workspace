@@ -28,7 +28,7 @@ CF_PROJECT=usdhook
 CF_BRANCH=main
 ```
 
-4. 首次发布成功后，在 Cloudflare Dashboard → **Workers & Pages → `usdhook` → Custom domains** 绑定 `usdhook.com`（可选添加 `www.usdhook.com` 并做 301 重定向到 `usdhook.com`）。
+4. 首次发布成功后，在 Cloudflare Dashboard → **Workers & Pages → `usdhook` → Custom domains** 绑定 `usdhook.com`；`www.usdhook.com` 建议配置 `CNAME -> usdhook.com`（Proxied 橙云）并配合 Redirect Rule 将 `(http.host eq "www.usdhook.com")` 动态 301 重定向至 `concat("https://usdhook.com", http.request.uri.path)`（保留 Query 参数）。
 
 ---
 
@@ -81,12 +81,14 @@ node scripts/deploy-website-cf.mjs --help
 
 执行 `node scripts/deploy-website-cf.mjs` 或 `--dry-run` 时，脚本会自动校验：
 
-1. **必需静态资源完整**：`index.html`、`zh/index.html`、`demo/index.html`、`zh/demo/index.html`、`robots.txt`、`sitemap.xml`、`llms.txt`、`llms-full.txt`、`_headers`、`site.webmanifest`、`favicon.svg`、`favicon.ico`、`assets/og-card.png`、`assets/checkout.png`、`assets/admin-overview.png`。
+1. **必需静态资源完整**：`index.html`、`404.html`、`zh/index.html`、`demo/index.html`、`zh/demo/index.html`、`about/index.html`、`benchmarks/index.html`、`changelog/index.html`、`terms/index.html`、`privacy/index.html`、`robots.txt`、`sitemap.xml`、`llms.txt`、`llms-full.txt`、`_headers`、`site.webmanifest`、`favicon.svg`、`favicon.ico`、`assets/og-card.png`、`assets/checkout.png`、`assets/admin-overview.png`。
 2. **敏感/冗余文件防误传**：拦截 `website/` 内任何 `.env*`、`*.csv`、`*.zip`、`*.db`、`*.key`、`*.pem`、`*.log` 与 GitHub Pages 专用的 `CNAME`。
 3. **SEO / GEO 与品牌门禁**：
    - 全站 HTML 内 JSON-LD 语法合法；
-   - 全站 `<link rel="canonical">` 必须指向 `https://usdhook.com/...` 且不含会触发 Cloudflare Pages 308 跳转的 `.html` 后缀；
-   - `sitemap.xml` 不含 `.html` 链接；
+   - 根目录 `404.html` 强制包含 `<meta name="robots" content="noindex">`、无 `canonical` 且使用根绝对路径资源（防止 Cloudflare Pages 触发全局 Soft 404），同时拦截 `_redirects` 全局 `/* /index.html 200` 回退；
+   - `_headers` 强制包含 `/sitemap.xml` 的 `X-Robots-Tag: noindex`；
+   - 其余页面 `<link rel="canonical">` 必须指向 `https://usdhook.com/...` 且不含会触发 Cloudflare Pages 308 跳转的 `.html` 后缀；
+   - `sitemap.xml` 与 `llms.txt` / `llms-full.txt` 通过 `scripts/sync-sitemap.mjs --check` 自动校验中英镜像与最新 `<lastmod>` 日期一致；
    - 全站静态文本不含旧品牌残留。
 
 ---
@@ -94,5 +96,5 @@ node scripts/deploy-website-cf.mjs --help
 ## 五、发布后快速核验
 
 1. **终端回执**：确认输出 `Deployment complete!` 与新的部署地址。
-2. **线上访问**：硬刷新 `https://usdhook.com/`、`https://usdhook.com/zh/`、`https://usdhook.com/llms.txt` 与 `https://usdhook.com/sitemap.xml`，确认响应头（`X-Frame-Options: DENY`、HSTS）生效。
+2. **线上访问**：硬刷新 `https://usdhook.com/`、`https://usdhook.com/zh/`、`https://usdhook.com/llms.txt` 与 `https://usdhook.com/sitemap.xml`，确认响应头（`X-Frame-Options: DENY`、HSTS、`/sitemap.xml` 的 `X-Robots-Tag: noindex`）与未知路径真实 `HTTP 404` 生效。
 3. **凭据防泄漏核验**：运行 `git status`，确认 `.env.deploy` 与 `.wrangler/` 不会出现在未追踪文件列表中。
